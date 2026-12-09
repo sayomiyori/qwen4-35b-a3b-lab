@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580" role="img" aria-label="Prefill and decode speed at 100K and 487K context depth">
+  <title>Long context prefill and decode</title>
+  <desc>Bars show prefill tok/s at 100K and 487K depth for seppia and Strata; dots show decode tok/s at the same depth on a second axis. Both needles were recalled at every point.</desc>
+  <style>
+    .s { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  </style>
+  <rect width="1200" height="580" rx="14" fill="#121417" stroke="#262A30" stroke-width="1"/>
+  <text x="40" y="50" class="s" font-size="21" font-weight="600" fill="#F4F6F8">Long context on one RTX 3090: prefill and decode at depth</text>
+  <text x="40" y="74" class="m" font-size="11.5" fill="#9AA1AB">prefill tok/s (left axis, bars) · decode tok/s at depth (right axis, dots) · int8 KV</text>
+  <rect x="40" y="96" width="13" height="13" rx="2.5" fill="#9AA1AB" fill-opacity="0.35" stroke="#9AA1AB" stroke-width="1"/>
+  <text x="60" y="106.5" class="m" font-size="11" fill="#F4F6F8">prefill (left)</text>
+  <circle cx="190" cy="102.5" r="4.6" fill="#121417" stroke="#D6403A" stroke-width="2.2"/>
+  <text x="202" y="106.5" class="m" font-size="11" fill="#F4F6F8">decode at depth (right)</text>
+  <line x1="130" y1="452.0" x2="1124" y2="452.0" stroke="#23272D" stroke-width="1"/>
+  <text x="118" y="456.0" text-anchor="end" class="m" font-size="10.5" fill="#6B7280">0k</text>
+  <line x1="130" y1="416.5" x2="1124" y2="416.5" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="118" y="420.5" text-anchor="end" class="m" font-size="10.5" fill="#6B7280">1k</text>
+  <line x1="130" y1="381.0" x2="1124" y2="381.0" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="118" y="385.0" text-anchor="end" class="m" font-size="10.5" fill="#6B7280">2k</text>
+  <line x1="130" y1="345.5" x2="1124" y2="345.5" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="118" y="349.5" text-anchor="end" class="m" font-size="10.5" fill="#6B7280">3k</text>
+  <line x1="130" y1="310.0" x2="1124" y2="310.0" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="118" y="314.0" text-anchor="end" class="m" font-size="10.5" fill="#6B7280">4k</text>
+  <line x1="130" y1="274.5" x2="1124" y2="274.5" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="118" y="278.5" text-anchor="end" class="m" font-size="10.5" fill="#6B7280">5k</text>
+  <line x1="130" y1="239.0" x2="1124" y2="239.0" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="118" y="243.0" text-anchor="end" class="m" font-size="10.5" fill="#6B7280">6k</text>
+  <line x1="130" y1="203.5" x2="1124" y2="203.5" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="118" y="207.5" text-anchor="end" class="m" font-size="10.5" fill="#6B7280">7k</text>
+  <line x1="130" y1="168.0" x2="1124" y2="168.0" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="118" y="172.0" text-anchor="end" class="m" font-size="10.5" fill="#6B7280">8k</text>
+  <text x="1136" y="456.0" class="m" font-size="10.5" fill="#6B7280">0</text>
+  <text x="1136" y="385.0" class="m" font-size="10.5" fill="#6B7280">50</text>
+  <text x="1136" y="314.0" class="m" font-size="10.5" fill="#6B7280">100</text>
+  <text x="1136" y="243.0" class="m" font-size="10.5" fill="#6B7280">150</text>
+  <text x="1136" y="172.0" class="m" font-size="10.5" fill="#6B7280">200</text>
+  <text x="118" y="152" text-anchor="end" class="m" font-size="10.5" fill="#9AA1AB">tok/s</text>
+  <text x="1136" y="152" class="m" font-size="10.5" fill="#9AA1AB">tok/s</text>
+  <rect x="430" y="179.1" width="140" height="272.9" rx="4" fill="#9AA1AB" fill-opacity="0.3" stroke="#9AA1AB" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="500" y="167.1" text-anchor="middle" class="m" font-size="14" font-weight="600" fill="#F4F6F8">7,688</text>
+  <text x="500" y="478" text-anchor="middle" class="s" font-size="13" font-weight="600" fill="#F4F6F8">100K depth</text>
+  <text x="500" y="496" text-anchor="middle" class="m" font-size="10.5" fill="#9AA1AB">seppia · IQ4_XS + DFlash2</text>
+  <text x="500" y="512" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">20.6 GiB</text>
+  <rect x="690" y="269.9" width="140" height="182.1" rx="4" fill="#9AA1AB" fill-opacity="0.3" stroke="#9AA1AB" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="760" y="257.9" text-anchor="middle" class="m" font-size="14" font-weight="600" fill="#F4F6F8">5,129</text>
+  <text x="760" y="478" text-anchor="middle" class="s" font-size="13" font-weight="600" fill="#F4F6F8">487K depth</text>
+  <text x="760" y="496" text-anchor="middle" class="m" font-size="10.5" fill="#9AA1AB">seppia · IQ4_XS + DFlash2</text>
+  <text x="760" y="512" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">20.6 GiB · 512K window</text>
+  <rect x="950" y="336.1" width="140" height="115.9" rx="4" fill="#9AA1AB" fill-opacity="0.3" stroke="#9AA1AB" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="1020" y="324.1" text-anchor="middle" class="m" font-size="14" font-weight="600" fill="#F4F6F8">3,265</text>
+  <text x="1020" y="478" text-anchor="middle" class="s" font-size="13" font-weight="600" fill="#F4F6F8">487K depth</text>
+  <text x="1020" y="496" text-anchor="middle" class="m" font-size="10.5" fill="#9AA1AB">Strata fork · IQ3_XXS + DFlash2</text>
+  <text x="1020" y="512" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">22.3 GiB · 512K window</text>
+  <path d="M500.0 189.3 L760.0 200.7 L1020.0 263.1" fill="none" stroke="#D6403A" stroke-width="1.6" stroke-dasharray="4 5" stroke-opacity="0.7"/>
+  <circle cx="500" cy="189.3" r="6" fill="#121417" stroke="#D6403A" stroke-width="2.6"/>
+  <text x="514" y="193.3" class="m" font-size="13" font-weight="600" fill="#F4F6F8">185</text>
+  <circle cx="760" cy="200.7" r="6" fill="#121417" stroke="#D6403A" stroke-width="2.6"/>
+  <text x="774" y="204.7" class="m" font-size="13" font-weight="600" fill="#F4F6F8">177</text>
+  <circle cx="1020" cy="263.1" r="6" fill="#121417" stroke="#D6403A" stroke-width="2.6"/>
+  <text x="1034" y="267.1" class="m" font-size="13" font-weight="600" fill="#F4F6F8">133</text>
+  <line x1="40" y1="532" x2="1160" y2="532" stroke="#262A30" stroke-width="1"/>
+  <text x="40" y="556" class="m" font-size="10.6" fill="#6B7280">2/2 needles recalled at every point · decode barely moves with depth on seppia (185 → 177) · 1M on sm_86 crashes in generation and is not claimed.</text>
+</svg>

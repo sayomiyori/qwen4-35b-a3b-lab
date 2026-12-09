@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="148" viewBox="0 0 340 148" role="img" aria-label="512K stable context, 487K needles recalled">
+  <title>Deepest stable context</title>
+  <desc>487K needle 2/2 · 177 tok/s decode. 20.6 / 24 GiB · 1M crashes on sm_86</desc>
+  <style>
+    .s { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  </style>
+  <rect width="340" height="148" rx="14" fill="#121417" stroke="#262A30" stroke-width="1"/>
+  <rect x="20" y="22" width="3" height="110" rx="1.5" fill="#D6403A"/>
+  <text x="40" y="72" class="m" font-size="42" font-weight="700" letter-spacing="-1.5" fill="#F4F6F8">512K<tspan class="m" font-size="15" font-weight="500" letter-spacing="0" dx="7" fill="#9AA1AB">context</tspan></text>
+  <text x="40" y="98" class="s" font-size="13" font-weight="600" fill="#F4F6F8">Deepest stable context</text>
+  <text x="40" y="118" class="m" font-size="10.2" fill="#9AA1AB">487K needle 2/2 · 177 tok/s decode</text>
+  <text x="40" y="133" class="m" font-size="9.6" fill="#6B7280">20.6 / 24 GiB · 1M crashes on sm_86</text>
+</svg>

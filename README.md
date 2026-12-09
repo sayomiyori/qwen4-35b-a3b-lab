@@ -13,11 +13,15 @@
 </p>
 
 <p>
-  <img src="assets/badges/gpus.svg" alt="GPUs: 3x RTX 3090 72 GiB" />
-  <img src="assets/badges/solo.svg" alt="Solo: 565 tok/s" />
-  <img src="assets/badges/batch.svg" alt="8x batch: 829.5 tok/s" />
-  <img src="assets/badges/context.svg" alt="Context: 512K stable" />
-  <a href="LICENSE"><img src="assets/badges/license.svg" alt="License: MIT" /></a>
+  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="565 tok/s: single-GPU short code decode" width="260" /></a>
+  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="507.6 tok/s: single-GPU long code decode" width="260" /></a>
+  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="829.5 tok/s aggregate over 8 agents, about 104 tok/s each" width="260" /></a>
+</p>
+
+<p>
+  <a href="assets/dashboard/badge-prefill.svg"><img src="assets/dashboard/badge-prefill.svg" alt="7,688 tok/s prefill at 100K context" width="260" /></a>
+  <a href="assets/dashboard/badge-context.svg"><img src="assets/dashboard/badge-context.svg" alt="512K deepest stable context" width="260" /></a>
+  <a href="assets/dashboard/badge-prefix-cache.svg"><img src="assets/dashboard/badge-prefix-cache.svg" alt="0.00 s prefix-cache time to first token" width="260" /></a>
 </p>
 
 <p>
@@ -73,7 +77,7 @@ Single-stream speed on one RTX 3090 tops out at **507–565 tok/s**. Getting pas
 <sub>Full single-card page with VRAM math, environment and reproduce steps: [**docs/single-rtx-3090-benchmarks.md**](docs/single-rtx-3090-benchmarks.md)</sub>
 
 <p align="center">
-  <img src="assets/chart-engines.svg" alt="Single RTX 3090 Qwen4-35B-A3B decode speed by engine" width="100%" />
+  <a href="assets/dashboard/chart-engines-single-gpu.svg"><img src="assets/dashboard/chart-engines-single-gpu.svg" alt="Bar chart: decode speed by engine on one RTX 3090 — seppia 565 short code and 507.6 long code, stock seppia 541.2, Strata 398/404.5, llama.cpp 213/222, Maya 155/128" width="100%" /></a>
 </p>
 
 Same weights where loaders allow, same Python B-tree prompt (10,852 tokens out), greedy `T=0`, thinking off (`enable_thinking=false`):
@@ -94,7 +98,7 @@ Stock `llama.cpp` without MTP runs at **110–134 tok/s** on this box; enabling 
 ### 2. Multi-card batch scaling and context depth
 
 <p align="center">
-  <img src="assets/chart-scaling.svg" alt="3x RTX 3090 batch scaling and 100K to 487K context depth" width="100%" />
+  <a href="assets/dashboard/chart-scaling-multi-gpu.svg"><img src="assets/dashboard/chart-scaling-multi-gpu.svg" alt="Line chart: aggregate throughput at 1, 4 and 8 streams for four Strata configurations, topping out at 829.5 tok/s over 8 streams, about 104 tok/s per agent" width="100%" /></a>
 </p>
 
 #### Batch slots and 3-card PCIe layer split (`Strata` `--batch N --layer-split auto`)
@@ -117,6 +121,10 @@ Context length costs VRAM, not throughput (`Strata`, 3 cards, `--batch 4`):
 Four parallel agents with a **256K working history** hold **557.6 tok/s** (~140 tok/s per agent, TTFT under 250 ms) with over 10 GiB free per card.
 
 #### Long-context depth (1× RTX 3090, `int8` KV, two needles at 25% and 75%)
+
+<p align="center">
+  <a href="assets/dashboard/chart-long-context.svg"><img src="assets/dashboard/chart-long-context.svg" alt="Chart: prefill and decode at depth — 7,688 tok/s prefill and 185 tok/s decode at 100K on seppia, 5,129 and 177 at 487K, 3,265 and 133 on Strata" width="100%" /></a>
+</p>
 
 | Depth &amp; engine | Prefill | Decode | Needles | VRAM |
 | :--- | ---: | ---: | :---: | ---: |
@@ -167,6 +175,10 @@ Context depth is the price: the 1,697 configuration runs an 8K window, and 1M do
 The claimed **1,039 tok/s does not reproduce** on my box — not with their prompts and not with their counter. Speed splits cleanly into copy-heavy prompts (**400–554 tok/s**, drafter hits) and free-form prompts (**205–217 tok/s**, drafter misses).
 
 #### Prefix cache (same 5,098-token prompt sent twice)
+
+<p align="center">
+  <a href="assets/dashboard/chart-prefix-cache.svg"><img src="assets/dashboard/chart-prefix-cache.svg" alt="Bar chart: prefix-cache time to first token — seppia 0.61 s cold versus 0.00 s cached, Strata 1.22 s versus 0.06 s" width="100%" /></a>
+</p>
 
 | Engine | TTFT 1st | TTFT 2nd | `cached_tokens` |
 | :--- | ---: | ---: | ---: |

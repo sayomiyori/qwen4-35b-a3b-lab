@@ -14,11 +14,15 @@
 </p>
 
 <p>
-  <img src="assets/badges/gpus.svg" alt="GPUs: 3x RTX 3090 72 GiB" />
-  <img src="assets/badges/solo.svg" alt="Solo: 565 tok/s" />
-  <img src="assets/badges/batch.svg" alt="8x batch: 829.5 tok/s" />
-  <img src="assets/badges/context.svg" alt="Context: 512K stable" />
-  <a href="LICENSE"><img src="assets/badges/license.svg" alt="License: MIT" /></a>
+  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="565 tok/s: декод короткого кода на одной карте" width="260" /></a>
+  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="507,6 tok/s: декод длинного кода на одной карте" width="260" /></a>
+  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="829,5 tok/s агрегат на 8 агентов, около 104 tok/s каждому" width="260" /></a>
+</p>
+
+<p>
+  <a href="assets/dashboard/badge-prefill.svg"><img src="assets/dashboard/badge-prefill.svg" alt="7 688 tok/s префилл на контексте 100K" width="260" /></a>
+  <a href="assets/dashboard/badge-context.svg"><img src="assets/dashboard/badge-context.svg" alt="512K максимальный стабильный контекст" width="260" /></a>
+  <a href="assets/dashboard/badge-prefix-cache.svg"><img src="assets/dashboard/badge-prefix-cache.svg" alt="0,00 с TTFT при попадании в префикс-кэш" width="260" /></a>
 </p>
 
 <p>
@@ -90,7 +94,7 @@
 <sub>Подробная страница по одной карте (VRAM, окружение, команды): [**docs/single-rtx-3090-benchmarks.md**](docs/single-rtx-3090-benchmarks.md)</sub>
 
 <p align="center">
-  <img src="assets/chart-engines.svg" alt="Сравнение скорости декода Qwen4-35B-A3B на одной RTX 3090 по движкам" width="100%" />
+  <a href="assets/dashboard/chart-engines-single-gpu.svg"><img src="assets/dashboard/chart-engines-single-gpu.svg" alt="Столбчатая диаграмма: скорость декода по движкам на одной RTX 3090 — seppia 565 и 507,6; сток seppia 541,2; Strata 398/404,5; llama.cpp 213/222; Maya 155/128" width="100%" /></a>
 </p>
 
 Одни и те же веса, где позволяют загрузчики, один и тот же B-tree промпт (10 852 токена на выходе), жадный декод `T=0`, thinking off (`enable_thinking=false`):
@@ -111,7 +115,7 @@
 ### 2. Масштабирование батча на 3 GPU и глубина контекста
 
 <p align="center">
-  <img src="assets/chart-scaling.svg" alt="Масштабирование батч-слотов на 3× RTX 3090 и глубина контекста 100K–487K" width="100%" />
+  <a href="assets/dashboard/chart-scaling-multi-gpu.svg"><img src="assets/dashboard/chart-scaling-multi-gpu.svg" alt="График: агрегатная пропускная способность на 1, 4 и 8 стримах для четырёх конфигураций Strata, максимум 829,5 tok/s на 8 стримах — около 104 tok/s на агента" width="100%" /></a>
 </p>
 
 #### Батч-слоты и послойная раскладка на 3 карты (`Strata` `--batch N --layer-split auto`)
@@ -134,6 +138,10 @@
 Четыре параллельных агента с рабочей историей **256K** держат **557,6 tok/s** (~140 tok/s каждому, TTFT до 250 мс) при запасе более 10 ГиБ на карту.
 
 #### Глубина длинного контекста (1× RTX 3090, `int8` KV, две иголки на 25% и 75%)
+
+<p align="center">
+  <a href="assets/dashboard/chart-long-context.svg"><img src="assets/dashboard/chart-long-context.svg" alt="Диаграмма: префилл и декод на глубине — 7 688 tok/s префилл и 185 tok/s декод на 100K у seppia, 5 129 и 177 на 487K, 3 265 и 133 у Strata" width="100%" /></a>
+</p>
 
 | Глубина и движок | Префилл | Декод | Иголки | VRAM |
 | :--- | ---: | ---: | :---: | ---: |
@@ -184,6 +192,10 @@ B-tree в одиночном стриме: `prompt=184 out=9401`, TTFT 0,14 с, 
 Заявленные **1 039 tok/s не воспроизводятся** на моём стенде — ни на их промптах, ни на их счётчике. Картина делится на copy-heavy (**400–554 tok/s**, драфтер попадает) и свободный текст (**205–217 tok/s**, промахивается).
 
 #### Префикс-кэш (один промпт на 5 098 токенов дважды)
+
+<p align="center">
+  <a href="assets/dashboard/chart-prefix-cache.svg"><img src="assets/dashboard/chart-prefix-cache.svg" alt="Диаграмма: TTFT при попадании в префикс-кэш — seppia 0,61 с против 0,00 с, Strata 1,22 с против 0,06 с" width="100%" /></a>
+</p>
 
 | Движок | TTFT 1-й | TTFT 2-й | `cached_tokens` |
 | :--- | ---: | ---: | ---: |

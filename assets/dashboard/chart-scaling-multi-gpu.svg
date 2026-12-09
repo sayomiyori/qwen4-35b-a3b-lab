@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-label="Multi-GPU aggregate throughput by stream count">
+  <title>Multi-GPU aggregate throughput by concurrency</title>
+  <desc>Line chart of aggregate tok/s at 1, 4 and 8 concurrent streams for four Strata configurations. The 829.5 tok/s point is the sum of eight streams, about 104 tok/s per agent.</desc>
+  <style>
+    .s { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  </style>
+  <rect width="1200" height="640" rx="14" fill="#121417" stroke="#262A30" stroke-width="1"/>
+  <text x="40" y="50" class="s" font-size="21" font-weight="600" fill="#F4F6F8">Aggregate throughput by concurrency</text>
+  <text x="40" y="74" class="m" font-size="11.5" fill="#9AA1AB">tok/s · sum over all streams ÷ one wall clock · this is not one agent's speed</text>
+  <line x1="40" y1="96" x2="68" y2="96" stroke="#454C56" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="3 5"/>
+  <text x="78" y="100" class="m" font-size="11" fill="#9AA1AB">1 card · 1 slot · DFlash2</text>
+  <line x1="600" y1="96" x2="628" y2="96" stroke="#5B6570" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <text x="638" y="100" class="m" font-size="11" fill="#9AA1AB">1 card · batch 4 · DFlash2</text>
+  <line x1="40" y1="120" x2="68" y2="120" stroke="#7C848F" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="78" y="124" class="m" font-size="11" fill="#9AA1AB">3 cards · batch 4 · layer split · MTP</text>
+  <line x1="600" y1="120" x2="628" y2="120" stroke="#D6403A" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="638" y="124" class="m" font-size="11" fill="#9AA1AB">3 cards · batch 8 · layer split · MTP</text>
+  <line x1="120" y1="440.0" x2="1130" y2="440.0" stroke="#23272D" stroke-width="1"/>
+  <text x="108" y="444.0" text-anchor="end" class="m" font-size="11" fill="#6B7280">0</text>
+  <line x1="120" y1="394.7" x2="1130" y2="394.7" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="108" y="398.7" text-anchor="end" class="m" font-size="11" fill="#6B7280">150</text>
+  <line x1="120" y1="349.3" x2="1130" y2="349.3" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="108" y="353.3" text-anchor="end" class="m" font-size="11" fill="#6B7280">300</text>
+  <line x1="120" y1="304.0" x2="1130" y2="304.0" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="108" y="308.0" text-anchor="end" class="m" font-size="11" fill="#6B7280">450</text>
+  <line x1="120" y1="258.7" x2="1130" y2="258.7" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="108" y="262.7" text-anchor="end" class="m" font-size="11" fill="#6B7280">600</text>
+  <line x1="120" y1="213.3" x2="1130" y2="213.3" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="108" y="217.3" text-anchor="end" class="m" font-size="11" fill="#6B7280">750</text>
+  <line x1="120" y1="168.0" x2="1130" y2="168.0" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
+  <text x="108" y="172.0" text-anchor="end" class="m" font-size="11" fill="#6B7280">900</text>
+  <text x="108" y="150" text-anchor="end" class="m" font-size="11" fill="#9AA1AB">tok/s</text>
+  <text x="470" y="464" text-anchor="middle" class="m" font-size="11.5" fill="#9AA1AB">1</text>
+  <text x="770" y="464" text-anchor="middle" class="m" font-size="11.5" fill="#9AA1AB">4</text>
+  <text x="1070" y="464" text-anchor="middle" class="m" font-size="11.5" fill="#9AA1AB">8</text>
+  <text x="1070" y="484" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">streams</text>
+  <path d="M470.0 319.7 L770.0 316.7 L1070.0 316.9" fill="none" stroke="#454C56" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="3 5"/>
+  <circle cx="470.0" cy="319.7" r="4.2" fill="#121417" stroke="#454C56" stroke-width="2.2"/>
+  <circle cx="770.0" cy="316.7" r="4.2" fill="#121417" stroke="#454C56" stroke-width="2.2"/>
+  <circle cx="1070.0" cy="316.9" r="4.2" fill="#121417" stroke="#454C56" stroke-width="2.2"/>
+  <path d="M470.0 335.3 L770.0 314.1 L1070.0 309.5" fill="none" stroke="#5B6570" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+  <circle cx="470.0" cy="335.3" r="4.2" fill="#121417" stroke="#5B6570" stroke-width="2.2"/>
+  <circle cx="770.0" cy="314.1" r="4.2" fill="#121417" stroke="#5B6570" stroke-width="2.2"/>
+  <circle cx="1070.0" cy="309.5" r="4.2" fill="#121417" stroke="#5B6570" stroke-width="2.2"/>
+  <path d="M470.0 387.5 L770.0 270.9 L1070.0 263.2" fill="none" stroke="#7C848F" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="470.0" cy="387.5" r="4.2" fill="#121417" stroke="#7C848F" stroke-width="2.2"/>
+  <circle cx="770.0" cy="270.9" r="4.2" fill="#121417" stroke="#7C848F" stroke-width="2.2"/>
+  <circle cx="1070.0" cy="263.2" r="4.2" fill="#121417" stroke="#7C848F" stroke-width="2.2"/>
+  <path d="M470.0 387.6 L770.0 270.6 L1070.0 189.3" fill="none" stroke="#D6403A" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="470.0" cy="387.6" r="4.2" fill="#121417" stroke="#D6403A" stroke-width="2.2"/>
+  <circle cx="770.0" cy="270.6" r="4.2" fill="#121417" stroke="#D6403A" stroke-width="2.2"/>
+  <circle cx="1070.0" cy="189.3" r="4.2" fill="#121417" stroke="#D6403A" stroke-width="2.2"/>
+  <text x="1086" y="193.3" class="m" font-size="12.5" font-weight="600" fill="#F4F6F8">829.5</text>
+  <text x="1086" y="267.2" class="m" font-size="12.5" font-weight="600" fill="#9AA1AB">585.1</text>
+  <text x="1086" y="313.5" class="m" font-size="12.5" font-weight="600" fill="#9AA1AB">431.8</text>
+  <text x="1086" y="330.5" class="m" font-size="12.5" font-weight="600" fill="#9AA1AB">407.2</text>
+  <rect x="40" y="486" width="1120" height="86" rx="8" fill="#171A1E" stroke="#262A30" stroke-width="1"/>
+  <text x="60" y="510" class="s" font-size="12" font-weight="600" fill="#F4F6F8">Per agent at 8 streams — derived, aggregate ÷ 8, not separately measured</text>
+  <text x="60" y="534" class="m" font-size="10.5" fill="#6B7280">1 card · 1 slot</text>
+  <text x="60" y="558" class="m" font-size="17" font-weight="600" fill="#9AA1AB">50.9</text>
+  <text x="122" y="558" class="m" font-size="10.5" fill="#6B7280">tok/s</text>
+  <text x="332" y="534" class="m" font-size="10.5" fill="#6B7280">1 card · batch 4</text>
+  <text x="332" y="558" class="m" font-size="17" font-weight="600" fill="#9AA1AB">54.0</text>
+  <text x="394" y="558" class="m" font-size="10.5" fill="#6B7280">tok/s</text>
+  <text x="604" y="534" class="m" font-size="10.5" fill="#6B7280">3 cards · batch 4</text>
+  <text x="604" y="558" class="m" font-size="17" font-weight="600" fill="#9AA1AB">73.1</text>
+  <text x="666" y="558" class="m" font-size="10.5" fill="#6B7280">tok/s</text>
+  <text x="876" y="534" class="m" font-size="10.5" fill="#6B7280">3 cards · batch 8</text>
+  <text x="876" y="558" class="m" font-size="17" font-weight="600" fill="#F4F6F8">103.7</text>
+  <text x="938" y="558" class="m" font-size="10.5" fill="#6B7280">tok/s</text>
+  <text x="40" y="622" class="m" font-size="10.6" fill="#6B7280">3-card rows run MTP (DFlash2 does not start under a layer split); 1-card rows run DFlash2. Aggregate is never one agent's speed.</text>
+</svg>
