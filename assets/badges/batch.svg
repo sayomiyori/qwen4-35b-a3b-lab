@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="169" height="24" viewBox="0 0 169 24" role="img" aria-label="8x batch: 829.5 tok/s">
+  <style>
+    .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+  </style>
+  <rect x="0.5" y="0.5" width="168" height="23" rx="4" fill="#0E0B0C" stroke="#B91C1C" stroke-width="1"/>
+  <rect x="74" y="1" width="94" height="22" rx="3" fill="#991B1B"/>
+  <rect x="74" y="1" width="4" height="22" fill="#991B1B"/>
+  <text x="37.0" y="15.5" text-anchor="middle" class="m" fill="#A8989A">8x batch</text>
+  <text x="121.5" y="15.5" text-anchor="middle" class="m" font-weight="600" fill="#FAF5F5">829.5 tok/s</text>
+</svg>
