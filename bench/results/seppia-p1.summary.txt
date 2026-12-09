@@ -1,0 +1,14 @@
+{
+ "label": "seppia-1x3090-p1",
+ "parallel": 1,
+ "tasks": 9,
+ "passed": 9,
+ "success_rate": 1.0,
+ "wall_s": 19.1,
+ "total_completion_tokens": 5277,
+ "aggregate_tokens_per_s": 275.8,
+ "mean_e2e_s": 2.1,
+ "mean_repairs": 0.22,
+ "tool_calls": 48
+}
+exit=0

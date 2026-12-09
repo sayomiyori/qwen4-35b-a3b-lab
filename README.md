@@ -202,20 +202,22 @@ Greedy `T=0` is faster on both engines.
 
 <sub>Method, protocol and metric definitions: [`bench/agent_loop.md`](bench/agent_loop.md) · tasks: [`bench/agent_tasks/`](bench/agent_tasks/README.md) · raw JSONL: [`bench/results/`](bench/results/README.md)</sub>
 
-Nine small tasks — three code generation, three debugging, three multi-file — with four tools, a hidden grader and a 14-step budget. The model reads, edits, runs tests and repairs; the grader is copied outside the workspace, so it cannot be read or edited, and it is re-run once at the end regardless of what the model claims.
+Nine small tasks — three code generation, three debugging, three multi-file — with four tools, a hidden grader and a 14-step budget. The model reads, edits, runs tests and repairs; the grader is copied outside the workspace, so it cannot be read or edited, and it is re-run once at the end regardless of what the model claims. Each configuration ran the same nine tasks twice: one at a time, then four in flight.
 
-| Run | Tasks | Passed | Mean e2e | Mean repairs | Per-request decode | Aggregate |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Strata, 3 cards, serial | 9 | **8 / 9** | 6.0 s | 0.56 | 312 tok/s | 249 tok/s |
-| Strata, 3 cards, 4 in flight | 9 | **9 / 9** | 22.1 s | 0.33 | 55 tok/s | 131 tok/s |
+| Configuration | Passed (serial / 4 in flight) | Mean e2e (serial / 4) | Wall for 9 tasks (serial / 4) | Aggregate (serial / 4) |
+| :--- | :--- | :--- | :--- | :--- |
+| **seppia, 1× 3090** | 9/9 · 9/9 | **2.1 s** · 6.6 s | **19.1 s** · **17.4 s** | 276 · 284 tok/s |
+| vLLM PP2, 2× 3090 | 9/9 · 9/9 | 4.4 s · 9.5 s | 39.5 s · 28.5 s | 139 · 262 tok/s |
+| Strata, 3× 3090, batch 32 | 8/9 · 9/9 | 6.0 s · 22.1 s | 54.0 s · 58.0 s | 249 · 131 tok/s |
 
-Three findings worth more than the table:
+Four findings worth more than the table:
 
-- **Concurrency bought latency, not throughput.** Four agents at once cut per-request decode from ~312 to ~55 tok/s, so aggregate fell to 131 tok/s while each task took 3.7× longer. On this box, for this workload, one agent at a time is the faster way to finish nine tasks: 54 s serial against 58 s at four in flight.
-- **The same task can pass or fail on scheduling alone.** `a3-parse-duration` failed serially and passed at 4-way with `temperature=0`; batch slots change kernel shapes and therefore the numerics. A one-attempt-per-task benchmark has that much noise by construction.
-- **Debugging is fast, code generation is not.** Mean 3.2 s per debug task against 9.6 s per codegen task, with the same budget: reading failing tests is cheaper than writing an implementation from a prose spec.
+- **One card won.** seppia on a single 3090 finished all nine tasks in 19.1 s and passed 9/9; the two-card vLLM and three-card Strata setups took 39.5 s and 54.0 s for the same work. On short agent turns the number of model turns dominates, and per-request decode decides each turn — seppia holds 427 tok/s per request against 184 for vLLM and 312 for Strata.
+- **Only vLLM scaled with concurrency.** Four streams cut its wall time from 39.5 s to 28.5 s and doubled aggregate throughput. seppia has no batch slots (276 → 284 tok/s, unchanged, while per-task latency tripled), and Strata went backwards — but that run shared the box with the owner's traffic and is the least trustworthy row here.
+- **Per-request decode is the hidden variable.** It reads 427 / 184 / 312 tok/s at serial and 414 / 109 / 55 at four in flight. Batching buys aggregate throughput by taking per-agent speed, and these tasks are short enough that the trade does not pay off in wall clock.
+- **The same task can pass or fail on scheduling alone.** `a3-parse-duration` failed on the Strata serial run with `ValueError: invalid segment: '1h30m'` — the model's own parser rejected valid input — and passed everywhere else at `temperature=0`. One attempt per task has that much noise by construction.
 
-Caveat that applies to every row: the engine was serving the machine owner's traffic while these ran, so the figures are a floor, not a clean-room result. The seppia-on-one-card and vLLM-with-24-slots arms have not been run yet — all three GPUs were busy.
+Two caveats that change how to read this: vLLM's 24 requested slots were really **8** at a 32K window (`Maximum concurrency for 32,768 tokens per request: 8.06x`), and the tasks are short (median ~550 generated tokens, largest prompt 13 k). A multi-hour repository task would weight the batching engines very differently.
 
 ---
 

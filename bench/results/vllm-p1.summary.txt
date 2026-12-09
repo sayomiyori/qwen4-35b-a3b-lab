@@ -1,0 +1,14 @@
+{
+ "label": "vllm-pp2-32768-p1",
+ "parallel": 1,
+ "tasks": 9,
+ "passed": 9,
+ "success_rate": 1.0,
+ "wall_s": 39.5,
+ "total_completion_tokens": 5499,
+ "aggregate_tokens_per_s": 139.1,
+ "mean_e2e_s": 4.4,
+ "mean_repairs": 0.44,
+ "tool_calls": 50
+}
+exit=0
