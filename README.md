@@ -198,6 +198,27 @@ Greedy `T=0` is faster on both engines.
 
 ---
 
+### 5. Agent loop: does the server actually finish the task?
+
+<sub>Method, protocol and metric definitions: [`bench/agent_loop.md`](bench/agent_loop.md) · tasks: [`bench/agent_tasks/`](bench/agent_tasks/README.md) · raw JSONL: [`bench/results/`](bench/results/README.md)</sub>
+
+Nine small tasks — three code generation, three debugging, three multi-file — with four tools, a hidden grader and a 14-step budget. The model reads, edits, runs tests and repairs; the grader is copied outside the workspace, so it cannot be read or edited, and it is re-run once at the end regardless of what the model claims.
+
+| Run | Tasks | Passed | Mean e2e | Mean repairs | Per-request decode | Aggregate |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Strata, 3 cards, serial | 9 | **8 / 9** | 6.0 s | 0.56 | 312 tok/s | 249 tok/s |
+| Strata, 3 cards, 4 in flight | 9 | **9 / 9** | 22.1 s | 0.33 | 55 tok/s | 131 tok/s |
+
+Three findings worth more than the table:
+
+- **Concurrency bought latency, not throughput.** Four agents at once cut per-request decode from ~312 to ~55 tok/s, so aggregate fell to 131 tok/s while each task took 3.7× longer. On this box, for this workload, one agent at a time is the faster way to finish nine tasks: 54 s serial against 58 s at four in flight.
+- **The same task can pass or fail on scheduling alone.** `a3-parse-duration` failed serially and passed at 4-way with `temperature=0`; batch slots change kernel shapes and therefore the numerics. A one-attempt-per-task benchmark has that much noise by construction.
+- **Debugging is fast, code generation is not.** Mean 3.2 s per debug task against 9.6 s per codegen task, with the same budget: reading failing tests is cheaper than writing an implementation from a prose spec.
+
+Caveat that applies to every row: the engine was serving the machine owner's traffic while these ran, so the figures are a floor, not a clean-room result. The seppia-on-one-card and vLLM-with-24-slots arms have not been run yet — all three GPUs were busy.
+
+---
+
 ## Claims vs measured
 
 All external repos checked via GitHub API on **9 December 2026** (`quant-mind/Qwen4-35B-A3B-SM86-Fast` returns **404** and is excluded). Full notes: [`docs/repos.md`](docs/repos.md).
@@ -344,6 +365,8 @@ Read before quoting any figure above:
 | [`docs/methodology.md`](docs/methodology.md) | Hardware, prompts (B-tree, short code, `c1json`, needle, concurrency), counting rules, cross-project corrections |
 | [`docs/setup.md`](docs/setup.md) | Exact commands, ports, 3-GPU batch launcher, vLLM TP2/PP2 recipe, pack build |
 | [`bench/`](bench/README.md) | Probe harness: 7-check panel, short/long code, needles, batch, refusals — stdlib Python |
+| [`bench/agent_loop.md`](bench/agent_loop.md) | Agent loop: protocol, 9 tasks, metric definitions, what it does not measure |
+| [`bench/results/`](bench/results/README.md) | Raw agent-run JSONL (one line per attempt) and the generated CSV |
 | [`benchmarks/results.json`](benchmarks/results.json) | The same numbers as machine-readable JSON, each with its conditions and source |
 | [`benchmarks/raw/`](benchmarks/raw/README.md) | Raw run artifacts (panel JSONs, `c1json` runs, vLLM/Strata logs) + `runs.csv`, one row per request |
 | [`logs/`](logs/README.md) | Engine startup logs and the rig snapshot (driver, PCIe, topology, P2P) |

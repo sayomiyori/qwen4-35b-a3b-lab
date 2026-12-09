@@ -36,6 +36,8 @@ python bench/long_gen.py http://127.0.0.1:8017 qwen4-35b-a3b-w4a16
 | `refusal.py` | refusal count on 10 borderline prompts | non-streaming, 220 `max_tokens` |
 | `long_gen.py` | decode tok/s on a 1,500-token generation ending in a JSON tail | was written for the vLLM PLE/MTP path |
 | `parse_raw.py` | flattens `benchmarks/raw/` into `runs.csv` | one row per measured request, 137 rows today |
+| `agent_loop.py` | agentic benchmark: 4 tools, hidden grader, step budget | see [`agent_loop.md`](agent_loop.md); tasks in [`agent_tasks/`](agent_tasks/README.md), results in [`results/`](results/README.md) |
+| `agent_report.py` | JSONL → summary table + CSV | used to generate the table in the main README |
 
 ## Counting rules these scripts implement
 
@@ -51,5 +53,5 @@ Every prompt is in Russian, on purpose: these are the prompts the measurements w
 
 ## What is not here
 
-- **No agent-loop benchmark.** Everything above measures generation speed on a single request or a wave of them. A Codex/OpenCode-style scenario — tools, long history, self-correction, several turns — is a different instrument and has not been built or run. Do not read 565 tok/s as "the agent will feel 565 tok/s": per-turn latency, tool round-trips and cache misses dominate there. See the main README's caveats.
+- **No agent-loop benchmark here.** See [`agent_loop.md`](agent_loop.md) instead — that one measures whether the task gets finished, not how fast tokens come out.
 - **No public-suite scoring.** HumanEval and friends were never run.

@@ -1,0 +1,14 @@
+{
+ "label": "strata-3gpu-p1",
+ "parallel": 1,
+ "tasks": 9,
+ "passed": 8,
+ "success_rate": 0.889,
+ "wall_s": 54.0,
+ "total_completion_tokens": 13450,
+ "aggregate_tokens_per_s": 249.2,
+ "mean_e2e_s": 6.0,
+ "mean_repairs": 0.56,
+ "tool_calls": 74
+}
+exit=0
