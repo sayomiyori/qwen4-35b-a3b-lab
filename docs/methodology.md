@@ -69,6 +69,27 @@ N identical 400-token requests launched from N threads at the same instant; aggr
 
 ---
 
+## Comparing across engines and projects
+
+A tok/s figure is only a measurement of the whole stack: prompt shape, quant, KV type, drafter, sampling mode, context depth and counter all move it. The same card here produced **554 tok/s** on a counter-copy prompt and **205 tok/s** on free prose in the same session, with the same weights and engine. So any cross-project table needs a correction list before it means anything:
+
+| Difference | Correction applied here |
+|---|---|
+| Prompt shape | Report the workload next to the number (short code / long code / copy-heavy / free text / needle) |
+| Quant | Name the file (`IQ4_XS` 19.3 GiB vs `IQ3_XXS` 14.8 GiB); on the same prompt that gap alone is 541.2 vs 403.1 |
+| Drafter | Name it and its depth (`DFlash2`, `MTP n=4`, `auto`, none); `DFlash2` silently degrades to `MTP` under a layer split |
+| Sampling | Greedy `T=0` unless stated; sampled `T=1.0 p=.95 k=20` costs 2–8 % here |
+| Counter | HTTP wall clock (this repo's main tables) vs engine-side `decode_ms` (`c1json` rows); name which |
+| Context depth | Decode at 0 / 100K / 487K measured 213 / 185 / 177 tok/s; a depth-free number is a best case |
+| Concurrency | Single-stream and aggregate rates are different quantities; a slot that serialises badly still looks fine in aggregate |
+| Run count | 1 run per cell here (±3 % noise), 3 runs for A/B cells (±0.5 %); third-party single-shot numbers carry the same caveat |
+
+Where a correction cannot be applied — a claim with no prompt, no quant and no counter — it is listed as unverifiable rather than compared. That is the rule behind [`repos.md`](repos.md).
+
+Machine-readable copy of the same numbers: [`benchmarks/results.json`](../benchmarks/results.json). Single-card conditions in full: [`single-rtx-3090-benchmarks.md`](single-rtx-3090-benchmarks.md).
+
+---
+
 ## Quality checks
 
 | Check | Result |

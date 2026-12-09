@@ -8,6 +8,7 @@
   &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="docs/stages.md">Лог 20 этапов</a> ·
   <a href="docs/setup.md">Запуск</a> ·
+  <a href="docs/faq.md">FAQ</a> ·
   <a href="llms.txt"><code>llms.txt</code></a> ·
   <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a>
 </p>
@@ -22,6 +23,7 @@
 
 <p>
   <a href="#кратко">Кратко</a> ·
+  <a href="#одна-rtx-3090">Одна 3090</a> ·
   <a href="#замеры">Замеры</a> ·
   <a href="#заявленное-против-измеренного">Заявленное vs факт</a> ·
   <a href="#топология-стенда">Стенд</a> ·
@@ -38,6 +40,25 @@
 Два дня замеров **Qwen4-35B-A3B** (35B MoE, ~3B активных параметров, 20B n-gram таблица на NVMe/RAM) на моём сервере **3× RTX 3090 (72 ГиБ VRAM, `sm_86`, без NVLink)** + **AMD EPYC 7543** + **503 ГиБ RAM** на шести движках и пяти наборах весов/драфтеров, со всеми командами запуска.
 
 Каждая цифра ниже снята на этом стенде. Неподтверждённые или нестабильные режимы — **контекст 1M на `sm_86`** (`seal2` падает в генерации), **HumanEval** и чужие заявления о **1 039 tok/s**, не воспроизведённые даже на их собственном стенде — явно вынесены в ограничения.
+
+---
+
+## Одна RTX 3090
+
+Второй карты нет — почти всё из этого репозитория работает и так. Подробная страница по одной карте: [**docs/single-rtx-3090-benchmarks.md**](docs/single-rtx-3090-benchmarks.md) (по-английски), там же точные флаги, бюджет VRAM и команды.
+
+| Показатель | Результат | Условия |
+| :--- | ---: | :--- |
+| Декод, короткий код | **565 tok/s** | `seppia` + `Unbound IQ4_XS` + `DFlash2`, окно 262 144 |
+| Декод, длинный код (B-tree, 10 852 ток.) | **507,6 tok/s** (541,2 на стоковых весах) | TTFT 50–66 мс |
+| Декод, свободный текст | **205–230 tok/s** | драфтер не попадает |
+| Префилл на 100K | **7 688 tok/s** | `int8` KV |
+| Декод на глубине 100K | **185 tok/s** | иголки 2/2 |
+| Префилл / декод на 487K | **5 129 / 177 tok/s** | окно 512K, 20,6 ГиБ VRAM |
+| Стабильный контекст | **512K** | 1M на `sm_86` падает в генерации |
+| VRAM на 512K | **20,6 из 24 ГиБ** | веса + `int8` KV + драфтер |
+
+Одна карта — это не бутылочное горлышко для 35B MoE. Узкое место здесь — параллельность: у `seppia` нет батч-слотов, поэтому 4–8 агентов одновременно требуют трёх карт (см. ниже).
 
 ---
 
@@ -64,6 +85,8 @@
 ## Замеры
 
 ### 1. Одиночный стрим на одной RTX 3090
+
+<sub>Подробная страница по одной карте (VRAM, окружение, команды): [**docs/single-rtx-3090-benchmarks.md**](docs/single-rtx-3090-benchmarks.md)</sub>
 
 <p align="center">
   <img src="assets/chart-engines.svg" alt="Сравнение скорости декода Qwen4-35B-A3B на одной RTX 3090 по движкам" width="100%" />
@@ -295,12 +318,15 @@ CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
 
 | Документ | Содержание |
 | :--- | :--- |
+| [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Всё про **одну** 3090: 565 tok/s, контекст 512K, точные флаги, бюджет VRAM |
+| [`docs/faq.md`](docs/faq.md) | Короткие ответы: влезает ли в 24 ГБ, какой движок, DFlash2 против MTP, без NVLink, 8 агентов, какой квант |
 | [`docs/stages.md`](docs/stages.md) | Хронологический лог на 20 этапов со всеми замерами и оговорками |
 | [`docs/engines.md`](docs/engines.md) | 6 проверенных движков + 7 разобранных проектов: версии, флаги, ограничения |
 | [`docs/weights.md`](docs/weights.md) | Наборы весов, драфтеры, размеры на диске и особенности форматов |
 | [`docs/repos.md`](docs/repos.md) | Ревизия 13 сторонних репозиториев, заявленные цифры против моих замеров, проверка 404 |
-| [`docs/methodology.md`](docs/methodology.md) | Железо, промпты (B-tree, короткий код, `c1json`, needle, concurrency), правила подсчёта |
+| [`docs/methodology.md`](docs/methodology.md) | Железо, промпты (B-tree, короткий код, `c1json`, needle, concurrency), правила подсчёта и поправки при сравнении с чужими замерами |
 | [`docs/setup.md`](docs/setup.md) | Команды запуска, порты, 3-GPU батч-лончер, рецепт vLLM TP2, сборка паков |
+| [`benchmarks/results.json`](benchmarks/results.json) | Те же цифры в машиночитаемом JSON — с условиями и ссылкой на источник |
 
 ---
 
@@ -312,6 +338,6 @@ MIT — см. [`LICENSE`](LICENSE). Сторонние движки, квант�
 
 <div align="center">
 
-<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.md">English</a> · <a href="docs/stages.md">Лог 20 этапов</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
+<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.md">English</a> · <a href="docs/single-rtx-3090-benchmarks.md">Одна 3090</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">Лог 20 этапов</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
 
 </div>

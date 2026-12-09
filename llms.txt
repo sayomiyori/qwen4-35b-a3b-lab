@@ -1,10 +1,11 @@
-# Qwen4-35B-A3B Lab (3× RTX 3090)
+# Qwen4-35B-A3B Lab (1× and 3× RTX 3090)
 
-> Hardware-verified 20-stage benchmark log and reproducible setup guide for running Qwen4-35B-A3B on 3× NVIDIA RTX 3090 (24 GiB each, sm_86, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM across six inference engines (seppia, Strata fork & upstream, llama.cpp, Maya, vLLM W4A16, QEngine) and five weight/drafter sets.
+> Hardware-verified 20-stage benchmark log and reproducible setup guide for running Qwen4-35B-A3B on 1× or 3× NVIDIA RTX 3090 (24 GiB each, sm_86, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM across six inference engines (seppia, Strata fork & upstream, llama.cpp, Maya, vLLM W4A16, QEngine) and five weight/drafter sets.
 
 Repository: https://github.com/sayomiyori/qwen4-35b-a3b-lab
 Parent Rig Archive: https://github.com/sayomiyori/3x3090-ai-lab
 Author & Maintainer: sayomiyori (https://github.com/sayomiyori)
+License: MIT
 
 ## Headline Verified Numbers (Dec 8–9, 2026)
 
@@ -12,18 +13,31 @@ Author & Maintainer: sayomiyori (https://github.com/sayomiyori)
 - **Single stream, 1× RTX 3090 (long B-tree, 10,852 tokens out)**: **507.6 tok/s** (`seppia` Unbound IQ4_XS), **541.2 tok/s** (`seppia` stock UD-IQ4_XS), **404.5 tok/s** (`Strata` fork IQ3_XXS), **208–213 tok/s** (`llama.cpp` b13004 MTP n=4), **155 tok/s** (`Maya` v1.2.8 auto).
 - **Multi-agent batching, 3× RTX 3090 (PCIe layer split, no NVLink)**: **559.5 tok/s** aggregate over 4 streams (**557.6 tok/s** at 262K ctx, ~140 tok/s per agent, TTFT < 250 ms) and **829.5 tok/s** aggregate over 8 streams (`Strata --layer-split auto --batch 8`, ×2.04 vs 1 card; DFlash2 silently falls back to MTP under split, single-stream drops to 173.5 tok/s).
 - **Long-context needle depth (1× RTX 3090, int8 KV)**: `seppia` **7,688 tok/s** prefill / **185 tok/s** decode at 100K (2/2 needles), **5,129 tok/s** prefill / **177 tok/s** decode at 487K (2/2 needles, 20.6 GiB); `Strata` **3,265 tok/s** prefill / **133 tok/s** decode at 487K (2/2 needles, 22.3 GiB). 1M context on `sm_86` (`seal2`) crashes during generation and is not claimed.
+- **VRAM on one card**: 19.3 GiB of 4-bit weights + int8 KV + drafter = **20.6 GiB at 262K and at 512K**; the 20B engram table stays on NVMe/RAM with `--embed-host` (0 GiB VRAM).
 - **Prefix cache (5,098-token repeated prompt)**: `seppia` TTFT `0.61 s → 0.00 s` (255×), `Strata` TTFT `1.22 s → 0.06 s`.
 - **Third-party `c1json` harness verification**: Claimed `1,039 tok/s` did not reproduce on this box (`553.9 tok/s` max on copy-heavy `count`, `205–217 tok/s` on `toolcall`/`free`).
 - **Uncensored weights (`Unbound v1.1`)**: **0/10** refusals across all tested engines, **7/7** control panel, B-tree code compiles.
+
+## Quick answers
+
+- Can Qwen4-35B-A3B run on a single 24 GB GPU? Yes: 4-bit `IQ4_XS` (19.3 GiB) plus host-side engram table, measured 20.6 GiB at a 262K window, 512K stable with int8 KV.
+- Fastest engine on RTX 3090? `seppia` (507.6–565 tok/s, 512K stable). `Strata` fork wins only for concurrent agents (829.5 tok/s over 8 streams on 3 cards).
+- DFlash2 vs MTP? DFlash2 565/507.6 vs MTP n=4 213/222 on one card. DFlash2 does not start under `Strata --layer-split`, so multi-card batch runs MTP.
+- Multi-GPU without NVLink? Yes — PCIe layer split, no tensor parallel; 3 cards reach 829.5 tok/s aggregate.
+- Sampling used? Greedy T=0 unless stated; thinking disabled; decode tok/s = completion tokens ÷ (wall − TTFT).
+- Not claimed: HumanEval or other public suites, 1M context, vision, driver version.
 
 ## Documentation Map
 
 - [English Overview](README.md)
 - [Russian Overview](README.ru.md)
+- [Single RTX 3090 Benchmarks](docs/single-rtx-3090-benchmarks.md)
+- [FAQ](docs/faq.md)
 - [20-Stage Benchmark Log](docs/stages.md)
 - [Inference Engines & Flags](docs/engines.md)
 - [Weight Sets & Drafters](docs/weights.md)
 - [Third-Party Repositories Reviewed](docs/repos.md)
 - [Hardware & Measurement Methodology](docs/methodology.md)
 - [Exact Launch Commands & Profiles](docs/setup.md)
+- [Machine-readable results (JSON)](benchmarks/results.json)
 - [License (MIT)](LICENSE)

@@ -23,9 +23,11 @@
 <p>
   <a href="#tldr">TL;DR</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
+  <a href="docs/single-rtx-3090-benchmarks.md">1× 3090 only</a> ·
   <a href="#claims-vs-measured">Claims vs measured</a> ·
   <a href="#rig-topology">Rig topology</a> ·
   <a href="#engines-and-weights">Engines &amp; weights</a> ·
+  <a href="docs/faq.md">FAQ</a> ·
   <a href="#how-to-reproduce">Reproduce</a> ·
   <a href="#caveats">Caveats</a> ·
   <a href="#docs">Docs</a>
@@ -36,6 +38,8 @@
 ---
 
 Two days of benchmarking **Qwen4-35B-A3B** (35B MoE, ~3B active parameters, 20B n-gram table on NVMe/RAM) on my **3× RTX 3090 (72 GiB VRAM, `sm_86`, no NVLink)** + **AMD EPYC 7543** + **503 GiB RAM** box across six inference engines and five weight/drafter sets, with every launch flag recorded.
+
+Only own one card? Start with [**Qwen4-35B-A3B on a single RTX 3090**](docs/single-rtx-3090-benchmarks.md) — 565 tok/s decode, 512K context, 20.6 GiB VRAM, same commands.
 
 Every number below was measured on this server. Unverified or unstable regimes — **1M context on `sm_86`** (`seal2` crashes during generation), **HumanEval**, and third-party **1,039 tok/s** claims that did not reproduce on their own harness — are marked as limits rather than capabilities.
 
@@ -64,6 +68,8 @@ Single-stream speed on one RTX 3090 tops out at **507–565 tok/s**. Getting pas
 ## Benchmarks
 
 ### 1. Single stream on one RTX 3090
+
+<sub>Full single-card page with VRAM math, environment and reproduce steps: [**docs/single-rtx-3090-benchmarks.md**](docs/single-rtx-3090-benchmarks.md)</sub>
 
 <p align="center">
   <img src="assets/chart-engines.svg" alt="Single RTX 3090 Qwen4-35B-A3B decode speed by engine" width="100%" />
@@ -295,12 +301,15 @@ Read before quoting any figure above:
 
 | Document | Scope |
 | :--- | :--- |
+| [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Everything on **one** 3090: 565 tok/s, 512K context, exact flags, VRAM math |
+| [`docs/faq.md`](docs/faq.md) | Short answers: does it fit in 24 GB, which engine, DFlash2 vs MTP, no NVLink, 8 agents, which quant |
 | [`docs/stages.md`](docs/stages.md) | Chronological 20-stage log with every run, fix, and caveat |
 | [`docs/engines.md`](docs/engines.md) | 6 tested engines + 7 reviewed projects: versions, flags, limits |
 | [`docs/weights.md`](docs/weights.md) | Weight sets, drafters, disk sizes, and quant format quirks |
 | [`docs/repos.md`](docs/repos.md) | Audit of 13 third-party repos, claims vs measured, 404 check |
-| [`docs/methodology.md`](docs/methodology.md) | Hardware, prompts (B-tree, short code, `c1json`, needle, concurrency), counting rules |
+| [`docs/methodology.md`](docs/methodology.md) | Hardware, prompts (B-tree, short code, `c1json`, needle, concurrency), counting rules, cross-project corrections |
 | [`docs/setup.md`](docs/setup.md) | Exact commands, ports, 3-GPU batch launcher, vLLM TP2 recipe, pack build |
+| [`benchmarks/results.json`](benchmarks/results.json) | The same numbers as machine-readable JSON, each with its conditions and source |
 
 ---
 
@@ -312,6 +321,6 @@ MIT — see [`LICENSE`](LICENSE). Third-party engines, quantizations, and weight
 
 <div align="center">
 
-<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.ru.md">Русская версия</a> · <a href="docs/stages.md">20-stage log</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
+<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.ru.md">Русская версия</a> · <a href="docs/single-rtx-3090-benchmarks.md">Single 3090</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">20-stage log</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
 
 </div>
