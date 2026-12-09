@@ -90,6 +90,12 @@ What is *not* verified: public suites (HumanEval and friends) were never run, so
 
 40–90 s — weights are read from NVMe, the expert cache warms up and `DFlash2` captures its CUDA graphs. `--embed-host` reads the 20B table on first use; after that it lives in page cache (473 GiB of it, on this host) and the SSD is not touched again.
 
+### Can Qwen4 run under vLLM on RTX 3090?
+
+Yes, but not on one card. The W4A16 checkpoint leaves 23.08 GiB of weights on a 23.56 GiB device, so `TP1` dies with `CUDA out of memory` before it serves anything. On two cards: **226.5 tok/s** single stream (TP2), **745.2 tok/s** over 8 streams, and **1,697.4 tok/s** aggregate over 24 slots with PP2 at an 8K window — the fastest aggregate on this box, and 2.5× slower than `seppia` per stream.
+
+Three things bite: `--chat-template` is mandatory (the checkpoint ships none, and transformers ≥4.44 refuses to guess), `--max-num-batched-tokens` must stay at 8192 under PP2 (`0 KV cache blocks fit` otherwise), and 1M context does not fit — KV capacity at 262,144 is 487,709 tokens. Details: [`engines.md`](engines.md#vllm), commands: [`setup.md`](setup.md#vllm-w4a16-tp2-and-pp2).
+
 ### Can I compare these numbers to a published benchmark directly?
 
 Only if the prompt, quant, KV type, sampling mode, context depth and counter match. Common mismatches that move results by 2–4×:

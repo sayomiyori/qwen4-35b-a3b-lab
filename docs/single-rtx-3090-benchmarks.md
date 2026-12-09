@@ -150,7 +150,7 @@ Three things that cost an evening each:
 ## Related
 
 - [Main README](../README.md) — 3-card batch scaling, 8-agent runs, claims vs measured
-- [`stages.md`](stages.md) — all 20 stages, including the runs that failed
+- [`stages.md`](stages.md) — all 21 stages, including the runs that failed
 - [`engines.md`](engines.md) — flags and per-engine limits
 - [`weights.md`](weights.md) — quants, drafters, disk sizes
 - [`methodology.md`](methodology.md) — hardware, prompts, counting rules, measurement traps

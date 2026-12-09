@@ -6,7 +6,7 @@
   <a href="README.md">English</a> ·
   <strong>Русский</strong>
   &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="docs/stages.md">Лог 20 этапов</a> ·
+  <a href="docs/stages.md">Лог 21 этапа</a> ·
   <a href="docs/setup.md">Запуск</a> ·
   <a href="docs/faq.md">FAQ</a> ·
   <a href="llms.txt"><code>llms.txt</code></a> ·
@@ -73,6 +73,7 @@
 | Одиночный стрим, свободный текст | **205–230 tok/s** | `seppia` / `Maya` / `Strata` |
 | 4 агента одновременно | **559,5 tok/s** (557,6 @256K) | Форк `Strata`, 3 карты, `--batch 4` (~140/агент) |
 | 8 агентов одновременно | **829,5 tok/s** (×2,04) | Форк `Strata`, 3 карты, `--batch 8` (~104/агент) |
+| 24 стрима на двух картах | **1 697,4 tok/s** | `vLLM` PP2, 24 слота, окно 8K, W4A16 (~71/стрим) |
 | Префилл на 100K | **7 688 tok/s** | `seppia` (1 карта, `int8` KV) |
 | Декод на глубине 100K | **185 tok/s** (2/2 иголки) | `seppia` (1 карта) |
 | Максимальный стабильный контекст | **512K** (487K иголки 2/2) | `seppia` (**177 tok/s**), `Strata` (133 tok/s) |
@@ -144,7 +145,25 @@
 
 ---
 
-### 3. Чужой стенд `c1json`, префикс-кэш и A/B сэмплинга
+### 3. vLLM W4A16 на двух картах: потолок агрегата
+
+<sub>Полный лончер и ограничения: [`docs/setup.md`](docs/setup.md#vllm-w4a16-tp2-and-pp2) · заметки по движку: [`docs/engines.md`](docs/engines.md#vllm) · сырой вывод: [`benchmarks/raw/logs/vllm_bench.out`](benchmarks/raw/logs/vllm_bench.out)</sub>
+
+vLLM — единственный движок здесь, который не работает на одной карте: чекпойнт W4A16 на 42,58 ГиБ оставляет 23,08 ГиБ весов на карте с 23,56 ГиБ, и TP1 падает с `CUDA out of memory`. На двух картах он быстрее всех в конкурентной работе и медленнее всех в одиночном стриме:
+
+| Раскладка | ctx / слоты | 1 стрим | 4 стрима | 8 стримов | 24 стрима |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| TP2 (Marlin W4A16) | 262 144 / 8 | **226,5** | 337,8 | 745,2 | — |
+| PP2 | 32 768 / 8 | 182,2 | — | 853,4 | — |
+| PP2 | 8 192 / 24 | 170,2 | 539,7 | 854,9 (16 → 1 423,7) | **1 697,4** |
+
+B-tree в одиночном стриме: `prompt=184 out=9401`, TTFT 0,14 с, **227,2 tok/s**, код компилируется, 10 классов. Агрегат выходит на плато около 1 700 tok/s: 48 слотов дают 1 687,9, лишние запросы идут по ~35 tok/s. Приём MTP 81,8 % (2,64 токена за шаг), выгрузка PLE на NVMe в декоде не стоит ничего (0 МиБ за 5 с).
+
+Цена — глубина контекста: конфигурация на 1 697 работает с окном 8K, а 1M не влезает — ёмкость KV при 262 144 составляет 487 709 токенов.
+
+---
+
+### 4. Чужой стенд `c1json`, префикс-кэш и A/B сэмплинга
 
 <details>
 <summary>Раскрыть: разбор стенда <code>c1json</code> (почему 1 039 не воспроизводится), префикс-кэш и сэмплинг</summary>
@@ -196,12 +215,12 @@
 | [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `dflash` | проза 208, код 435–452, HumanEval 692 | проза 205–217, код 507,6 | Код выше; HumanEval не мерил |
 | [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `conc` | **2 820 tok/s** на 96 запросах | 829,5 на 8 (3 карты) | **Ниже в 3,4×** |
 | [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | 323–343 (`temp=1`) | 507,6 / 565 | Выше здесь |
-| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 607,7 код (2× 3090) | Собирается | В очереди |
-| [`lulakien/qwen4-35b-a3b-2x3090`](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | 546 код, 1 026 на 4 стримах, 1M ctx | Чекпойнт готов | В очереди |
+| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 607,7 код (2× 3090) | Собран 2.1.0 (`7793da1`), чекпойнт готов | Ещё не запускался |
+| [`lulakien/qwen4-35b-a3b-2x3090`](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | 546 код, 1 026 на 4 стримах, 1M ctx | **226,5 код, 337,8 на 4**, 1M не влезает | Ниже в 2,4×; 1M отклонён |
 | Сток `llama.cpp` | 110–134 (158 с MTP) | **213** (`MTP n=4`) | 1,6× |
 | [`mw00/project-maya`](https://github.com/mw00/project-maya) `v1.2.8` | 1,6× декод, 2,2× драфтинг | 155 против 565 у seppia | Отстаёт в 3,6× |
 
-Два структурных ограничения остаются: **массовая параллельность** (96 слотов у HyperQwen против 8 у Strata) и **контекст 1M** (FP8 KV у vLLM против бета-крашей `seal2` на `sm_86`).
+Два структурных ограничения остаются, но оба уже, чем были: **массовая параллельность** (HyperQwen заявляет 96 слотов против 24 измеренных у vLLM, и агрегат всё равно упирается в ~1 700 tok/s) и **контекст 1M** (FP8 KV против крашей `seal2` на `sm_86`; у vLLM ёмкость KV кончается на 487 709 токенах).
 
 ---
 
@@ -241,10 +260,12 @@ flowchart LR
 | Узел | Характеристики |
 | :--- | :--- |
 | GPU | 3× NVIDIA RTX 3090 24 ГиБ (`sm_86`, лимит 350 Вт, без разгона, **без NVLink**) |
-| Шины | `GPU 0 ↔ GPU 1` через PCIe host bridge (`PHB`); `GPU 2` на отдельном NUMA-узле |
+| Шины | `GPU 0 ↔ GPU 1` через PCIe host bridge (`PHB`); `GPU 2` за вторым host bridge в **том же** NUMA-узле (`NODE`); PCIe 4.0 x16 (в простое линк опускается до gen 1); **P2P между картами нет** (`nvidia-smi topo -p2p` → `CNS` для всех пар) |
 | CPU и ОЗУ | AMD EPYC 7543 (64 потока), **503 ГиБ** доступно Linux |
 | Диск | NVMe 915 ГиБ (шарды GGUF + таблица n-gram 20B в page cache) |
-| CUDA / драйвер | CUDA 12.8+, драйвер NVIDIA **580.178.04** (`Strata` собрана на CUDA 12.8; в venv `vLLM` стоит `torch 2.14.0+cu130`) |
+| ОС / драйвер | Ubuntu 24.04.5, ядро 6.8.0-151, драйвер NVIDIA **580.178.04**, CUDA 12.8+ (`Strata` собрана на CUDA 12.8; в venv `vLLM` стоит `torch 2.14.0+cu130`) |
+
+Снимок стенда с самой машины: [`logs/rig/rig-snapshot-2026-12-09.txt`](logs/rig/rig-snapshot-2026-12-09.txt).
 
 ---
 
@@ -259,8 +280,8 @@ flowchart LR
 | **Strata** (upstream) | [`Niko1221/Strata`](https://github.com/Niko1221/Strata) | `0.2.28` | База форка выше |
 | **llama.cpp** | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | `b13004` | Запасной эталон (`213 tok/s` с `MTP n=4`), без 512K на 24 ГиБ |
 | **Maya** | [`mw00/project-maya`](https://github.com/mw00/project-maya) | `v1.2.8` | В 2,5–3,6× медленнее; интересен вектор `--ablate` |
-| **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) + [рецепт](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | `0.34.0` | Чекпойнт готов, `TP=2` в очереди |
-| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | — | Собирается |
+| **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) + [рецепт](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | `0.34.0` | Нужны две карты — 226,5 соло, **1 697 tok/s** на 24 слотах |
+| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 2.1.0 (`7793da1`) | Собран, CPU-тесты 19/19; чекпойнт готов, запуска ещё не было |
 
 Разобраны без запуска: [`kaiLLM`](https://github.com/the-kaitchup/kaiLLM), [`NInfer-3090`](https://github.com/ashalliants/ninfer-3090), [`llamAmpere`](https://github.com/JakeATX/llamAmpere), [`HyperQwen`](https://github.com/syv-ai/HyperQwen), [`Mooncake`](https://github.com/kvcache-ai/Mooncake).
 
@@ -278,7 +299,7 @@ flowchart LR
 
 ## Как воспроизвести
 
-Полные профили, порты, конвертация паков и возврат повседневного режима: [`docs/setup.md`](docs/setup.md).
+Полные профили, порты, конвертация паков и возврат повседневного режима: [`docs/setup.md`](docs/setup.md). Что лежит в репозитории, а что готовить самому: [`setup.md` § что входит](docs/setup.md#what-ships-in-this-repository-and-what-you-bring-yourself). Лончеры: [`scripts/`](scripts). Пробы, которыми сняты цифры: [`bench/`](bench/README.md). Сырые выходы: [`benchmarks/raw/`](benchmarks/raw/README.md).
 
 ```bash
 # Одиночный стрим: seppia + Unbound IQ4_XS + DFlash2 на одной 3090 (565 / 507,6 tok/s)
@@ -307,7 +328,8 @@ CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
 | :--- | :--- |
 | Жадный против сэмплинга | Мои замеры сняты при `greedy T=0`, если не указано иное; часть чужих цифр — `temp=1` |
 | HTTP против счётчика движка | Основные таблицы включают обвязку HTTP-сервера; секция `c1json` считает по `decode_ms` движка |
-| Разные кванты | `seppia` работает на `IQ4_XS` (19,3 ГиБ), `Strata` и `llama.cpp` — на `IQ3_XXS` (14,8 ГиБ) |
+| Разные кванты | `seppia` работает на `IQ4_XS` (19,3 ГиБ), `Strata` и `llama.cpp` — на `IQ3_XXS` (14,8 ГиБ), `vLLM` — на W4A16-чекпойнте safetensors с FP8 PLE |
+| Строки vLLM | Сняты на **двух** картах (TP2/PP2), не на трёх; агрегат 1 697 идёт с окном 8K, поэтому он не сравнивается напрямую с батчем на 256K |
 | Число прогонов | Большинство ячеек — 1 прогон; A/B (драфтинг, сэмплинг) — по 3 прогона, разброс ±0,5% |
 | Драфтер в батче | Многокарточный батч работает на `MTP`, не на `DFlash2`, из-за ограничения layer split |
 | Исключено | `HumanEval`, `Vision` и контекст `1M` (падения на `sm_86`) не заявляются |
@@ -320,13 +342,17 @@ CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
 | :--- | :--- |
 | [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Всё про **одну** 3090: 565 tok/s, контекст 512K, точные флаги, бюджет VRAM |
 | [`docs/faq.md`](docs/faq.md) | Короткие ответы: влезает ли в 24 ГБ, какой движок, DFlash2 против MTP, без NVLink, 8 агентов, какой квант |
-| [`docs/stages.md`](docs/stages.md) | Хронологический лог на 20 этапов со всеми замерами и оговорками |
+| [`docs/stages.md`](docs/stages.md) | Хронологический лог на 21 этап со всеми замерами и оговорками |
 | [`docs/engines.md`](docs/engines.md) | 6 проверенных движков + 7 разобранных проектов: версии, флаги, ограничения |
 | [`docs/weights.md`](docs/weights.md) | Наборы весов, драфтеры, размеры на диске и особенности форматов |
 | [`docs/repos.md`](docs/repos.md) | Ревизия 13 сторонних репозиториев, заявленные цифры против моих замеров, проверка 404 |
 | [`docs/methodology.md`](docs/methodology.md) | Железо, промпты (B-tree, короткий код, `c1json`, needle, concurrency), правила подсчёта и поправки при сравнении с чужими замерами |
-| [`docs/setup.md`](docs/setup.md) | Команды запуска, порты, 3-GPU батч-лончер, рецепт vLLM TP2, сборка паков |
+| [`docs/setup.md`](docs/setup.md) | Команды запуска, порты, 3-GPU батч-лончер, рецепт vLLM TP2/PP2, сборка паков |
+| [`bench/`](bench/README.md) | Харнесс: панель из 7 проверок, короткий/длинный код, иголки, батч, отказы — Python без зависимостей |
 | [`benchmarks/results.json`](benchmarks/results.json) | Те же цифры в машиночитаемом JSON — с условиями и ссылкой на источник |
+| [`benchmarks/raw/`](benchmarks/raw/README.md) | Сырые артефакты (панели, прогоны `c1json`, логи vLLM/Strata) + `runs.csv`, строка на запрос |
+| [`logs/`](logs/README.md) | Логи старта движков и снимок стенда (драйвер, PCIe, топология, P2P) |
+| [`scripts/`](scripts) | Лончеры, которыми сняты таблицы |
 
 ---
 
@@ -338,6 +364,6 @@ MIT — см. [`LICENSE`](LICENSE). Сторонние движки, квант�
 
 <div align="center">
 
-<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.md">English</a> · <a href="docs/single-rtx-3090-benchmarks.md">Одна 3090</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">Лог 20 этапов</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
+<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.md">English</a> · <a href="docs/single-rtx-3090-benchmarks.md">Одна 3090</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">Лог 21 этапа</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
 
 </div>

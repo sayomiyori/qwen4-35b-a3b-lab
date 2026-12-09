@@ -2,14 +2,16 @@
 
 Every engine I actually ran on this box, in the order it earned its place. Links point at the exact upstream I used or the closest matching release.
 
-| Engine | Upstream | Version used | License | Role here |
-|---|---|---|---|---|
-| seppia | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) | current `main`, sm_86 build | see repo | single-stream leader |
-| Strata (fork) | [alesha-pro/Strata](https://github.com/alesha-pro/Strata) | `ead3842`, sm_86 build | MIT (fork of MIT) | batch / multi-card leader |
-| Strata (upstream) | [Niko1221/Strata](https://github.com/Niko1221/Strata) | 0.2.28 / Control 0.1.75.1 | MIT | base of the fork above |
-| llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | b13004 | MIT | fallback and reference |
-| Maya | [mw00/project-maya](https://github.com/mw00/project-maya) | v1.2.8 (`maya-qwen4moe`) | repo licenses, see `LICENSES.md` | tested, not adopted |
-| vLLM | [vllm-project/vllm](https://github.com/vllm-project/vllm) | 0.34.0 | Apache-2.0 | TP2 path, in progress |
+| Engine | Upstream | Version used | Verified | License | Role here |
+|---|---|---|---|---|---|
+| seppia | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) | **v0.6.3**, `sm_86` binary release (CUDA 12.8 build) | 2026-12-09 | see repo | single-stream leader |
+| Strata (fork) | [alesha-pro/Strata](https://github.com/alesha-pro/Strata) | commit **`ead3842d1a8f8020e54ddaa24da26d77bce071ca`** (2026-12-07), `sm_86` build | 2026-12-09 | MIT (fork of MIT) | batch / multi-card leader |
+| Strata (upstream) | [Niko1221/Strata](https://github.com/Niko1221/Strata) | 0.2.28 / Control 0.1.75.1 | 2026-12-08 | MIT | base of the fork above |
+| llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | **b13004** | 2026-12-09 | MIT | fallback and reference |
+| Maya | [mw00/project-maya](https://github.com/mw00/project-maya) | **v1.2.8** (`maya-qwen4moe`), HEAD `78a5659` | 2026-12-09 | repo licenses, see `LICENSES.md` | tested, not adopted |
+| vLLM | [vllm-project/vllm](https://github.com/vllm-project/vllm) | **0.34.0**, torch 2.14.0+cu130 | 2026-12-09 | Apache-2.0 | aggregate-throughput leader on 2 cards |
+
+"Verified" is the date the version was read off the running binary or checkout on the benchmarking host, not the release date. Where an engine was not built from a git checkout (seppia ships a binary), the version string is all there is — pin the release tarball, not `main`, or you will not reproduce these numbers later.
 
 ---
 
@@ -115,17 +117,24 @@ Its `--ablate` refusal-direction vector (a control vector, no weight edit) is th
 
 **Link:** https://github.com/vllm-project/vllm · **recipes:** [lulakien/qwen4-35b-a3b-2x3090](https://github.com/lulakien/qwen4-35b-a3b-2x3090), [tonyd2wild/Qwen4-35B-A3B-RTX3090](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090)
 
-Staged for TP2 but not benchmarked yet. What is confirmed on this box:
+Measured on 2026-12-09 with the 42.58 GiB W4A16 checkpoint, vLLM 0.34.0, torch 2.14.0+cu130, Marlin WNA16 MoE kernels, PLE (19 GiB) offloaded to disk. Two cards are mandatory, and the two parallel layouts trade single-stream speed for aggregate throughput in opposite directions:
 
-| Check | Result |
-|---|---|
-| vLLM version | 0.34.0 in `~/.local/share/ailab/vllm` (torch 2.14.0+cu130) |
-| Marlin kernels | `marlin_gemm`, `gptq_marlin_moe_repack`, `compressed_tensors_wNa16 → marlin` present |
-| sm_86 | `MarlinLinearKernel.get_min_capability() = 75` — passes |
-| Blocker | `model_type=qwen4_moe` unknown to both transformers 5.22.2 and vLLM 0.34.0; patched to `qwen4_exp` in a copy of `config.json` |
-| PLE table | 19.1 GiB offloaded to NVMe via `--engram-config.disk_offload true`, so TP2 fits 2×24 GiB |
+| Layout | ctx / slots | 1 stream | 4 streams | 8 streams | 24 streams |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| TP2 | 262,144 / 8 | **226.5** | 337.8 | 745.2 | — |
+| PP2 | 32,768 / 8 | 182.2 | — | 853.4 | — |
+| PP2 | 8,192 / 24 | 170.2 | 539.7 | 854.9 (16 → 1,423.7) | **1,697.4** |
 
-Target numbers to beat, from their published recipes: 546 code single-stream, 1 026 over 4 streams, 1M context with FP8 KV.
+What this means in practice:
+
+- **vLLM is 2.5× slower than seppia per stream** (226.5 vs 565) and **2× faster in aggregate** (1,697 vs 829.5) — but the aggregate comparison is not fair either: seppia has no batch slots at all, and vLLM's 1,697 comes from 24 slots at an 8K window, not a 256K working history.
+- **TP1 cannot run here**: 23.08 GiB of weights on a 23.56 GiB card leaves no room for KV ([log](../logs/engines/vllm-tp1-oom.log)).
+- **1M does not fit**: KV capacity at 262,144 is 487,709 tokens, four times short. The published 1M recipe from the upstream table cannot be reproduced on 24 GiB cards without FP8 KV and a shorter window than advertised.
+- **`--chat-template` is mandatory**: the checkpoint ships no template, and transformers ≥4.44 refuses to guess (`400: default chat template is no longer allowed`). A copy with `{% generation %}` stripped lives in [`scripts/`](../scripts) notes and in `docs/setup.md`.
+- **MTP is accepted well**: 2.64 tokens per step, 81.8 % average acceptance.
+- **PLE disk offload costs nothing during decode**: 0 MiB read from NVMe over a 5 s decode window, the 19 GiB table sits in page cache.
+
+Aggregate ceiling is around **1,700 tok/s**; at 48 slots it does not grow (1,687.9) and extra requests run at ~35 tok/s each. That ceiling matches the PCIe-only topology: two cards, no P2P (`nvidia-smi topo -p2p` reports `CNS` for every pair), so every pipeline stage boundary crosses the host.
 
 ---
 

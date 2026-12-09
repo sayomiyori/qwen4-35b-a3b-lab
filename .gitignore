@@ -1,6 +1,9 @@
 *.log
 *.tmp
 *.json.tmp
+# benchmark evidence ships with the repo, despite the *.log rule above
+!logs/engines/*.log
+!benchmarks/raw/logs/*.log
 __pycache__/
 .venv/
 node_modules/

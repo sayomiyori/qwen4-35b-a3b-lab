@@ -4,6 +4,32 @@ The exact commands that produced the numbers, plus the launchers and how to put 
 
 ---
 
+## What ships in this repository, and what you bring yourself
+
+Nothing here is a turnkey install. The repo carries the commands, the launchers, the probes and the raw outputs; the weights and the engine binaries are large, licensed separately, and are yours to fetch.
+
+| In the repo | Where |
+| :--- | :--- |
+| Every launch command, with the flags that mattered | this file |
+| The launchers that produced the tables | [`scripts/`](../scripts) — `seppia-start-one-card.sh`, `strata-start-512k.sh`, `start-3gpu-batch.sh`, `vllm-start-*.sh`, `restore-standard.sh` |
+| Probe harness (TTFT, decode, prefill, needles, batch, refusals, 7-check panel) | [`bench/`](../bench) — stdlib Python, no deps |
+| Raw measured output (panel JSONs, `c1json` runs, vLLM/Strata logs) | [`benchmarks/raw/`](../benchmarks/raw) |
+| Engine startup logs and the rig snapshot | [`logs/`](../logs) |
+| Curated numbers with conditions | [`benchmarks/results.json`](../benchmarks/results.json) |
+
+| You prepare | Why it is not here |
+| :--- | :--- |
+| GGUF weights (19.3 GiB `IQ4_XS`, 19.0 GiB `UD-IQ4_XS`, 14.8 GiB `IQ3_XXS`) | license and size; links in [`weights.md`](weights.md) |
+| `DFlash2` drafter pack (213 MiB `q4_0-sel4` or 754 MB Radix) | separate download from the weights |
+| Engine binaries: `seppia` v0.6.3 `sm_86` build, `Strata` `ead3842`, `llama.cpp` `b13004`, `Maya` v1.2.8 | each is its own build with its own `sm_86` flags; versions and dates in [`engines.md`](engines.md) |
+| Strata "pack" built from your GGUF (`strata_pack.py`, GSQ-RCO `Q2_0` experts only) | derived data, ~15 GiB; build steps below |
+| `tokenizer.json` + a chat template with `{% generation %}` stripped | the pack's tokenizer is llama.cpp format and is rejected by `tokenizers`; see the traps table |
+| Linux + CUDA 12.8+, driver 580.178.04 or newer, 24 GiB per card | macOS/Windows were not tested |
+
+If a command in this file names a path under `/srv/models/...`, that is the author's layout, not a requirement — substitute your own and keep the relative structure (`weights/<engine>/...`) so the launchers stay readable.
+
+---
+
 ## Profiles and ports
 
 | Port | Engine | Weights | Cards | Context |
@@ -60,12 +86,11 @@ That launcher stops everything on 8003 and 8095, rewrites `--batch` and `--max-c
 
 Rules that are easy to get wrong:
 
-```text
-cards        CUDA_VISIBLE_DEVICES only — `serve` rejects --gpus with usage text
-drafter      DFlash2 does not start under a layer split; batch runs MTP
-all three    the split needs every card free at start, otherwise it silently
-             runs on two and the numbers describe something else
-```
+| Rule | What happens when you break it |
+| :--- | :--- |
+| Cards are set with `CUDA_VISIBLE_DEVICES` only | `serve` rejects `--gpus` with usage text and no explanation |
+| `DFlash2` does not start under a layer split | the engine falls back to `MTP` silently, single-stream drops to 173.5 tok/s |
+| Every card must be free when the split starts | the split drops the busy one and the run silently describes two cards |
 
 ---
 
@@ -95,7 +120,9 @@ The engine binary `build/maya-qwen4moe` speaks a stdin/stdout protocol; `maya.py
 
 ---
 
-## vLLM W4A16, TP2 (staged, not yet benchmarked)
+## vLLM W4A16, TP2 and PP2
+
+vLLM is the only engine here that needs two cards: the 42.58 GiB W4A16 checkpoint leaves 23.08 GiB of weights on a 23.56 GiB card at TP1, so single-card vLLM dies with `CUDA out of memory` before it serves anything ([log](../logs/engines/vllm-tp1-oom.log)).
 
 ```bash
 export CUDA_VISIBLE_DEVICES=1,2
@@ -105,7 +132,8 @@ PY=$HOME/.local/share/ailab/vllm/bin/python
 $PY -m vllm.entrypoints.openai.api_server \
   --model /srv/models/weights/vllm/qwen4-w4a16 \
   --served-model-name qwen4-35b-a3b-w4a16 \
-  --trust-remote-code --tensor-parallel-size 2 --disable-custom-all-reduce \
+  --trust-remote-code --chat-template /tmp/chat_template_c1.jinja \
+  --tensor-parallel-size 2 --disable-custom-all-reduce \
   --engram-config.disk_offload true \
   --max-model-len 262144 --gpu-memory-utilization 0.94 \
   --max-num-seqs 8 --max-num-batched-tokens 8192 \
@@ -116,7 +144,23 @@ $PY -m vllm.entrypoints.openai.api_server \
 
 Before the first start, `config.json` must say `"model_type": "qwen4_exp"` — the checkpoint ships `qwen4_moe`, which neither transformers 5.22.2 nor vLLM 0.34.0 recognises. Keep the original as `config.json.orig`.
 
-For the 1M variant: `--kv-cache-dtype fp8 --max-model-len 1048576 --max-num-seqs 2 --max-num-batched-tokens 4096 --gpu-memory-utilization 0.95`.
+Measured with this launcher: **226.5 tok/s** single stream (three runs: 233.2 / 227.5 / 218.9), **227.2 tok/s** on the B-tree (`prompt=184 out=9401`, compiles), **204.5 / 337.8 / 745.2** over 1 / 4 / 8 streams. Full output: [`benchmarks/raw/logs/vllm_bench.out`](../benchmarks/raw/logs/vllm_bench.out).
+
+For aggregate throughput instead of per-stream speed, PP2 with narrow context and many slots wins:
+
+```bash
+# scripts/vllm-start-pp2-24slots.sh 8192 24
+# --pipeline-parallel-size 2 --max-model-len 8192 --max-num-seqs 24 --max-num-batched-tokens 8192
+```
+
+That configuration held **1,697 tok/s** over 24 concurrent requests (854.9 at 8, 1,423.7 at 16, 1,687.9 at 48). Two hard constraints found the hard way:
+
+| Constraint | Detail |
+| :--- | :--- |
+| `--max-num-batched-tokens 32768` under PP2 | breaks KV planning on the last stage: `0 KV cache blocks fit`, the engine never starts. Keep 8192 |
+| `--max-num-seqs` above 24 | does not crash and does not help: aggregate flattens near 1,700 tok/s and extra requests run at ~35 tok/s each |
+
+For the 1M variant: `--kv-cache-dtype fp8 --max-model-len 1048576 --max-num-seqs 2 --max-num-batched-tokens 4096 --gpu-memory-utilization 0.95`. It does not fit: at 262,144 the KV cache capacity is 487,709 tokens, four times short of 1M.
 
 ---
 

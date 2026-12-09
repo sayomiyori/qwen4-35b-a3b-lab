@@ -1,0 +1,34 @@
+Project Maya v1.2.8 - GLM-5.3-Flash, DeepSeek-V4.1-Flash-1017, MiniMax-M3.1-Flash or Hy4-Flash on your own GPU(s).
+
+  ----------------------------------------------------------------------------------------------------
+  Starting Qwen4-35B-A3B · UD-IQ4_XS (maya-qwen4-ud-iq4_xs-gpu1.json).
+  Dashboard:        http://127.0.0.1:8090/
+  API (OpenAI):     http://127.0.0.1:8090/v1        (any model name; the API key: any)
+  API (Anthropic):  http://127.0.0.1:8090/v1/messages
+  Qwen4-35B-A3B: the engine reads the GGUF files in place (no pack) and computes on the GPU (CUDA);
+  loading takes seconds to a minute, the engram table stays in RAM; one answer at a time, text only.
+  Ctrl+C (or closing this terminal) stops it. Engine log: /srv/models/project-maya/maya-qwen4-gpu1.log
+  ----------------------------------------------------------------------------------------------------
+13:23:41 [maya] this server's lines go to /srv/models/project-maya/maya-qwen4-gpu1.log too
+13:23:41 [maya] sampling defaults from the config: temperature=1.0, top_p=0.95, top_k=20
+loading the model (the first start takes a minute or two) ...
+13:23:41 [maya] starting the engine: reading the model's weights ...
+13:23:46 [maya] thinking level when a request names none: high
+13:23:46 [maya] thinking budget: 32768 tokens (then the answer)
+13:23:46 [maya] model management: on (/models/load, /models/unload, /models/sse)
+ready: http://127.0.0.1:8090/v1  (OpenAI: /v1/chat/completions, /v1/responses, Anthropic: /v1/messages, context 262144 tokens)
+       open http://127.0.0.1:8090/ in a browser to chat; close this window to stop the model
+13:23:47 [maya] answering: 81 of max 600 tokens, 149.1 tok/s, 1 s
+13:23:48 [maya] answering: 232 of max 600 tokens, 145.6 tok/s, 2 s
+13:23:49 [maya] answering: 395 of max 600 tokens, 151.8 tok/s, 3 s
+13:23:50 [maya] answering: 552 of max 600 tokens, 153.2 tok/s, 4 s
+13:23:51 [maya] done: 600 tokens in 4 s (154.6 tok/s) (length, cancel=False)
+13:23:52 [maya] answering: 153 of max 600 tokens, 152.7 tok/s, 1 s
+13:23:53 [maya] answering: 311 of max 600 tokens, 154.7 tok/s, 2 s
+13:23:54 [maya] answering: 463 of max 600 tokens, 153.0 tok/s, 3 s
+13:23:55 [maya] done: 600 tokens in 4 s (155.4 tok/s) (length, cancel=False)
+13:23:56 [maya] answering: 153 of max 600 tokens, 152.7 tok/s, 1 s
+13:23:57 [maya] answering: 311 of max 600 tokens, 154.6 tok/s, 2 s
+13:23:58 [maya] answering: 463 of max 600 tokens, 152.9 tok/s, 3 s
+13:23:59 [maya] done: 600 tokens in 4 s (155.3 tok/s) (length, cancel=False)
+13:23:59 [maya] stopping (the program that started it ended): the engine ends

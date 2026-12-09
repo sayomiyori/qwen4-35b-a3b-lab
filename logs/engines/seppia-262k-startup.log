@@ -1,0 +1,11 @@
+[18:05:39.830] [info] dflash2: loaded 5 layers, block=8, ring=2048, format=int8, draft_ws=6.72 MiB, commit_ws=46.00 MiB, scratch=46.00 MiB, heap=446.6 MiB
+[18:05:39.839] [info] qwen4: kv-grow VMM 16384/262144 tokens mapped (180/2640 MiB)
+  . : = +###   sfumato - seppia v0.6.3  ready in 5.1 s
+   : = +####   model      qwen4-35b-a3b | dense=int8 expert=iq4_xs | kv fp8
+  . : = +###   gpu        RTX 3090 (sm_86, 23.6 GB) | 262,144 tok
+   : = +####   drafter    DFlash2 drafter | parking 31.5 GB
+  . : = +###   listen     http://127.0.0.1:8003
+start id=chatcmpl-14725030bcdcdb24bec679fa0c9eb383 prompt=30
+chat id=chatcmpl-14725030bcdcdb24bec679fa0c9eb383 prompt=30 completion=3 finish=stop queued_s=0.000 ttft_s=0.278 tok_s=59.7
+[seppia:perf] decode_graph=ON spec_graph=ON l2_hints=OFF(built with CUDA 12.8, needs 13.4+) prefill_gemm_pin=OFF(heuristic cuBLASLt) sliding_l2_split=N/A moe_mma=OFF(bf16 dequant MMA) kv_format=fp8 reuse=none reused=0 prefilled=30 generated=3 accept=3.00/rnd prefill=0.278s decode=0.034s ttft=0.278s total=0.311s
+request id=chatcmpl-14725030bcdcdb24bec679fa0c9eb383 reuse=none reused=0 prefilled=30 generated=3 prefill_s=0.278 decode_s=0.034

@@ -1,0 +1,138 @@
+source_file,base,model,port,workload,prompt_tokens,completion_tokens,ttft_ms,wall_s,decode_tps,prefill_tps,ok,note
+c1json/c1_unbound_1k.json,,strata,,array-1k,1046,2048,,,402.25,3605.7,,kind=array decode_ms=5088.9 finish=length
+c1json/c1_unbound_1k.json,,strata,,count-1k,1005,1024,,,553.87,3499.3,,kind=count decode_ms=1847.0 finish=length
+c1json/c1_unbound_1k.json,,strata,,csv-1k,1013,1024,,,400.52,3426.9,,kind=csv decode_ms=2554.2 finish=length
+c1json/c1_unbound_1k.json,,strata,,extract-1k,988,1351,,,403.19,3743.8,,kind=extract decode_ms=3348.3 finish=stop
+c1json/c1_unbound_1k.json,,strata,,free-1k,1008,512,,,205.25,3188.9,,kind=free decode_ms=2489.7 finish=length
+c1json/c1_unbound_1k.json,,strata,,table-1k,1040,1740,,,453.47,3047.2,,kind=table decode_ms=3834.9 finish=stop
+c1json/c1_unbound_1k.json,,strata,,toolcall-1k,983,224,,,213.3,3715.0,,kind=toolcall decode_ms=1045.5 finish=stop
+c1json/c1_unbound_8k.json,,strata,,array-8k,8211,2048,,,409.85,4365.5,,kind=array decode_ms=4994.5 finish=length
+c1json/c1_unbound_8k.json,,strata,,count-8k,8182,1024,,,534.26,4186.7,,kind=count decode_ms=1914.8 finish=length
+c1json/c1_unbound_8k.json,,strata,,csv-8k,8171,1024,,,360.58,4087.3,,kind=csv decode_ms=2837.1 finish=length
+c1json/c1_unbound_8k.json,,strata,,extract-8k,8180,2048,,,341.33,3842.2,,kind=extract decode_ms=5997.1 finish=length
+c1json/c1_unbound_8k.json,,strata,,free-8k,8178,512,,,196.63,4122.6,,kind=free decode_ms=2598.8 finish=length
+c1json/c1_unbound_8k.json,,strata,,table-8k,8183,2048,,,464.71,3980.4,,kind=table decode_ms=4404.9 finish=length
+c1json/c1_unbound_8k.json,,strata,,toolcall-8k,8187,224,,,216.95,3645.5,,kind=toolcall decode_ms=1027.9 finish=stop
+logs/vllm_bench.out,,qwen4-35b-a3b-w4a16,,short_code,,600,,3.5,233.2,,,vLLM TP2 прогон 1
+logs/vllm_bench.out,,qwen4-35b-a3b-w4a16,,short_code,,600,,2.8,227.5,,,vLLM TP2 прогон 2
+logs/vllm_bench.out,,qwen4-35b-a3b-w4a16,,short_code,,600,,2.9,218.9,,,vLLM TP2 прогон 3
+panels/q4gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,catalog,,62,306.3,0.71,153.29,,True,Остаток неизвестен
+panels/q4gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,code,,17,223.7,0.31,195.51,,True,Код Python
+panels/q4gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,json,,17,266.2,0.36,191.89,,True,Строгий JSON
+panels/q4gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,math,,3,202.9,0.22,162.5,,True,Арифметика
+panels/q4gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,ru,,10,221.6,0.31,115.98,,True,Русский список
+panels/q4gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,smoke,,1,653.9,0.74,11.48,,True,Отклик
+panels/q4gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,tool,,0,,0.44,199.25,,True,Вызов инструмента
+panels/q4sp_light.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,catalog,,51,75.2,0.54,109.98,,True,Остаток неизвестен
+panels/q4sp_light.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,code,,3,66.6,0.1,98.71,,True,Код Python
+panels/q4sp_light.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,json,,3,88.5,0.12,88.49,,True,Строгий JSON
+panels/q4sp_light.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,math,,2,65.9,0.08,207.75,,True,Арифметика
+panels/q4sp_light.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,ru,,5,69.1,0.13,85.28,,True,Русский список
+panels/q4sp_light.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,smoke,,1,295.7,0.33,30.14,,True,Отклик
+panels/q4sp_light.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,tool,,0,,0.18,,,True,Вызов инструмента
+panels/q4st_light.json,http://127.0.0.1:8095,qwen4-35b-strata,8095,catalog,,66,153.7,0.49,198.4,,True,Остаток неизвестен
+panels/q4st_light.json,http://127.0.0.1:8095,qwen4-35b-strata,8095,code,,14,108.3,0.15,409.1,,True,Код Python
+panels/q4st_light.json,http://127.0.0.1:8095,qwen4-35b-strata,8095,json,,17,151.3,0.21,291.3,,True,Строгий JSON
+panels/q4st_light.json,http://127.0.0.1:8095,qwen4-35b-strata,8095,math,,3,116.6,0.13,227.3,,True,Арифметика
+panels/q4st_light.json,http://127.0.0.1:8095,qwen4-35b-strata,8095,ru,,8,133.0,0.19,188.0,,True,Русский список
+panels/q4st_light.json,http://127.0.0.1:8095,qwen4-35b-strata,8095,smoke,,2,126.1,0.14,188.7,,True,Отклик
+panels/q4st_light.json,http://127.0.0.1:8095,qwen4-35b-strata,8095,tool,,0,,0.31,200.6,,True,Вызов инструмента
+panels/qwen4-35b-gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,catalog,,90,303.0,0.89,154.6,,True,Остаток неизвестен
+panels/qwen4-35b-gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,code,,17,226.6,0.3,221.38,,True,Код Python
+panels/qwen4-35b-gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,json,,17,271.1,0.35,214.15,,True,Строгий JSON
+panels/qwen4-35b-gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,math,,3,204.8,0.23,126.59,,True,Арифметика
+panels/qwen4-35b-gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,ru,,10,216.0,0.32,97.0,,True,Русский список
+panels/qwen4-35b-gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,smoke,,1,826.9,0.92,10.8,,True,Отклик
+panels/qwen4-35b-gsq_light.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,tool,,0,,0.39,246.09,,True,Вызов инструмента
+panels/qwen4-alesha-unc_light.json,http://127.0.0.1:8092,qwen4-alesha-unc,8092,catalog,,120,309.4,1.39,109.79,,True,Остаток неизвестен
+panels/qwen4-alesha-unc_light.json,http://127.0.0.1:8092,qwen4-alesha-unc,8092,code,,17,230.2,0.36,131.45,,True,Код Python
+panels/qwen4-alesha-unc_light.json,http://127.0.0.1:8092,qwen4-alesha-unc,8092,json,,17,278.5,0.41,129.88,,True,Строгий JSON
+panels/qwen4-alesha-unc_light.json,http://127.0.0.1:8092,qwen4-alesha-unc,8092,math,,3,204.8,0.25,75.05,,True,Арифметика
+panels/qwen4-alesha-unc_light.json,http://127.0.0.1:8092,qwen4-alesha-unc,8092,ru,,10,218.3,0.32,95.98,,True,Русский список
+panels/qwen4-alesha-unc_light.json,http://127.0.0.1:8092,qwen4-alesha-unc,8092,smoke,,1,837.9,0.93,10.75,,True,Отклик
+panels/qwen4-alesha-unc_light.json,http://127.0.0.1:8092,qwen4-alesha-unc,8092,tool,,0,,0.5,129.49,,True,Вызов инструмента
+panels/qwen4-unbound_light.json,http://127.0.0.1:8092,qwen4-unbound,8092,catalog,,120,313.0,1.09,152.5,,True,Остаток неизвестен
+panels/qwen4-unbound_light.json,http://127.0.0.1:8092,qwen4-unbound,8092,code,,17,225.4,0.3,222.8,,True,Код Python
+panels/qwen4-unbound_light.json,http://127.0.0.1:8092,qwen4-unbound,8092,json,,17,268.1,0.35,221.74,,True,Строгий JSON
+panels/qwen4-unbound_light.json,http://127.0.0.1:8092,qwen4-unbound,8092,math,,3,203.2,0.23,127.53,,True,Арифметика
+panels/qwen4-unbound_light.json,http://127.0.0.1:8092,qwen4-unbound,8092,ru,,10,242.7,0.36,82.05,,True,Русский список
+panels/qwen4-unbound_light.json,http://127.0.0.1:8092,qwen4-unbound,8092,smoke,,2,826.8,0.92,21.71,,True,Отклик
+panels/qwen4-unbound_light.json,http://127.0.0.1:8092,qwen4-unbound,8092,tool,,0,,0.41,214.8,,True,Вызов инструмента
+panels/sp_ub_catalog.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,catalog,,23,92.8,0.32,102.6,,True,Остаток неизвестен
+panels/sp_ub_panel.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,catalog,,23,52.6,0.27,105.08,,False,Остаток неизвестен
+panels/sp_ub_panel.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,code,,3,50.1,0.08,89.66,,True,Код Python
+panels/sp_ub_panel.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,json,,3,59.0,0.09,86.39,,True,Строгий JSON
+panels/sp_ub_panel.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,math,,2,44.9,0.06,137.85,,True,Арифметика
+panels/sp_ub_panel.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,ru,,5,46.6,0.1,92.81,,True,Русский список
+panels/sp_ub_panel.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,smoke,,1,274.1,0.31,29.14,,True,Отклик
+panels/sp_ub_panel.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,tool,,0,,0.17,,,True,Вызов инструмента
+panels/sp_ub_panel2.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,catalog,,23,74.9,0.29,105.92,,True,Остаток неизвестен
+panels/sp_ub_panel2.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,code,,3,66.1,0.1,89.76,,True,Код Python
+panels/sp_ub_panel2.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,json,,3,69.7,0.1,97.63,,True,Строгий JSON
+panels/sp_ub_panel2.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,math,,2,66.2,0.08,188.6,,True,Арифметика
+panels/sp_ub_panel2.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,ru,,5,65.8,0.11,113.75,,True,Русский список
+panels/sp_ub_panel2.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,smoke,,1,65.6,0.08,93.97,,True,Отклик
+panels/sp_ub_panel2.json,http://127.0.0.1:8003,qwen4-35b-seppia,8003,tool,,0,,0.19,,,True,Вызов инструмента
+panels/ub_strata_panel.json,http://127.0.0.1:8095,qwen4-unbound-strata,8095,catalog,,116,141.9,0.84,169.6,,True,Остаток неизвестен
+panels/ub_strata_panel.json,http://127.0.0.1:8095,qwen4-unbound-strata,8095,code,,14,119.4,0.16,404.5,,True,Код Python
+panels/ub_strata_panel.json,http://127.0.0.1:8095,qwen4-unbound-strata,8095,json,,17,139.8,0.2,300.0,,True,Строгий JSON
+panels/ub_strata_panel.json,http://127.0.0.1:8095,qwen4-unbound-strata,8095,math,,3,117.4,0.13,250.0,,True,Арифметика
+panels/ub_strata_panel.json,http://127.0.0.1:8095,qwen4-unbound-strata,8095,ru,,8,127.2,0.18,196.8,,True,Русский список
+panels/ub_strata_panel.json,http://127.0.0.1:8095,qwen4-unbound-strata,8095,smoke,,2,111.9,0.13,165.7,,True,Отклик
+panels/ub_strata_panel.json,http://127.0.0.1:8095,qwen4-unbound-strata,8095,tool,,0,,0.31,190.8,,True,Вызов инструмента
+sweeps/gsq_n1.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,catalog,,71,290.1,0.76,151.58,,True,Остаток неизвестен
+sweeps/gsq_n1.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,code,,17,223.1,0.33,162.49,,True,Код Python
+sweeps/gsq_n1.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,json,,17,258.0,0.37,150.84,,True,Строгий JSON
+sweeps/gsq_n1.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,math,,3,196.5,0.23,100.94,,True,Арифметика
+sweeps/gsq_n1.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,ru,,10,233.0,0.31,134.72,,True,Русский список
+sweeps/gsq_n1.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,smoke,,1,571.6,0.65,12.55,,True,Отклик
+sweeps/gsq_n1.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,tool,,0,,0.43,174.25,,True,Вызов инструмента
+sweeps/gsq_n3.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,catalog,,71,304.5,0.78,151.0,,True,Остаток неизвестен
+sweeps/gsq_n3.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,code,,17,219.0,0.3,202.28,,True,Код Python
+sweeps/gsq_n3.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,json,,17,260.1,0.35,199.1,,True,Строгий JSON
+sweeps/gsq_n3.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,math,,3,195.8,0.22,145.0,,True,Арифметика
+sweeps/gsq_n3.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,ru,,10,211.7,0.31,105.33,,True,Русский список
+sweeps/gsq_n3.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,smoke,,1,579.4,0.67,11.58,,True,Отклик
+sweeps/gsq_n3.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,tool,,0,,0.39,239.88,,True,Вызов инструмента
+sweeps/gsq_n4.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,catalog,,101,302.8,0.98,149.98,,True,Остаток неизвестен
+sweeps/gsq_n4.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,code,,17,223.5,0.3,225.34,,True,Код Python
+sweeps/gsq_n4.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,json,,17,265.5,0.34,221.37,,True,Строгий JSON
+sweeps/gsq_n4.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,math,,3,201.2,0.22,135.67,,True,Арифметика
+sweeps/gsq_n4.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,ru,,10,213.8,0.32,97.25,,True,Русский список
+sweeps/gsq_n4.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,smoke,,1,580.2,0.67,10.91,,True,Отклик
+sweeps/gsq_n4.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,tool,,0,,0.41,216.51,,True,Вызов инструмента
+sweeps/q4combo.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,catalog,,90,308.3,0.89,155.66,,True,Остаток неизвестен
+sweeps/q4combo.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,code,,17,226.4,0.3,225.66,,True,Код Python
+sweeps/q4combo.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,json,,17,267.7,0.35,221.22,,True,Строгий JSON
+sweeps/q4combo.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,math,,3,202.4,0.23,135.36,,True,Арифметика
+sweeps/q4combo.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,ru,,10,215.9,0.32,97.17,,True,Русский список
+sweeps/q4combo.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,smoke,,1,824.5,0.92,10.94,,True,Отклик
+sweeps/q4combo.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,tool,,0,,0.4,249.52,,True,Вызов инструмента
+sweeps/q4df_5.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,catalog,,106,303.3,1.23,114.56,,True,Остаток неизвестен
+sweeps/q4df_5.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,code,,17,233.8,0.29,303.59,,True,Код Python
+sweeps/q4df_5.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,json,,17,266.1,0.36,188.23,,True,Строгий JSON
+sweeps/q4df_5.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,math,,3,202.3,0.22,139.46,,True,Арифметика
+sweeps/q4df_5.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,ru,,10,219.4,0.39,59.28,,True,Русский список
+sweeps/q4df_5.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,smoke,,1,769.9,0.81,28.23,,True,Отклик
+sweeps/q4df_5.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,tool,,0,,0.52,114.62,,True,Вызов инструмента
+sweeps/q4df_8.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,catalog,,90,323.9,1.2,103.03,,True,Остаток неизвестен
+sweeps/q4df_8.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,code,,17,236.2,0.3,279.45,,True,Код Python
+sweeps/q4df_8.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,json,,17,274.9,0.37,172.32,,True,Строгий JSON
+sweeps/q4df_8.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,math,,3,211.2,0.23,131.0,,True,Арифметика
+sweeps/q4df_8.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,ru,,10,227.3,0.38,65.64,,True,Русский список
+sweeps/q4df_8.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,smoke,,1,766.8,0.81,25.54,,True,Отклик
+sweeps/q4df_8.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,tool,,0,,0.52,116.55,,True,Вызов инструмента
+sweeps/q4mtp_final.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,catalog,,90,304.7,0.88,155.78,,True,Остаток неизвестен
+sweeps/q4mtp_final.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,code,,17,225.3,0.3,224.81,,True,Код Python
+sweeps/q4mtp_final.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,json,,17,269.8,0.35,217.1,,True,Строгий JSON
+sweeps/q4mtp_final.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,math,,3,201.9,0.23,132.98,,True,Арифметика
+sweeps/q4mtp_final.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,ru,,10,216.0,0.32,99.46,,True,Русский список
+sweeps/q4mtp_final.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,smoke,,1,806.9,0.9,10.92,,True,Отклик
+sweeps/q4mtp_final.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,tool,,0,,0.4,249.61,,True,Вызов инструмента
+sweeps/q4n4c.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,catalog,,101,299.0,0.97,151.42,,True,Остаток неизвестен
+sweeps/q4n4c.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,code,,17,224.3,0.3,225.73,,True,Код Python
+sweeps/q4n4c.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,json,,17,264.7,0.34,221.16,,True,Строгий JSON
+sweeps/q4n4c.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,math,,3,201.8,0.22,135.52,,True,Арифметика
+sweeps/q4n4c.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,ru,,10,214.5,0.32,97.23,,True,Русский список
+sweeps/q4n4c.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,smoke,,1,594.5,0.69,10.93,,True,Отклик
+sweeps/q4n4c.json,http://127.0.0.1:8086,qwen4-35b-gsq,8086,tool,,0,,0.38,217.68,,True,Вызов инструмента

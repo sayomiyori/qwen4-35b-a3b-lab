@@ -1,0 +1,41 @@
+ГОТОВ (seal2, 1M ctx)
+===== ГЛУБИНА 262144 токенов =====
+промпт: 1148825 символов (~319118.0K токенов)
+prompt_tokens=304620 | ttft=52.3с
+префилл: 5827 ток/с | декод: 213 ток/с (400 ток. за 1.9с)
+иголки: №1=НЕ найдена, №2=НЕ найдена
+VRAM-контекст: 262144 | полный wall: 54.2 с
+------------------------------------------------------------
+===== ГЛУБИНА 524288 токенов =====
+промпт: 2299644 символов (~638789.0K токенов)
+prompt_tokens=610075 | ttft=127.2с
+префилл: 4797 ток/с | декод: 200 ток/с (400 ток. за 2.0с)
+иголки: №1=НЕ найдена, №2=НЕ найдена
+VRAM-контекст: 524288 | полный wall: 129.2 с
+------------------------------------------------------------
+===== ГЛУБИНА 1048576 токенов =====
+промпт: 4599458 символов (~1277627.0K токенов)
+Traceback (most recent call last):
+  File "/srv/models/seppia-depth-probe.py", line 98, in <module>
+    run_depth(depth)
+  File "/srv/models/seppia-depth-probe.py", line 57, in run_depth
+    for line in urllib.request.urlopen(req, timeout=1800):
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request

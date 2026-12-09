@@ -6,7 +6,7 @@
   <strong>English</strong> ·
   <a href="README.ru.md">Русский</a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="docs/stages.md">20-stage log</a> ·
+  <a href="docs/stages.md">21-stage log</a> ·
   <a href="docs/setup.md">Setup</a> ·
   <a href="llms.txt"><code>llms.txt</code></a> ·
   <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a>
@@ -56,6 +56,7 @@ Single-stream speed on one RTX 3090 tops out at **507–565 tok/s**. Getting pas
 | Single stream, free text | **205–230 tok/s** | `seppia` / `Maya` / `Strata` |
 | 4 agents at once | **559.5 tok/s** (557.6 @256K) | `Strata` fork, 3 cards, `--batch 4` (~140/agent) |
 | 8 agents at once | **829.5 tok/s** (×2.04) | `Strata` fork, 3 cards, `--batch 8` (~104/agent) |
+| 24 streams on 2 cards | **1,697.4 tok/s** | `vLLM` PP2, 24 slots, 8K ctx, W4A16 (~71/stream) |
 | Prefill at 100K prompt | **7,688 tok/s** | `seppia` (1 card, `int8` KV) |
 | Decode at 100K depth | **185 tok/s** (2/2 needles) | `seppia` (1 card) |
 | Deepest stable context | **512K** (487K needle 2/2) | `seppia` (**177 tok/s**), `Strata` (133 tok/s) |
@@ -127,7 +128,25 @@ Decode barely drops from 100K to 487K on `seppia` (**185 → 177 tok/s**). `llam
 
 ---
 
-### 3. Third-party `c1json` harness, prefix cache, and sampling A/B
+### 3. vLLM W4A16 on two cards: the aggregate ceiling
+
+<sub>Full launcher and constraints: [`docs/setup.md`](docs/setup.md#vllm-w4a16-tp2-and-pp2) · engine notes: [`docs/engines.md`](docs/engines.md#vllm) · raw output: [`benchmarks/raw/logs/vllm_bench.out`](benchmarks/raw/logs/vllm_bench.out)</sub>
+
+vLLM is the only engine here that cannot run on one card: the 42.58 GiB W4A16 checkpoint leaves 23.08 GiB of weights on a 23.56 GiB device, so TP1 dies with `CUDA out of memory`. On two cards it is the fastest thing on this box for concurrent work and one of the slowest for a single stream:
+
+| Layout | ctx / slots | 1 stream | 4 streams | 8 streams | 24 streams |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| TP2 (Marlin W4A16) | 262,144 / 8 | **226.5** | 337.8 | 745.2 | — |
+| PP2 | 32,768 / 8 | 182.2 | — | 853.4 | — |
+| PP2 | 8,192 / 24 | 170.2 | 539.7 | 854.9 (16 → 1,423.7) | **1,697.4** |
+
+Single-stream B-tree: `prompt=184 out=9401`, TTFT 0.14 s, **227.2 tok/s**, code compiles, 10 classes. Aggregate flattens near 1,700 tok/s — 48 slots give 1,687.9, with extra requests running at ~35 tok/s each. MTP acceptance 81.8 % (2.64 tokens/step); PLE offload to NVMe costs nothing during decode (0 MiB read over 5 s).
+
+Context depth is the price: the 1,697 configuration runs an 8K window, and 1M does not fit — KV capacity at 262,144 is 487,709 tokens.
+
+---
+
+### 4. Third-party `c1json` harness, prefix cache, and sampling A/B
 
 <details>
 <summary>Expand: <code>c1json</code> breakdown (why 1,039 did not reproduce), prefix cache, and sampling A/B</summary>
@@ -179,12 +198,12 @@ All external repos checked via GitHub API on **9 December 2026** (`quant-mind/Qw
 | [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `dflash` | prose 208, code 435–452, HumanEval 692 | prose 205–217, code 507.6 | Code higher; HumanEval untested |
 | [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `conc` | **2,820 tok/s** over 96 requests | 829.5 over 8 (3 cards) | **3.4× slower here** |
 | [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | 323–343 (`temp=1`) | 507.6 / 565 | Higher here |
-| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 607.7 code (2× 3090) | Building | Pending |
-| [`lulakien/qwen4-35b-a3b-2x3090`](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | 546 code, 1,026 @4 streams, 1M ctx | Checkpoint staged | Pending |
+| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 607.7 code (2× 3090) | Built 2.1.0 (`7793da1`), checkpoint ready | Not run yet |
+| [`lulakien/qwen4-35b-a3b-2x3090`](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | 546 code, 1,026 @4 streams, 1M ctx | **226.5 code, 337.8 @4**, 1M does not fit | 2.4× lower; 1M rejected |
 | Stock `llama.cpp` | 110–134 (158 with MTP) | **213** (`MTP n=4`) | 1.6× |
 | [`mw00/project-maya`](https://github.com/mw00/project-maya) `v1.2.8` | 1.6× decode, 2.2× drafting | 155 vs seppia 565 | 3.6× behind |
 
-Two structural gaps remain: **high concurrency** (HyperQwen 96 slots vs Strata's 8) and **1M context** (vLLM FP8 KV vs `sm_86` `seal2` beta crashes).
+Two structural gaps remain, both narrower than they were: **concurrency** (HyperQwen claims 96 slots against vLLM's 24 measured here, and aggregate still flattens near 1,700 tok/s) and **1M context** (FP8 KV vs `sm_86` `seal2` crashes; vLLM's KV capacity runs out at 487,709 tokens).
 
 ---
 
@@ -224,10 +243,12 @@ flowchart LR
 | Part | Detail |
 | :--- | :--- |
 | GPUs | 3× NVIDIA RTX 3090 24 GiB (`sm_86`, 350 W stock, no overclock, **no NVLink**) |
-| Interconnect | `GPU 0 ↔ GPU 1` via PCIe host bridge (`PHB`); `GPU 2` on a separate NUMA node |
+| Interconnect | `GPU 0 ↔ GPU 1` via a PCIe host bridge (`PHB`); `GPU 2` behind a second host bridge inside the **same** NUMA node (`NODE`); PCIe 4.0 x16 capable (idles at gen 1); **no GPU-to-GPU P2P** (`nvidia-smi topo -p2p` → `CNS` for every pair) |
 | CPU &amp; RAM | AMD EPYC 7543 (64 threads), **503 GiB** usable DDR4 |
 | Storage | NVMe, 915 GiB (GGUF shards + 20B n-gram table cached in RAM) |
-| CUDA / driver | CUDA 12.8+ (NVIDIA driver **580.178.04**; `Strata` built on CUDA 12.8; `vLLM` venv carries `torch 2.14.0+cu130`) |
+| OS / driver | Ubuntu 24.04.5, kernel 6.8.0-151, NVIDIA driver **580.178.04**, CUDA 12.8+ (`Strata` built on CUDA 12.8; `vLLM` venv carries `torch 2.14.0+cu130`) |
+
+Rig snapshot as captured on the host: [`logs/rig/rig-snapshot-2026-12-09.txt`](logs/rig/rig-snapshot-2026-12-09.txt).
 
 ---
 
@@ -242,8 +263,8 @@ flowchart LR
 | **Strata** (upstream) | [`Niko1221/Strata`](https://github.com/Niko1221/Strata) | `0.2.28` | Base of the fork above |
 | **llama.cpp** | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | `b13004` | Fallback reference (`213 tok/s` with `MTP n=4`), no 512K on 24 GiB |
 | **Maya** | [`mw00/project-maya`](https://github.com/mw00/project-maya) | `v1.2.8` | 2.5–3.6× slower; `--ablate` refusal-direction vector is useful |
-| **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) + [recipe](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | `0.34.0` | Checkpoint staged, `TP=2` pending |
-| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | — | Building |
+| **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) + [recipe](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | `0.34.0` | 2 cards required — 226.5 solo, **1,697 tok/s** over 24 slots |
+| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 2.1.0 (`7793da1`) | Built, CPU tests 19/19; checkpoint ready, not run yet |
 
 Reviewed, not run: [`kaiLLM`](https://github.com/the-kaitchup/kaiLLM), [`NInfer-3090`](https://github.com/ashalliants/ninfer-3090), [`llamAmpere`](https://github.com/JakeATX/llamAmpere), [`HyperQwen`](https://github.com/syv-ai/HyperQwen), [`Mooncake`](https://github.com/kvcache-ai/Mooncake).
 
@@ -261,7 +282,7 @@ Reviewed, not run: [`kaiLLM`](https://github.com/the-kaitchup/kaiLLM), [`NInfer-
 
 ## How to reproduce
 
-Full profiles, ports, pack conversion, and restore commands: [`docs/setup.md`](docs/setup.md).
+Full profiles, ports, pack conversion, and restore commands: [`docs/setup.md`](docs/setup.md). What ships here vs what you fetch yourself: [`setup.md` § what ships](docs/setup.md#what-ships-in-this-repository-and-what-you-bring-yourself). Launchers: [`scripts/`](scripts). Probes that generated the numbers: [`bench/`](bench/README.md). Raw outputs: [`benchmarks/raw/`](benchmarks/raw/README.md).
 
 ```bash
 # Single stream: seppia + Unbound IQ4_XS + DFlash2 on one RTX 3090 (565 short / 507.6 B-tree)
@@ -290,7 +311,8 @@ Read before quoting any figure above:
 | :--- | :--- |
 | Greedy vs sampled | My runs use greedy `T=0` unless stated; several third-party numbers use `temp=1` |
 | HTTP vs engine counter | Main tables include HTTP server overhead; the `c1json` section uses engine-side `decode_ms` |
-| Different quants | `seppia` runs `IQ4_XS` (19.3 GiB), `Strata` and `llama.cpp` run `IQ3_XXS` (14.8 GiB) |
+| Different quants | `seppia` runs `IQ4_XS` (19.3 GiB), `Strata` and `llama.cpp` run `IQ3_XXS` (14.8 GiB), `vLLM` runs a W4A16 safetensors checkpoint with FP8 PLE |
+| vLLM rows | Measured on **two** cards (TP2/PP2), not three; the 1,697 aggregate uses an 8K window, so it is not comparable to the 256K batch rows |
 | Run count | Most cells are 1 run; A/B cells (drafting modes, sampling) are 3 runs each, stable within ±0.5% |
 | Batch drafter | Multi-card batch numbers run `MTP`, not `DFlash2`, due to the layer-split fallback |
 | Excluded | `HumanEval`, `Vision`, and `1M` context (`sm_86` crashes in generation) are not claimed |
@@ -303,13 +325,17 @@ Read before quoting any figure above:
 | :--- | :--- |
 | [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Everything on **one** 3090: 565 tok/s, 512K context, exact flags, VRAM math |
 | [`docs/faq.md`](docs/faq.md) | Short answers: does it fit in 24 GB, which engine, DFlash2 vs MTP, no NVLink, 8 agents, which quant |
-| [`docs/stages.md`](docs/stages.md) | Chronological 20-stage log with every run, fix, and caveat |
+| [`docs/stages.md`](docs/stages.md) | Chronological 21-stage log with every run, fix, and caveat |
 | [`docs/engines.md`](docs/engines.md) | 6 tested engines + 7 reviewed projects: versions, flags, limits |
 | [`docs/weights.md`](docs/weights.md) | Weight sets, drafters, disk sizes, and quant format quirks |
 | [`docs/repos.md`](docs/repos.md) | Audit of 13 third-party repos, claims vs measured, 404 check |
 | [`docs/methodology.md`](docs/methodology.md) | Hardware, prompts (B-tree, short code, `c1json`, needle, concurrency), counting rules, cross-project corrections |
-| [`docs/setup.md`](docs/setup.md) | Exact commands, ports, 3-GPU batch launcher, vLLM TP2 recipe, pack build |
+| [`docs/setup.md`](docs/setup.md) | Exact commands, ports, 3-GPU batch launcher, vLLM TP2/PP2 recipe, pack build |
+| [`bench/`](bench/README.md) | Probe harness: 7-check panel, short/long code, needles, batch, refusals — stdlib Python |
 | [`benchmarks/results.json`](benchmarks/results.json) | The same numbers as machine-readable JSON, each with its conditions and source |
+| [`benchmarks/raw/`](benchmarks/raw/README.md) | Raw run artifacts (panel JSONs, `c1json` runs, vLLM/Strata logs) + `runs.csv`, one row per request |
+| [`logs/`](logs/README.md) | Engine startup logs and the rig snapshot (driver, PCIe, topology, P2P) |
+| [`scripts/`](scripts) | The launchers that produced the tables |
 
 ---
 
@@ -321,6 +347,6 @@ MIT — see [`LICENSE`](LICENSE). Third-party engines, quantizations, and weight
 
 <div align="center">
 
-<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.ru.md">Русская версия</a> · <a href="docs/single-rtx-3090-benchmarks.md">Single 3090</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">20-stage log</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
+<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.ru.md">Русская версия</a> · <a href="docs/single-rtx-3090-benchmarks.md">Single 3090</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">21-stage log</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
 
 </div>
