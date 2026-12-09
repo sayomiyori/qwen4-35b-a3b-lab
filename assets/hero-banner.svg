@@ -41,7 +41,7 @@
   </g>
 
   <text x="56" y="156" class="mono" font-size="48" font-weight="600" fill="#F2ECEA" letter-spacing="-1">qwen4-35b-a3b-lab</text>
-  <text x="56" y="198" class="sans" font-size="16.5" font-weight="400" fill="#C4B6B8">Qwen4-35B-A3B benchmarks across six engines on 1× and 3× RTX 3090</text>
+  <text x="56" y="198" class="sans" font-size="16.5" font-weight="400" fill="#C4B6B8">Qwen4-35B-A3B benchmarks across five engines on 1× and 3× RTX 3090</text>
   <text x="56" y="226" class="mono" font-size="13" fill="#B87A7F">565 tok/s solo · 829.5 tok/s batch · 512K ctx · Unbound v1.1 · no NVLink</text>
 
   <g transform="translate(56, 280)">

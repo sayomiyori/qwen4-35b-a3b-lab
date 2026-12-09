@@ -41,7 +41,7 @@
 
 ---
 
-Two days of benchmarking **Qwen4-35B-A3B** (35B MoE, ~3B active parameters, 20B n-gram table on NVMe/RAM) on my **3× RTX 3090 (72 GiB VRAM, `sm_86`, no NVLink)** + **AMD EPYC 7543** + **503 GiB RAM** box across six inference engines and five weight/drafter sets, with every launch flag recorded.
+Two days of benchmarking **Qwen4-35B-A3B** (35B MoE, ~3B active parameters, 20B n-gram table on NVMe/RAM) on my **3× RTX 3090 (72 GiB VRAM, `sm_86`, no NVLink)** + **AMD EPYC 7543** + **503 GiB RAM** box across five engines actually measured here (seppia, Strata, llama.cpp, Maya, vLLM — seven reviewed in total) and five weight/drafter sets, with every launch flag recorded.
 
 Only own one card? Start with [**Qwen4-35B-A3B on a single RTX 3090**](docs/single-rtx-3090-benchmarks.md) — 565 tok/s decode, 512K context, 20.6 GiB VRAM, same commands.
 

@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B Lab (1× and 3× RTX 3090)
 
-> Hardware-verified 21-stage benchmark log and reproducible setup guide for running Qwen4-35B-A3B on 1× or 3× NVIDIA RTX 3090 (24 GiB each, sm_86, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM across seven inference engines (seppia, Strata fork & upstream, llama.cpp, Maya, vLLM W4A16 in TP2 and PP2, QEngine) and five weight/drafter sets. Raw run artifacts and the probe harness are in the repo, not just tables.
+> Hardware-verified 21-stage benchmark log and reproducible setup guide for running Qwen4-35B-A3B on 1× or 3× NVIDIA RTX 3090 (24 GiB each, sm_86, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM. Five engines were measured on this box (seppia, Strata fork and upstream, llama.cpp, Maya, vLLM W4A16 in TP2 and PP2); QEngine is built but not run yet. Five weight/drafter sets, raw run artifacts and the probe harness live in the repo, not just tables.
 
 Repository: https://github.com/sayomiyori/qwen4-35b-a3b-lab
 Parent Rig Archive: https://github.com/sayomiyori/3x3090-ai-lab
