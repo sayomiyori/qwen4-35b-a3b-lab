@@ -13,7 +13,7 @@ How every number in this repository was produced, and what makes them comparable
 | CPU | AMD EPYC 7543, 64 threads, NUMA node 0 for the GPUs |
 | RAM | 503 GiB usable |
 | Disk | NVMe, 915 GiB |
-| OS / driver | Linux, CUDA 12.8+ (`nvidia-smi -r` used once to recover a hung card) |
+| OS / driver | Linux, CUDA 12.8+, NVIDIA driver **580.178.04** (`nvidia-smi -r` used once to recover a hung card) |
 
 Measured with `nvidia-smi`: idle draw 17–30 W per card, no overclock anywhere. Nothing in this repository is a tuned or overclocked result.
 

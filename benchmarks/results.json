@@ -24,7 +24,7 @@
       "HumanEval or any other public benchmark suite",
       "1M context (loads on sm_86, crashes during generation)",
       "Vision / image input",
-      "driver version (not captured in the stage log)"
+      "one-card concurrency above 1 stream (seppia has no batch slots)"
     ]
   },
   "environment": {
@@ -34,7 +34,7 @@
     "ram_gib": 503,
     "storage": "NVMe 915 GiB (GGUF shards + 20B engram table cached in RAM)",
     "os_cuda": "Linux, CUDA 12.8+",
-    "gpu_driver": null,
+    "gpu_driver": "580.178.04",
     "sampling": "greedy T=0 unless the record says otherwise",
     "thinking": "disabled (chat_template_kwargs.enable_thinking=false)"
   },

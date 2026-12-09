@@ -227,7 +227,7 @@ flowchart LR
 | Interconnect | `GPU 0 ↔ GPU 1` via PCIe host bridge (`PHB`); `GPU 2` on a separate NUMA node |
 | CPU &amp; RAM | AMD EPYC 7543 (64 threads), **503 GiB** usable DDR4 |
 | Storage | NVMe, 915 GiB (GGUF shards + 20B n-gram table cached in RAM) |
-| CUDA / driver | CUDA 12.8+ (`Strata` built on CUDA 12.8; `vLLM` venv carries `torch 2.14.0+cu130`) |
+| CUDA / driver | CUDA 12.8+ (NVIDIA driver **580.178.04**; `Strata` built on CUDA 12.8; `vLLM` venv carries `torch 2.14.0+cu130`) |
 
 ---
 

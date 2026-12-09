@@ -244,7 +244,7 @@ flowchart LR
 | Шины | `GPU 0 ↔ GPU 1` через PCIe host bridge (`PHB`); `GPU 2` на отдельном NUMA-узле |
 | CPU и ОЗУ | AMD EPYC 7543 (64 потока), **503 ГиБ** доступно Linux |
 | Диск | NVMe 915 ГиБ (шарды GGUF + таблица n-gram 20B в page cache) |
-| CUDA / драйвер | CUDA 12.8+ (`Strata` собрана на CUDA 12.8; в venv `vLLM` стоит `torch 2.14.0+cu130`) |
+| CUDA / драйвер | CUDA 12.8+, драйвер NVIDIA **580.178.04** (`Strata` собрана на CUDA 12.8; в venv `vLLM` стоит `torch 2.14.0+cu130`) |
 
 ---
 

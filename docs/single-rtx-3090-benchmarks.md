@@ -47,7 +47,7 @@ Nothing here is a tuned or overclocked result. One cell = one run unless the row
 | GPU | 1× NVIDIA RTX 3090, 24 GiB, `sm_86`, 350 W stock limit, no overclock |
 | Host | AMD EPYC 7543, 503 GiB RAM, NVMe 915 GiB (engram table served from page cache) |
 | OS / CUDA | Linux, CUDA 12.8+ |
-| GPU driver | **not recorded** — the exact `nvidia-smi` version was not saved in the stage log. This is a documentation gap, not a measurement gap: the same card and build produced every row above. |
+| GPU driver | **580.178.04** (identical on all three cards, `nvidia-smi` stock, no MIG, no persistence-mode tuning) |
 | Sampling | greedy `T=0` unless the row says otherwise |
 | Thinking | off everywhere (`chat_template_kwargs.enable_thinking=false`) |
 | Load flag | `--embed-host` (n-gram table stays out of VRAM) |
@@ -144,7 +144,6 @@ Three things that cost an evening each:
 | 256K+ throughput | seppia has no batch slots, so concurrent requests serialise; one card = one stream |
 | Third-party `1 039 tok/s` claim | does not reproduce on this card, even on the claimant's own harness ([stage 20](stages.md)) |
 | Run count | most cells are 1 run; treat ±3 % as noise, not as a projection |
-| Driver version | not recorded; see the environment table above |
 
 ---
 

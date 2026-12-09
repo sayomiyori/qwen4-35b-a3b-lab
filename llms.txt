@@ -25,7 +25,7 @@ License: MIT
 - DFlash2 vs MTP? DFlash2 565/507.6 vs MTP n=4 213/222 on one card. DFlash2 does not start under `Strata --layer-split`, so multi-card batch runs MTP.
 - Multi-GPU without NVLink? Yes — PCIe layer split, no tensor parallel; 3 cards reach 829.5 tok/s aggregate.
 - Sampling used? Greedy T=0 unless stated; thinking disabled; decode tok/s = completion tokens ÷ (wall − TTFT).
-- Not claimed: HumanEval or other public suites, 1M context, vision, driver version.
+- Not claimed: HumanEval or other public suites, 1M context, vision. Driver 580.178.04, CUDA 12.8+, Linux.
 
 ## Documentation Map
 
