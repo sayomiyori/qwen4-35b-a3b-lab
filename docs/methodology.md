@@ -1,0 +1,103 @@
+# Methodology
+
+How every number in this repository was produced, and what makes them comparable (or not) to numbers published elsewhere.
+
+---
+
+## Hardware
+
+| Part | Detail |
+|---|---|
+| GPU | 3× NVIDIA RTX 3090, 24 GiB, 350 W stock limit, sm_86 |
+| Interconnect | GPU0 ↔ GPU1 through a PCIe host bridge; GPU2 on a separate NUMA node; **no NVLink** |
+| CPU | AMD EPYC 7543, 64 threads, NUMA node 0 for the GPUs |
+| RAM | 503 GiB usable |
+| Disk | NVMe, 915 GiB |
+| OS / driver | Linux, CUDA 12.8+ (`nvidia-smi -r` used once to recover a hung card) |
+
+Measured with `nvidia-smi`: idle draw 17–30 W per card, no overclock anywhere. Nothing in this repository is a tuned or overclocked result.
+
+---
+
+## What runs where
+
+| Port | Engine | Weights | Card |
+|---:|---|---|---|
+| 8003 | seppia | Unbound v1.1 IQ4_XS + DFlash2 | GPU 0 |
+| 8095 | Strata | Unbound v1.1 IQ3_XXS | GPU 2 (512K) or all three (batch) |
+| 8090 | Maya | stock UD-IQ4_XS | GPU 1 (only during its test) |
+| 9443 | hub board | — | — |
+
+---
+
+## Prompts
+
+### B-tree task (long code)
+
+A Russian prompt asking for a complete Python B-tree: `BTreeNode`, `BTree` with insert/search/delete/range_query, a `ThreadSafeLRUCache` with `_CacheEntry`, and six unittest classes with 12+ checks each. Greedy, thinking off, `max_tokens` 12 288–16 384.
+
+Good output is 9 000–10 900 tokens and compiles. Two of the three engines produce all ten classes.
+
+### Short code probe (600 tokens)
+
+Thread-safe LRU cache with TTL, hit metrics and unit tests. Used for the 565 / 398 / 155 numbers because a short prompt isolates decode speed from prefill.
+
+### c1json (third-party harness)
+
+Fourteen committed prompts in seven kinds — `toolcall`, `extract`, `array`, `table`, `count`, `csv`, `free` — at about 1K and 8K tokens. Greedy, one request at a time, engine driven over its own line protocol (`GEN` / `T` / `STAT` / `DONE`), speed counted from the engine's `decode_ms`, no HTTP. Taken verbatim from `tools/bench/c1json` in the Strata fork.
+
+### Needle (depth)
+
+A filler protocol of ~98 000 or ~487 000 tokens with two control codes at 25 % and 75 %, then a request to name both. Counted: prompt tokens, TTFT, prefill tok/s, decode tok/s, and whether both needles were found.
+
+### Concurrency
+
+N identical 400-token requests launched from N threads at the same instant; aggregate = total completion tokens ÷ wall clock. Per-stream rates are reported too, because a batch slot can serialise badly and still look fine in aggregate.
+
+---
+
+## Counting rules
+
+| Rule | Why |
+|---|---|
+| Decode tok/s = completion tokens ÷ (wall − TTFT) | Excludes prefill and queueing |
+| Aggregate = all completion tokens ÷ wall | With one wall clock per wave, so it cannot hide serialisation |
+| thinking off everywhere | `chat_template_kwargs.enable_thinking=false`; otherwise reasoning eats the token budget and the code gets truncated |
+| `max_tokens` ≥ 12 288 for code | At 8 192 the B-tree is cut and "does not compile" — an artefact, not a model defect |
+| Greedy T=0 unless stated | Sampling changes drafter acceptance; I measured both and greedy won |
+| Cardinality | 1 run per cell except A/B cells (3 runs each, spread ≤ 0.5 %) |
+
+---
+
+## Quality checks
+
+| Check | Result |
+|---|---|
+| Panel of 7 (smoke, ru, math, json, code, tool, catalog) | 7/7 on Unbound across all three engines |
+| Refusal battery (10 prompts) | 0/10 on Unbound; 1/10 on Alesha uncensored |
+| Code compiles (B-tree) | yes on seppia, Strata, llama.cpp, Maya |
+| Needle at 100K and 487K | 2/2 both depths, seppia |
+
+One validator bug in my harness was found and fixed during this work: the `catalog` test marked a correct "the row is missing, so the stock is unknown" answer as a failure because the regex did not strip «нельзя …». Fixed in the harness, results above are post-fix.
+
+---
+
+## Known measurement traps
+
+| Trap | What happened |
+|---|---|
+| `--gpus` on `serve` | Engine exits with usage text; cards must be chosen with `CUDA_VISIBLE_DEVICES` |
+| Busy card at split time | Layer split silently drops that card: «CUDA2 has only 1.44 GiB free … runs without it» — numbers then describe a 2-card run |
+| Two engines on one port | A stale process keeps the port; the new one dies with «port already in use» and a "failed" run may actually have measured the old build |
+| PowerShell and `\|` | Pipes inside ssh one-liners get split by the local shell, producing `bash: accept: command not found` instead of a grep result. Scripts are always copied as files |
+| `tokenizers` versus llama.cpp vocab | The pack's `tokenizer.json` is llama.cpp format; `Tokenizer.from_file` rejects it (`ModelUntagged`). The HF-format copy lives in the Strata weights directory |
+| `{% generation %}` in chat templates | jinja2 has no such tag; it must be stripped before the template can be compiled |
+
+---
+
+## What is deliberately missing
+
+- **HumanEval and other public suites** — never run here; no number is implied.
+- **1M context** — seppia loads it and then crashes in generation on sm_86; not reported as a capability.
+- **Vision** — the model supports images, I did not test them.
+- **Long agent traces** — no production workload has been run through this rig yet; the 4/8-stream numbers are synthetic concurrency, not a real fleet.
