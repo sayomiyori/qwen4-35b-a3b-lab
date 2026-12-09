@@ -1,0 +1,317 @@
+<div align="center">
+
+<img src="assets/hero-banner.svg" alt="qwen4-35b-a3b-lab — Замеры Qwen4-35B-A3B на 3× RTX 3090" width="100%" />
+
+<p>
+  <a href="README.md">English</a> ·
+  <strong>Русский</strong>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="docs/stages.md">Лог 20 этапов</a> ·
+  <a href="docs/setup.md">Запуск</a> ·
+  <a href="llms.txt"><code>llms.txt</code></a> ·
+  <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a>
+</p>
+
+<p>
+  <img src="assets/badges/gpus.svg" alt="GPUs: 3x RTX 3090 72 GiB" />
+  <img src="assets/badges/solo.svg" alt="Solo: 565 tok/s" />
+  <img src="assets/badges/batch.svg" alt="8x batch: 829.5 tok/s" />
+  <img src="assets/badges/context.svg" alt="Context: 512K stable" />
+  <a href="LICENSE"><img src="assets/badges/license.svg" alt="License: MIT" /></a>
+</p>
+
+<p>
+  <a href="#кратко">Кратко</a> ·
+  <a href="#замеры">Замеры</a> ·
+  <a href="#заявленное-против-измеренного">Заявленное vs факт</a> ·
+  <a href="#топология-стенда">Стенд</a> ·
+  <a href="#движки-и-веса">Движки и веса</a> ·
+  <a href="#как-воспроизвести">Запуск</a> ·
+  <a href="#оговорки">Оговорки</a> ·
+  <a href="#документация">Документы</a>
+</p>
+
+</div>
+
+---
+
+Два дня замеров **Qwen4-35B-A3B** (35B MoE, ~3B активных параметров, 20B n-gram таблица на NVMe/RAM) на моём сервере **3× RTX 3090 (72 ГиБ VRAM, `sm_86`, без NVLink)** + **AMD EPYC 7543** + **503 ГиБ RAM** на шести движках и пяти наборах весов/драфтеров, со всеми командами запуска.
+
+Каждая цифра ниже снята на этом стенде. Неподтверждённые или нестабильные режимы — **контекст 1M на `sm_86`** (`seal2` падает в генерации), **HumanEval** и чужие заявления о **1 039 tok/s**, не воспроизведённые даже на их собственном стенде — явно вынесены в ограничения.
+
+---
+
+## Кратко
+
+Одиночный стрим на одной RTX 3090 упирается в **507–565 tok/s**. Дальше ускоряться можно только количеством карт: три карты с батч-слотами дают **829,5 tok/s** агрегата (**×2,04**) — это моя основная схема для параллельного запуска агентов.
+
+| Сценарий | Лучший результат на стенде | Движок и раскладка |
+| :--- | ---: | :--- |
+| Одиночный стрим, короткий код (600 ток.) | **565 tok/s** | `seppia`, 1 карта (`Unbound IQ4_XS` + `DFlash2`) |
+| Одиночный стрим, длинный код (B-tree 10,8K) | **507,6 tok/s** (541,2 сток) | `seppia`, 1 карта (`TTFT 50–66 мс`) |
+| Одиночный стрим, свободный текст | **205–230 tok/s** | `seppia` / `Maya` / `Strata` |
+| 4 агента одновременно | **559,5 tok/s** (557,6 @256K) | Форк `Strata`, 3 карты, `--batch 4` (~140/агент) |
+| 8 агентов одновременно | **829,5 tok/s** (×2,04) | Форк `Strata`, 3 карты, `--batch 8` (~104/агент) |
+| Префилл на 100K | **7 688 tok/s** | `seppia` (1 карта, `int8` KV) |
+| Декод на глубине 100K | **185 tok/s** (2/2 иголки) | `seppia` (1 карта) |
+| Максимальный стабильный контекст | **512K** (487K иголки 2/2) | `seppia` (**177 tok/s**), `Strata` (133 tok/s) |
+| Префикс-кэш (повтор 5 098 ток.) | **TTFT 0,00 с** (255×) | `seppia` (`0,61 с → 0,00 с`) |
+| Отказы на uncensored-весах | **0 / 10** | `Unbound v1.1` на всех движках |
+| Компиляция кода (Python B-tree + 6 тест-классов) | **да (7/7 панель)** | Каждый проверенный движок |
+
+---
+
+## Замеры
+
+### 1. Одиночный стрим на одной RTX 3090
+
+<p align="center">
+  <img src="assets/chart-engines.svg" alt="Сравнение скорости декода Qwen4-35B-A3B на одной RTX 3090 по движкам" width="100%" />
+</p>
+
+Одни и те же веса, где позволяют загрузчики, один и тот же B-tree промпт (10 852 токена на выходе), жадный декод `T=0`, thinking off (`enable_thinking=false`):
+
+| Движок | Веса | Короткий код | Длинный код | B-tree | TTFT |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| **seppia** | `Unbound v1.1 IQ4_XS` + `DFlash2` | **565** | **507,6** | — | **50–66 мс** |
+| **seppia** | Сток `UD-IQ4_XS` + `DFlash2` | — | — | **541,2** | 66 мс |
+| **Strata** (форк `alesha-pro`) | `Unbound v1.1 IQ3_XXS` + `DFlash2` | 398 | 404,5 | 403,1 | 60 мс |
+| **llama.cpp** `b13004` (`MTP n=4`) | `Unbound v1.1 IQ3_XXS` | 213 | 222 | 208 | ~270 мс |
+| **Maya** `v1.2.8` (`auto` draft) | Сток `UD-IQ4_XS` | 155 | — | 128 | — |
+| **llama.cpp** (`alesha` uncensored) | `IQ3_XXS` (старая MTP-голова) | — | — | 139,9 | — |
+
+Стоковый `llama.cpp` без MTP даёт на этом стенде **110–134 tok/s**; включение обновлённой головы MTP (`--spec-type draft-mtp --spec-draft-n-max 4`) поднимает скорость до **213 tok/s** (+75% к базе 122).
+
+---
+
+### 2. Масштабирование батча на 3 GPU и глубина контекста
+
+<p align="center">
+  <img src="assets/chart-scaling.svg" alt="Масштабирование батч-слотов на 3× RTX 3090 и глубина контекста 100K–487K" width="100%" />
+</p>
+
+#### Батч-слоты и послойная раскладка на 3 карты (`Strata` `--batch N --layer-split auto`)
+
+| Конфигурация | 1 стрим | 4 стрима | 8 стримов |
+| :--- | ---: | ---: | ---: |
+| 1 карта, 1 слот (`DFlash2`) | **397,9** | 408,0 | 407,2 |
+| 1 карта, `--batch 4` (упор в HBM) | 346,3 | 416,5 | 431,8 |
+| 3 карты, `--batch 4` (layer split, `MTP`) | 173,8 | **559,5** | 585,1 |
+| 3 карты, `--batch 8` (layer split, `MTP`) | 173,5 | 560,6 | **829,5** |
+
+Длина контекста стоит только памяти, не скорости (`Strata`, 3 карты, `--batch 4`):
+
+| Окно контекста (`--max-context`) | Агрегат (4 стрима) | VRAM по картам (`GPU 0 / 1 / 2`) | TTFT (4 стрима) |
+| ---: | ---: | :---: | :---: |
+| `32 768` | 559,5 tok/s | `6 276 / 6 600 / 7 853 МиБ` | 0,02–0,23 с |
+| `131 072` | 558,2 tok/s | `8 068 / 8 392 / 10 195 МиБ` | 0,02–0,24 с |
+| **`262 144`** | **557,6 tok/s** | `10 486 / 10 810 / 13 353 МиБ` | **0,03–0,25 с** |
+
+Четыре параллельных агента с рабочей историей **256K** держат **557,6 tok/s** (~140 tok/s каждому, TTFT до 250 мс) при запасе более 10 ГиБ на карту.
+
+#### Глубина длинного контекста (1× RTX 3090, `int8` KV, две иголки на 25% и 75%)
+
+| Глубина и движок | Префилл | Декод | Иголки | VRAM |
+| :--- | ---: | ---: | :---: | ---: |
+| 100K (`seppia`, `IQ4_XS`) | **7 688 tok/s** | **185 tok/s** | 2/2 | ~20,6 ГиБ |
+| 487K (`seppia`, окно 512K) | **5 129 tok/s** | **177 tok/s** | 2/2 | 20,6 ГиБ |
+| 487K (`Strata`, окно 512K) | 3 265 tok/s | 133 tok/s | 2/2 | 22,3 ГиБ |
+
+От 100K до 487K декод на `seppia` почти не падает (**185 → 177 tok/s**). `llama.cpp` 512K на 24 ГиБ не поднимает: KV не помещается рядом с 20,5 ГБ весов.
+
+---
+
+### 3. Чужой стенд `c1json`, префикс-кэш и A/B сэмплинга
+
+<details>
+<summary>Раскрыть: разбор стенда <code>c1json</code> (почему 1 039 не воспроизводится), префикс-кэш и сэмплинг</summary>
+
+#### Структурный вывод на собственном стенде `alesha-pro/Strata` (`tools/bench/c1json`)
+14 промптов, 7 видов структурного вывода на 1K и 8K, жадный декод, счёт по `decode_ms` самого движка по линейному протоколу (без HTTP):
+
+| Вид промпта | Декод 1K | Декод 8K | Префилл 8K |
+| :--- | ---: | ---: | ---: |
+| `count` (1..600) | **553,9** | 534,3 | 4 187 |
+| `table` (копирование чисел) | 453,5 | **464,7** | 3 980 |
+| `array` (200 записей) | 402,3 | 409,9 | 4 366 |
+| `extract` (документ → схема) | 403,2 | 341,3 | 3 842 |
+| `csv` (вычисляемые столбцы) | 400,5 | 360,6 | 4 087 |
+| `toolcall` (JSON-схема) | 213,3 | 217,0 | 3 646 |
+| `free` (свободный текст) | 205,3 | 196,6 | 4 123 |
+
+Заявленные **1 039 tok/s не воспроизводятся** на моём стенде — ни на их промптах, ни на их счётчике. Картина делится на copy-heavy (**400–554 tok/s**, драфтер попадает) и свободный текст (**205–217 tok/s**, промахивается).
+
+#### Префикс-кэш (один промпт на 5 098 токенов дважды)
+
+| Движок | TTFT 1-й | TTFT 2-й | `cached_tokens` |
+| :--- | ---: | ---: | ---: |
+| seppia | 0,61 с | **0,00 с** | 5 098 |
+| Strata | 1,22 с | **0,06 с** | 5 093 |
+
+#### Жадный декод против сэмплинга (один и тот же B-tree промпт)
+
+| Движок | Greedy `T=0` | Sampled `T=1.0 p=.95 k=20` |
+| :--- | ---: | ---: |
+| Strata | **400,4 tok/s** | 369,9 tok/s |
+| seppia | **482,7 tok/s** | 474,1 tok/s |
+
+Жадный `T=0` быстрее у обоих движков.
+
+</details>
+
+---
+
+## Заявленное против измеренного
+
+Внешние репозитории сверены через GitHub API **9 декабря 2026 года** (`quant-mind/Qwen4-35B-A3B-SM86-Fast` возвращает **404** и исключён). Полный разбор: [`docs/repos.md`](docs/repos.md).
+
+| Репозиторий / движок | Заявляют (1× 3090, если не указано) | На моём стенде | Вывод |
+| :--- | ---: | ---: | :--- |
+| [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | код `430,5` | **507,6** | Выше здесь |
+| [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | префилл `7 976` | 7 688 на 100K | Паритет |
+| [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) | **1 039** solo | 404,5 / 553,9 (`c1json`) | **Не воспроизводится** |
+| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `dflash` | проза 208, код 435–452, HumanEval 692 | проза 205–217, код 507,6 | Код выше; HumanEval не мерил |
+| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `conc` | **2 820 tok/s** на 96 запросах | 829,5 на 8 (3 карты) | **Ниже в 3,4×** |
+| [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | 323–343 (`temp=1`) | 507,6 / 565 | Выше здесь |
+| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 607,7 код (2× 3090) | Собирается | В очереди |
+| [`lulakien/qwen4-35b-a3b-2x3090`](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | 546 код, 1 026 на 4 стримах, 1M ctx | Чекпойнт готов | В очереди |
+| Сток `llama.cpp` | 110–134 (158 с MTP) | **213** (`MTP n=4`) | 1,6× |
+| [`mw00/project-maya`](https://github.com/mw00/project-maya) `v1.2.8` | 1,6× декод, 2,2× драфтинг | 155 против 565 у seppia | Отстаёт в 3,6× |
+
+Два структурных ограничения остаются: **массовая параллельность** (96 слотов у HyperQwen против 8 у Strata) и **контекст 1M** (FP8 KV у vLLM против бета-крашей `seal2` на `sm_86`).
+
+---
+
+## Топология стенда
+
+Отсутствие NVLink принципиально: все многокарточные цифры здесь получены по чистому PCIe, поэтому везде используется **layer split**, а не tensor parallel. Основная документация по хосту — в [`sayomiyori/3x3090-ai-lab`](https://github.com/sayomiyori/3x3090-ai-lab).
+
+```mermaid
+flowchart LR
+    subgraph Host["Хост · EPYC 7543 · 503 ГиБ RAM · NVMe 915 ГиБ"]
+        ENGRAM[("Таблица Engram 20B\nNVMe + 473 ГиБ Page Cache\n0 ГиБ VRAM")]
+    end
+
+    subgraph Daily["Повседневный режим (2 активные карты)"]
+        G0["GPU 0 · RTX 3090 (24 ГиБ)\nseppia :8003\nUnbound IQ4_XS + DFlash2\n565 кор. / 507,6 B-tree"]
+        G1["GPU 1 · RTX 3090 (24 ГиБ)\nСвободна / эксперименты\n(Maya / vLLM / c1json)"]
+        G2["GPU 2 · RTX 3090 (24 ГиБ)\nStrata :8095\nUnbound IQ3_XXS · 512K ctx\n404,5 код / 133 @487K"]
+    end
+
+    subgraph Swarm["Режим 3-карточного батча (все 3 карты)"]
+        BATCH["GPU 0 + 1 + 2 · Strata Layer Split :8095\n--layer-split auto --batch 4..8 --kv int8\n4 агента @256K: 557,6 tok/s · 8 агентов: 829,5 tok/s"]
+    end
+
+    ENGRAM --> G0
+    ENGRAM --> G2
+    ENGRAM --> BATCH
+    Daily -.->|"Стоп :8003 и :8095 -> start-3gpu-batch.sh"| Swarm
+
+    classDef neutral fill:#141011,stroke:#332629,color:#F2ECEA
+    classDef accent fill:#240D10,stroke:#DC2626,color:#F2ECEA
+    classDef muted fill:#1A1315,stroke:#6E262B,color:#DED4D6
+    class G1,ENGRAM neutral
+    class G0,BATCH accent
+    class G2 muted
+```
+
+| Узел | Характеристики |
+| :--- | :--- |
+| GPU | 3× NVIDIA RTX 3090 24 ГиБ (`sm_86`, лимит 350 Вт, без разгона, **без NVLink**) |
+| Шины | `GPU 0 ↔ GPU 1` через PCIe host bridge (`PHB`); `GPU 2` на отдельном NUMA-узле |
+| CPU и ОЗУ | AMD EPYC 7543 (64 потока), **503 ГиБ** доступно Linux |
+| Диск | NVMe 915 ГиБ (шарды GGUF + таблица n-gram 20B в page cache) |
+| CUDA / драйвер | CUDA 12.8+ (`Strata` собрана на CUDA 12.8; в venv `vLLM` стоит `torch 2.14.0+cu130`) |
+
+---
+
+## Движки и веса
+
+### Движки инференса ([`docs/engines.md`](docs/engines.md))
+
+| Движок | Репозиторий | Версия | Итог |
+| :--- | :--- | :--- | :--- |
+| **seppia** | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | актуальная (`sm_86`) | Лидер одиночного стрима — `DFlash2` + `SealKV`, 512K стабильно, 1M нестабильно |
+| **Strata** (форк) | [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) | `ead3842` | Лидер по батчу и 3 GPU — layer split + слоты; `DFlash2` откатывается на `MTP` под сплитом |
+| **Strata** (upstream) | [`Niko1221/Strata`](https://github.com/Niko1221/Strata) | `0.2.28` | База форка выше |
+| **llama.cpp** | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | `b13004` | Запасной эталон (`213 tok/s` с `MTP n=4`), без 512K на 24 ГиБ |
+| **Maya** | [`mw00/project-maya`](https://github.com/mw00/project-maya) | `v1.2.8` | В 2,5–3,6× медленнее; интересен вектор `--ablate` |
+| **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) + [рецепт](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | `0.34.0` | Чекпойнт готов, `TP=2` в очереди |
+| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | — | Собирается |
+
+Разобраны без запуска: [`kaiLLM`](https://github.com/the-kaitchup/kaiLLM), [`NInfer-3090`](https://github.com/ashalliants/ninfer-3090), [`llamAmpere`](https://github.com/JakeATX/llamAmpere), [`HyperQwen`](https://github.com/syv-ai/HyperQwen), [`Mooncake`](https://github.com/kvcache-ai/Mooncake).
+
+### Веса и драфтеры ([`docs/weights.md`](docs/weights.md))
+
+| Роль | Набор | Источник | Размер |
+| :--- | :--- | :--- | ---: |
+| Uncensored по умолчанию | **Unbound v1.1** | [`nokeepai/Qwen4-35B-A3B-Unbound-GGUF`](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF) | 14,8 ГиБ (`IQ3_XXS`) / 19,3 ГиБ (`IQ4_XS`) |
+| Стоковый эталон | `UD-IQ4_XS` | [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) | 19,0 ГиБ |
+| Компактный квант | `GSQ-RCO IQ3_XXS` | [`ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) | 14,03 ГиБ |
+| Блоковый драфтер | `DFlash2` | [`RadixArk/Qwen4-35B-A3B-Dflash2`](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) | 754 МБ (Radix) / 213 МиБ (`q4_0-sel4`) |
+| Базовая модель | `Qwen4-35B-A3B` | [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) | 73 ГиБ (BF16) |
+
+---
+
+## Как воспроизвести
+
+Полные профили, порты, конвертация паков и возврат повседневного режима: [`docs/setup.md`](docs/setup.md).
+
+```bash
+# Одиночный стрим: seppia + Unbound IQ4_XS + DFlash2 на одной 3090 (565 / 507,6 tok/s)
+CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-Unbound-IQ4_XS-00001-of-00002.gguf \
+  --drafter dflash2 --drafter-path ./dflash2-radix \
+  --quant kv=int8 --embed-host --ctx 262144 --port 8003
+
+# 8 агентов: Strata на трёх 3090 с батч-слотами (829,5 tok/s агрегат)
+CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
+  --native unbound/unbound-trunk40.gguf --kv int8 --max-context 262144 \
+  --layer-split auto --batch 8 --batch-groups auto --spec 8 \
+  --draft dflash2 --draft-model qwen4-gsq/dflash2-q4_0-sel4.pack
+```
+
+Два неочевидных ограничения, каждое из которых стоило вечера:
+1. У `strata --serve` **нет флага `--gpus`** (он существует только у `generate`). Карты задаются исключительно через `CUDA_VISIBLE_DEVICES`, а все три карты на старте должны быть свободны, иначе сплит молча отбросит занятую карту.
+2. **`DFlash2` не стартует под `--layer-split`** — `Strata` молча откатывается на встроенный `MTP`, из-за чего одиночный стрим в трёхкарточном батче проседает до `173,5 tok/s`.
+
+---
+
+## Оговорки
+
+Прочитать перед цитированием любой цифры выше:
+
+| Оговорка | Детали |
+| :--- | :--- |
+| Жадный против сэмплинга | Мои замеры сняты при `greedy T=0`, если не указано иное; часть чужих цифр — `temp=1` |
+| HTTP против счётчика движка | Основные таблицы включают обвязку HTTP-сервера; секция `c1json` считает по `decode_ms` движка |
+| Разные кванты | `seppia` работает на `IQ4_XS` (19,3 ГиБ), `Strata` и `llama.cpp` — на `IQ3_XXS` (14,8 ГиБ) |
+| Число прогонов | Большинство ячеек — 1 прогон; A/B (драфтинг, сэмплинг) — по 3 прогона, разброс ±0,5% |
+| Драфтер в батче | Многокарточный батч работает на `MTP`, не на `DFlash2`, из-за ограничения layer split |
+| Исключено | `HumanEval`, `Vision` и контекст `1M` (падения на `sm_86`) не заявляются |
+
+---
+
+## Документация
+
+| Документ | Содержание |
+| :--- | :--- |
+| [`docs/stages.md`](docs/stages.md) | Хронологический лог на 20 этапов со всеми замерами и оговорками |
+| [`docs/engines.md`](docs/engines.md) | 6 проверенных движков + 7 разобранных проектов: версии, флаги, ограничения |
+| [`docs/weights.md`](docs/weights.md) | Наборы весов, драфтеры, размеры на диске и особенности форматов |
+| [`docs/repos.md`](docs/repos.md) | Ревизия 13 сторонних репозиториев, заявленные цифры против моих замеров, проверка 404 |
+| [`docs/methodology.md`](docs/methodology.md) | Железо, промпты (B-tree, короткий код, `c1json`, needle, concurrency), правила подсчёта |
+| [`docs/setup.md`](docs/setup.md) | Команды запуска, порты, 3-GPU батч-лончер, рецепт vLLM TP2, сборка паков |
+
+---
+
+## Лицензия
+
+MIT — см. [`LICENSE`](LICENSE). Сторонние движки, кванты и веса сохраняют собственные лицензии; ссылки приведены в [`docs/engines.md`](docs/engines.md) и [`docs/weights.md`](docs/weights.md).
+
+---
+
+<div align="center">
+
+<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.md">English</a> · <a href="docs/stages.md">Лог 20 этапов</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
+
+</div>

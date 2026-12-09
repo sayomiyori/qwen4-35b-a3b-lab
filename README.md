@@ -1,0 +1,317 @@
+<div align="center">
+
+<img src="assets/hero-banner.svg" alt="qwen4-35b-a3b-lab — Qwen4-35B-A3B benchmarks on 3x RTX 3090" width="100%" />
+
+<p>
+  <strong>English</strong> ·
+  <a href="README.ru.md">Русский</a>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="docs/stages.md">20-stage log</a> ·
+  <a href="docs/setup.md">Setup</a> ·
+  <a href="llms.txt"><code>llms.txt</code></a> ·
+  <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a>
+</p>
+
+<p>
+  <img src="assets/badges/gpus.svg" alt="GPUs: 3x RTX 3090 72 GiB" />
+  <img src="assets/badges/solo.svg" alt="Solo: 565 tok/s" />
+  <img src="assets/badges/batch.svg" alt="8x batch: 829.5 tok/s" />
+  <img src="assets/badges/context.svg" alt="Context: 512K stable" />
+  <a href="LICENSE"><img src="assets/badges/license.svg" alt="License: MIT" /></a>
+</p>
+
+<p>
+  <a href="#tldr">TL;DR</a> ·
+  <a href="#benchmarks">Benchmarks</a> ·
+  <a href="#claims-vs-measured">Claims vs measured</a> ·
+  <a href="#rig-topology">Rig topology</a> ·
+  <a href="#engines-and-weights">Engines &amp; weights</a> ·
+  <a href="#how-to-reproduce">Reproduce</a> ·
+  <a href="#caveats">Caveats</a> ·
+  <a href="#docs">Docs</a>
+</p>
+
+</div>
+
+---
+
+Two days of benchmarking **Qwen4-35B-A3B** (35B MoE, ~3B active parameters, 20B n-gram table on NVMe/RAM) on my **3× RTX 3090 (72 GiB VRAM, `sm_86`, no NVLink)** + **AMD EPYC 7543** + **503 GiB RAM** box across six inference engines and five weight/drafter sets, with every launch flag recorded.
+
+Every number below was measured on this server. Unverified or unstable regimes — **1M context on `sm_86`** (`seal2` crashes during generation), **HumanEval**, and third-party **1,039 tok/s** claims that did not reproduce on their own harness — are marked as limits rather than capabilities.
+
+---
+
+## TL;DR
+
+Single-stream speed on one RTX 3090 tops out at **507–565 tok/s**. Getting past that requires more cards: three cards with batch slots reach **829.5 tok/s** aggregate (**×2.04**), which is my standing setup for parallel agent runs.
+
+| Workload | Best on this box | Engine &amp; layout |
+| :--- | ---: | :--- |
+| Single stream, short code (600 tok) | **565 tok/s** | `seppia`, 1 card (`Unbound IQ4_XS` + `DFlash2`) |
+| Single stream, long code (10.8K B-tree out) | **507.6 tok/s** (541.2 stock) | `seppia`, 1 card (`TTFT 50–66 ms`) |
+| Single stream, free text | **205–230 tok/s** | `seppia` / `Maya` / `Strata` |
+| 4 agents at once | **559.5 tok/s** (557.6 @256K) | `Strata` fork, 3 cards, `--batch 4` (~140/agent) |
+| 8 agents at once | **829.5 tok/s** (×2.04) | `Strata` fork, 3 cards, `--batch 8` (~104/agent) |
+| Prefill at 100K prompt | **7,688 tok/s** | `seppia` (1 card, `int8` KV) |
+| Decode at 100K depth | **185 tok/s** (2/2 needles) | `seppia` (1 card) |
+| Deepest stable context | **512K** (487K needle 2/2) | `seppia` (**177 tok/s**), `Strata` (133 tok/s) |
+| Prefix-cache hit (5,098 tok repeated) | **TTFT 0.00 s** (255×) | `seppia` (`0.61 s → 0.00 s`) |
+| Refusals on uncensored weights | **0 / 10** | `Unbound v1.1` on all tested engines |
+| Code compiles (Python B-tree + 6 test suites) | **pass (7/7 panel)** | Every engine tested |
+
+---
+
+## Benchmarks
+
+### 1. Single stream on one RTX 3090
+
+<p align="center">
+  <img src="assets/chart-engines.svg" alt="Single RTX 3090 Qwen4-35B-A3B decode speed by engine" width="100%" />
+</p>
+
+Same weights where loaders allow, same Python B-tree prompt (10,852 tokens out), greedy `T=0`, thinking off (`enable_thinking=false`):
+
+| Engine | Weights | Short code | Long code | B-tree | TTFT |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| **seppia** | `Unbound v1.1 IQ4_XS` + `DFlash2` | **565** | **507.6** | — | **50–66 ms** |
+| **seppia** | Stock `UD-IQ4_XS` + `DFlash2` | — | — | **541.2** | 66 ms |
+| **Strata** (`alesha-pro` fork) | `Unbound v1.1 IQ3_XXS` + `DFlash2` | 398 | 404.5 | 403.1 | 60 ms |
+| **llama.cpp** `b13004` (`MTP n=4`) | `Unbound v1.1 IQ3_XXS` | 213 | 222 | 208 | ~270 ms |
+| **Maya** `v1.2.8` (`auto` draft) | Stock `UD-IQ4_XS` | 155 | — | 128 | — |
+| **llama.cpp** (`alesha` uncensored) | `IQ3_XXS` (older MTP head) | — | — | 139.9 | — |
+
+Stock `llama.cpp` without MTP runs at **110–134 tok/s** on this box; enabling the updated MTP head (`--spec-type draft-mtp --spec-draft-n-max 4`) brings it to **213 tok/s** (+75% over the 122 baseline).
+
+---
+
+### 2. Multi-card batch scaling and context depth
+
+<p align="center">
+  <img src="assets/chart-scaling.svg" alt="3x RTX 3090 batch scaling and 100K to 487K context depth" width="100%" />
+</p>
+
+#### Batch slots and 3-card PCIe layer split (`Strata` `--batch N --layer-split auto`)
+
+| Configuration | 1 stream | 4 streams | 8 streams |
+| :--- | ---: | ---: | ---: |
+| 1 card, 1 slot (`DFlash2`) | **397.9** | 408.0 | 407.2 |
+| 1 card, `--batch 4` (HBM wall) | 346.3 | 416.5 | 431.8 |
+| 3 cards, `--batch 4` (layer split, `MTP`) | 173.8 | **559.5** | 585.1 |
+| 3 cards, `--batch 8` (layer split, `MTP`) | 173.5 | 560.6 | **829.5** |
+
+Context length costs VRAM, not throughput (`Strata`, 3 cards, `--batch 4`):
+
+| Context window (`--max-context`) | 4-stream aggregate | VRAM per card (`GPU 0 / 1 / 2`) | TTFT (4 streams) |
+| ---: | ---: | :---: | :---: |
+| `32,768` | 559.5 tok/s | `6,276 / 6,600 / 7,853 MiB` | 0.02–0.23 s |
+| `131,072` | 558.2 tok/s | `8,068 / 8,392 / 10,195 MiB` | 0.02–0.24 s |
+| **`262,144`** | **557.6 tok/s** | `10,486 / 10,810 / 13,353 MiB` | **0.03–0.25 s** |
+
+Four parallel agents with a **256K working history** hold **557.6 tok/s** (~140 tok/s per agent, TTFT under 250 ms) with over 10 GiB free per card.
+
+#### Long-context depth (1× RTX 3090, `int8` KV, two needles at 25% and 75%)
+
+| Depth &amp; engine | Prefill | Decode | Needles | VRAM |
+| :--- | ---: | ---: | :---: | ---: |
+| 100K (`seppia`, `IQ4_XS`) | **7,688 tok/s** | **185 tok/s** | 2/2 | ~20.6 GiB |
+| 487K (`seppia`, 512K window) | **5,129 tok/s** | **177 tok/s** | 2/2 | 20.6 GiB |
+| 487K (`Strata`, 512K window) | 3,265 tok/s | 133 tok/s | 2/2 | 22.3 GiB |
+
+Decode barely drops from 100K to 487K on `seppia` (**185 → 177 tok/s**). `llama.cpp` cannot boot 512K on 24 GiB because KV does not fit beside 20.5 GB of weights.
+
+---
+
+### 3. Third-party `c1json` harness, prefix cache, and sampling A/B
+
+<details>
+<summary>Expand: <code>c1json</code> breakdown (why 1,039 did not reproduce), prefix cache, and sampling A/B</summary>
+
+#### Structured output on `alesha-pro/Strata`'s `c1json` harness
+14 prompts across 7 structured kinds at 1K and 8K, greedy, counted by the engine's own `decode_ms` over its line protocol (no HTTP):
+
+| Prompt kind | 1K decode | 8K decode | 8K prefill |
+| :--- | ---: | ---: | ---: |
+| `count` (1..600) | **553.9** | 534.3 | 4,187 |
+| `table` (number copy) | 453.5 | **464.7** | 3,980 |
+| `array` (200 records) | 402.3 | 409.9 | 4,366 |
+| `extract` (doc → schema) | 403.2 | 341.3 | 3,842 |
+| `csv` (computed cols) | 400.5 | 360.6 | 4,087 |
+| `toolcall` (JSON schema) | 213.3 | 217.0 | 3,646 |
+| `free` (free text) | 205.3 | 196.6 | 4,123 |
+
+The claimed **1,039 tok/s does not reproduce** on my box — not with their prompts and not with their counter. Speed splits cleanly into copy-heavy prompts (**400–554 tok/s**, drafter hits) and free-form prompts (**205–217 tok/s**, drafter misses).
+
+#### Prefix cache (same 5,098-token prompt sent twice)
+
+| Engine | TTFT 1st | TTFT 2nd | `cached_tokens` |
+| :--- | ---: | ---: | ---: |
+| seppia | 0.61 s | **0.00 s** | 5,098 |
+| Strata | 1.22 s | **0.06 s** | 5,093 |
+
+#### Greedy vs sampling A/B (same B-tree prompt)
+
+| Engine | Greedy `T=0` | Sampled `T=1.0 p=.95 k=20` |
+| :--- | ---: | ---: |
+| Strata | **400.4 tok/s** | 369.9 tok/s |
+| seppia | **482.7 tok/s** | 474.1 tok/s |
+
+Greedy `T=0` is faster on both engines.
+
+</details>
+
+---
+
+## Claims vs measured
+
+All external repos checked via GitHub API on **9 December 2026** (`quant-mind/Qwen4-35B-A3B-SM86-Fast` returns **404** and is excluded). Full notes: [`docs/repos.md`](docs/repos.md).
+
+| Repository / engine | Published claim (1× 3090 unless noted) | Measured here | Verdict |
+| :--- | ---: | ---: | :--- |
+| [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | code `430.5` | **507.6** | Higher here |
+| [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | prefill `7,976` | 7,688 @100K | Parity |
+| [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) | **1,039** solo | 404.5 / 553.9 (`c1json`) | **Not reproducible** |
+| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `dflash` | prose 208, code 435–452, HumanEval 692 | prose 205–217, code 507.6 | Code higher; HumanEval untested |
+| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `conc` | **2,820 tok/s** over 96 requests | 829.5 over 8 (3 cards) | **3.4× slower here** |
+| [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | 323–343 (`temp=1`) | 507.6 / 565 | Higher here |
+| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 607.7 code (2× 3090) | Building | Pending |
+| [`lulakien/qwen4-35b-a3b-2x3090`](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | 546 code, 1,026 @4 streams, 1M ctx | Checkpoint staged | Pending |
+| Stock `llama.cpp` | 110–134 (158 with MTP) | **213** (`MTP n=4`) | 1.6× |
+| [`mw00/project-maya`](https://github.com/mw00/project-maya) `v1.2.8` | 1.6× decode, 2.2× drafting | 155 vs seppia 565 | 3.6× behind |
+
+Two structural gaps remain: **high concurrency** (HyperQwen 96 slots vs Strata's 8) and **1M context** (vLLM FP8 KV vs `sm_86` `seal2` beta crashes).
+
+---
+
+## Rig topology
+
+No NVLink matters: every multi-GPU number here runs over PCIe only, which is why I use **layer split** instead of tensor parallel where possible. Full host documentation is in [`sayomiyori/3x3090-ai-lab`](https://github.com/sayomiyori/3x3090-ai-lab).
+
+```mermaid
+flowchart LR
+    subgraph Host["Host · EPYC 7543 · 503 GiB RAM · NVMe 915 GiB"]
+        ENGRAM[("20B Engram Table\nNVMe + 473 GiB Page Cache\n0 GiB VRAM")]
+    end
+
+    subgraph Daily["Day-to-day mode (2 active cards)"]
+        G0["GPU 0 · RTX 3090 (24 GiB)\nseppia :8003\nUnbound IQ4_XS + DFlash2\n565 short / 507.6 B-tree"]
+        G1["GPU 1 · RTX 3090 (24 GiB)\nFree / experiments\n(Maya / vLLM / c1json)"]
+        G2["GPU 2 · RTX 3090 (24 GiB)\nStrata :8095\nUnbound IQ3_XXS · 512K ctx\n404.5 code / 133 @487K"]
+    end
+
+    subgraph Swarm["3-card batch mode (all 3 cards)"]
+        BATCH["GPU 0 + 1 + 2 · Strata Layer Split :8095\n--layer-split auto --batch 4..8 --kv int8\n4 agents @256K: 557.6 tok/s · 8 agents: 829.5 tok/s"]
+    end
+
+    ENGRAM --> G0
+    ENGRAM --> G2
+    ENGRAM --> BATCH
+    Daily -.->|"Stop :8003 & :8095 -> start-3gpu-batch.sh"| Swarm
+
+    classDef neutral fill:#141011,stroke:#332629,color:#F2ECEA
+    classDef accent fill:#240D10,stroke:#DC2626,color:#F2ECEA
+    classDef muted fill:#1A1315,stroke:#6E262B,color:#DED4D6
+    class G1,ENGRAM neutral
+    class G0,BATCH accent
+    class G2 muted
+```
+
+| Part | Detail |
+| :--- | :--- |
+| GPUs | 3× NVIDIA RTX 3090 24 GiB (`sm_86`, 350 W stock, no overclock, **no NVLink**) |
+| Interconnect | `GPU 0 ↔ GPU 1` via PCIe host bridge (`PHB`); `GPU 2` on a separate NUMA node |
+| CPU &amp; RAM | AMD EPYC 7543 (64 threads), **503 GiB** usable DDR4 |
+| Storage | NVMe, 915 GiB (GGUF shards + 20B n-gram table cached in RAM) |
+| CUDA / driver | CUDA 12.8+ (`Strata` built on CUDA 12.8; `vLLM` venv carries `torch 2.14.0+cu130`) |
+
+---
+
+## Engines and weights
+
+### Inference engines ([`docs/engines.md`](docs/engines.md))
+
+| Engine | Upstream | Version | Verdict |
+| :--- | :--- | :--- | :--- |
+| **seppia** | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | current (`sm_86`) | Single-stream leader — `DFlash2` + `SealKV`, 512K stable, 1M unstable |
+| **Strata** (fork) | [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) | `ead3842` | Batch &amp; multi-card leader — layer split + slots; `DFlash2` falls back to `MTP` under split |
+| **Strata** (upstream) | [`Niko1221/Strata`](https://github.com/Niko1221/Strata) | `0.2.28` | Base of the fork above |
+| **llama.cpp** | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | `b13004` | Fallback reference (`213 tok/s` with `MTP n=4`), no 512K on 24 GiB |
+| **Maya** | [`mw00/project-maya`](https://github.com/mw00/project-maya) | `v1.2.8` | 2.5–3.6× slower; `--ablate` refusal-direction vector is useful |
+| **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) + [recipe](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | `0.34.0` | Checkpoint staged, `TP=2` pending |
+| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | — | Building |
+
+Reviewed, not run: [`kaiLLM`](https://github.com/the-kaitchup/kaiLLM), [`NInfer-3090`](https://github.com/ashalliants/ninfer-3090), [`llamAmpere`](https://github.com/JakeATX/llamAmpere), [`HyperQwen`](https://github.com/syv-ai/HyperQwen), [`Mooncake`](https://github.com/kvcache-ai/Mooncake).
+
+### Weights and drafters ([`docs/weights.md`](docs/weights.md))
+
+| Role | Set | Source | Disk size |
+| :--- | :--- | :--- | ---: |
+| Uncensored default | **Unbound v1.1** | [`nokeepai/Qwen4-35B-A3B-Unbound-GGUF`](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF) | 14.8 GiB (`IQ3_XXS`) / 19.3 GiB (`IQ4_XS`) |
+| Stock reference | `UD-IQ4_XS` | [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) | 19.0 GiB |
+| Low-VRAM quant | `GSQ-RCO IQ3_XXS` | [`ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) | 14.03 GiB |
+| Block drafter | `DFlash2` | [`RadixArk/Qwen4-35B-A3B-Dflash2`](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) | 754 MB (Radix) / 213 MiB (`q4_0-sel4`) |
+| Base model | `Qwen4-35B-A3B` | [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) | 73 GiB (BF16) |
+
+---
+
+## How to reproduce
+
+Full profiles, ports, pack conversion, and restore commands: [`docs/setup.md`](docs/setup.md).
+
+```bash
+# Single stream: seppia + Unbound IQ4_XS + DFlash2 on one RTX 3090 (565 short / 507.6 B-tree)
+CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-Unbound-IQ4_XS-00001-of-00002.gguf \
+  --drafter dflash2 --drafter-path ./dflash2-radix \
+  --quant kv=int8 --embed-host --ctx 262144 --port 8003
+
+# 8 agents at once: Strata across 3x RTX 3090 with batch slots (829.5 tok/s aggregate)
+CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
+  --native unbound/unbound-trunk40.gguf --kv int8 --max-context 262144 \
+  --layer-split auto --batch 8 --batch-groups auto --spec 8 \
+  --draft dflash2 --draft-model qwen4-gsq/dflash2-q4_0-sel4.pack
+```
+
+Two non-obvious flags that cost me an evening each:
+1. `strata --serve` has **no `--gpus` flag** (`--gpus` exists on `generate` only). Pick cards exclusively via `CUDA_VISIBLE_DEVICES`, and make sure all three cards are free before starting or layer split silently drops the busy card.
+2. **`DFlash2` does not start under `--layer-split`** — `Strata` falls back to built-in `MTP` silently, which is why single-stream speed drops to `173.5 tok/s` in 3-card batch mode.
+
+---
+
+## Caveats
+
+Read before quoting any figure above:
+
+| Caveat | Detail |
+| :--- | :--- |
+| Greedy vs sampled | My runs use greedy `T=0` unless stated; several third-party numbers use `temp=1` |
+| HTTP vs engine counter | Main tables include HTTP server overhead; the `c1json` section uses engine-side `decode_ms` |
+| Different quants | `seppia` runs `IQ4_XS` (19.3 GiB), `Strata` and `llama.cpp` run `IQ3_XXS` (14.8 GiB) |
+| Run count | Most cells are 1 run; A/B cells (drafting modes, sampling) are 3 runs each, stable within ±0.5% |
+| Batch drafter | Multi-card batch numbers run `MTP`, not `DFlash2`, due to the layer-split fallback |
+| Excluded | `HumanEval`, `Vision`, and `1M` context (`sm_86` crashes in generation) are not claimed |
+
+---
+
+## Docs
+
+| Document | Scope |
+| :--- | :--- |
+| [`docs/stages.md`](docs/stages.md) | Chronological 20-stage log with every run, fix, and caveat |
+| [`docs/engines.md`](docs/engines.md) | 6 tested engines + 7 reviewed projects: versions, flags, limits |
+| [`docs/weights.md`](docs/weights.md) | Weight sets, drafters, disk sizes, and quant format quirks |
+| [`docs/repos.md`](docs/repos.md) | Audit of 13 third-party repos, claims vs measured, 404 check |
+| [`docs/methodology.md`](docs/methodology.md) | Hardware, prompts (B-tree, short code, `c1json`, needle, concurrency), counting rules |
+| [`docs/setup.md`](docs/setup.md) | Exact commands, ports, 3-GPU batch launcher, vLLM TP2 recipe, pack build |
+
+---
+
+## License
+
+MIT — see [`LICENSE`](LICENSE). Third-party engines, quantizations, and weights keep their own licenses; links are in [`docs/engines.md`](docs/engines.md) and [`docs/weights.md`](docs/weights.md).
+
+---
+
+<div align="center">
+
+<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.ru.md">Русская версия</a> · <a href="docs/stages.md">20-stage log</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
+
+</div>
