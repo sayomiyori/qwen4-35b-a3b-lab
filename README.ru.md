@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/hero-banner.svg" alt="qwen4-35b-a3b-lab — Замеры Qwen4-35B-A3B на 3× RTX 3090" width="100%" />
+<img src="assets/hero-banner.svg" alt="qwen4-35b-a3b-lab — Замеры Qwen4-35B-A3B на 1× и 3× RTX 3090" width="100%" />
 
 <p>
   <a href="README.md">English</a> ·
