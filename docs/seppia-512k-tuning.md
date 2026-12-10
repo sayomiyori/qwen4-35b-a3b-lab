@@ -92,3 +92,34 @@ Binary: v0.6.4 `cu134` (`l2_hints: true`). No `--profile`, no `--draft-tokens`, 
 | Production switch | not done. GPU0 still serves `Unbound`; this page documents the faster config, it does not install it |
 
 Artifacts: [`benchmarks/raw/logs/seppia_sweep_512k.txt`](../benchmarks/raw/logs/seppia_sweep_512k.txt), [`seppia_ideal_cu134.txt`](../benchmarks/raw/logs/seppia_ideal_cu134.txt), [`seppia_ideal_cu128.txt`](../benchmarks/raw/logs/seppia_ideal_cu128.txt).
+
+---
+
+## Live A/B on one operator's own prompts
+
+Both configs served side by side (stock on GPU0 `:8003`, `Unbound` on GPU1 `:8013`), same 512K profile, and the same eight prompts were sent to each. Per-request decode, straight from each server's own `[seppia:perf]` line:
+
+| # | prompt tok | stock out / tok/s / accept | unbound out / tok/s / accept | stock |
+| ---: | ---: | --- | --- | ---: |
+| 1 | 32 | 4 / 59.6 / 1.50 | 4 / 54.5 / 1.50 | +9 % |
+| 2 | 70 | 16 847 / 472.1 / 3.96 | 10 540 / 448.1 / 4.06 | +5 % |
+| 3 | 549 | 1 565 / 381.1 / 2.66 | 762 / 246.4 / 1.36 | +55 % |
+| 4 | 61 | 2 666 / 550.2 / 4.48 | 3 261 / 492.7 / 4.36 | +12 % |
+| 5 | 184 | 16 474 / 432.5 / 3.52 | 10 503 / 427.8 / 3.79 | +1 % |
+| 6 | 36 | 1 030 / 253.6 / 1.22 | 1 104 / 261.7 / 1.36 | −3 % |
+| 7 | 160 | 106 / 515.8 / 3.86 | 107 / 472.5 / 4.14 | +9 % |
+| 8 | 82 | 53 / 201.2 / 0.86 | 365 / 172.5 / 0.54 | +17 % |
+
+| Session | Requests | Generated | Mean decode | Geometric mean of per-prompt ratio |
+| :--- | ---: | ---: | ---: | ---: |
+| stock `UD-IQ4_XS` | 8 | 38 745 tok | **358.3 tok/s** | **1.12×** |
+| `Unbound v1.1` | 8 | 26 646 tok | 322.0 tok/s | 1.00 |
+
+Stock wins 7 of 8 prompts and is **+12 % on the geometric mean**, with acceptance slightly higher (2.76 vs 2.64 tokens per round). Request 3 is the widest gap and the least trustworthy: the two models produced different text (1 565 vs 762 tokens) and the drafter's acceptance fell with it (2.66 vs 1.36), so that row measures content, not the engine.
+
+Two findings worth keeping:
+
+- **The delta is smaller on real prompts than in the sweep.** The synthetic short-code probe said +18.7 %; a mixed eight-prompt session says +12 %. Real text pulls the drafter's acceptance down on both, and the gap narrows with it.
+- **Stock writes more.** For the same eight prompts it generated 38 745 tokens against 26 646, including 16.8K and 16.5K on the two long-code asks where `Unbound` stopped at 10.5K both times. Every one of those requests ended `finish=stop`, so this is verbosity, not truncation. A faster config that also writes 45 % more is not the cheaper one per answer - the wall-clock gain is real per token, and the per-task cost depends on which behaviour you want.
+
+Artifacts: [`session-ab-compare.txt`](../benchmarks/raw/logs/session-ab-compare.txt), [`session-ab-stock-8003.log`](../benchmarks/raw/logs/session-ab-stock-8003.log), [`session-ab-unbound-8013.log`](../benchmarks/raw/logs/session-ab-unbound-8013.log).
