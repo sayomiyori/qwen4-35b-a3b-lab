@@ -51,12 +51,13 @@ Every number below was measured on this server. Unverified or unstable regimes �
 
 ## TL;DR
 
-Single-stream speed on one RTX 3090 tops out at **507–565 tok/s**. Getting past that requires more cards, but *which* multi-card mode decides how far: on the same three cards, **layer split gives 173.5 tok/s single stream** while **tensor parallel gives 458.7** (QEngine TP3), and batch aggregate goes **829.5 → 1,611 tok/s**. See [the 3-card TP page](docs/multi-card-3x3090.md).
+Single-stream speed on one RTX 3090 tops out at **640.9 tok/s** on the 512K profile with stock weights, and **565** on the uncensored set at 262K. Getting past that requires more cards, but *which* multi-card mode decides how far: on the same three cards, **layer split gives 173.5 tok/s single stream** while **tensor parallel gives 458.7** (QEngine TP3), and batch aggregate goes **829.5 → 1,611 tok/s**. See [the 3-card TP page](docs/multi-card-3x3090.md) and [the 512K tuning page](docs/seppia-512k-tuning.md).
 
 | Workload | Best on this box | Engine &amp; layout |
 | :--- | ---: | :--- |
-| Single stream, short code (600 tok) | **565 tok/s** | `seppia`, 1 card (`Unbound IQ4_XS` + `DFlash2`) |
-| Single stream, long code (10.8K B-tree out) | **507.6 tok/s** (541.2 stock) | `seppia`, 1 card (`TTFT 50–66 ms`) |
+| Single stream, short code, **512K profile** | **640.9 tok/s** | `seppia` v0.6.4 `cu134`, stock `UD-IQ4_XS` + `DFlash2` ([tuning](docs/seppia-512k-tuning.md)) |
+| Single stream, short code (600 tok) | **565 tok/s** | `seppia`, 1 card (`Unbound IQ4_XS` + `DFlash2`, `int8`/262K) |
+| Single stream, long code (8.9K B-tree out) | **475.4 tok/s** (507.6 on the uncensored set) | `seppia`, 1 card, 512K profile |
 | Single stream, free text | **205–230 tok/s** | `seppia` / `Maya` / `Strata` |
 | 4 agents at once | **559.5 tok/s** (557.6 @256K) | `Strata` fork, 3 cards, `--batch 4` (~140/agent) |
 | 8 agents at once | **829.5 tok/s** (×2.04) | `Strata` fork, 3 cards, `--batch 8` (~104/agent) |

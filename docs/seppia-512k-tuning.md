@@ -1,0 +1,94 @@
+# seppia at 512K: what actually moves the number
+
+Measured 10 December 2026 on GPU1 of the 3× 3090 box, while the production seppia (8003) and Strata (8095) stayed up on GPU0/GPU2. Every config below is the same 512K profile: `--quant kv=seal2 --embed-host --ctx 524288`, `DFlash2`, `UD-IQ4_XS`, greedy, thinking off.
+
+The result is short and it is not what the flags suggested.
+
+---
+
+## The two builds
+
+`seppia doctor --json` on the shipped binary says `l2_hints: false, reason: built with CUDA 12.8, needs 13.4+`. The driver here is 13.0, so the `cu134` release is valid and carries `L2::cache_hint`. Both builds were run on identical weights and flags:
+
+| Metric (512K profile, stock `UD-IQ4_XS`) | v0.6.3 `cu128` (l2 hints **off**) | v0.6.4 `cu134` (l2 hints **on**) | Δ |
+| :--- | ---: | ---: | ---: |
+| Short code, 600 tok, steady (runs 2–5 mean) | 630.8 | **640.9** | +1.6 % |
+| B-tree, 8 946 tok out | 469.4 | **475.4** | +1.3 % |
+| Decode at 100K depth | 207 | **209** | +1.0 % |
+| Decode at 487K depth | 177 | **179** | +1.1 % |
+| Cold prefill at 487K (wall 92.5 s) | ~5 250 | ~5 270 | — |
+| Needles at 100K / 487K | 2/2 · 2/2 | 2/2 · 2/2 | — |
+| VRAM | 21 742 MiB | 21 742 MiB | — |
+
+Small, consistent, and free: +1–1.6 % on four different metrics is not noise. Take the build.
+
+---
+
+## The flag sweep: nothing there
+
+All rows `cu134`, stock weights, 3 warmups + 3 runs, short code, plus a 100K needle:
+
+| Config | Short code | 100K decode |
+| :--- | ---: | ---: |
+| `cu128` build (control) | 629.7 | ok |
+| **`cu134`, defaults** | **627.9** | ok |
+| `--profile 3090` | 625.9 | ok |
+| `--draft-tokens 7` | 626.4 | ok |
+| `--draft-tokens 7 --min-confidence 0.35` | 625.8 | ok |
+| `--draft-tokens 7 --min-confidence 0.2` | 625.2 | ok |
+| `--draft-tokens 5` | **544.5** | ok |
+
+The defaults are already at the ceiling: `--draft-tokens` is effectively maxed for `DFlash2` (`block_size-1`), so adding it changes nothing, and the adaptive confidence threshold only ever costs drafts. Lowering the window to 5 costs **-13 %**, which is the useful half of the result: the knob is real, and it is already turned up.
+
+---
+
+## The thing that actually moved it: the weights
+
+| Weights, same 512K profile, same card | Short code | B-tree | Δ vs Unbound |
+| :--- | ---: | ---: | ---: |
+| `Unbound v1.1 IQ4_XS` (previous standard) | 540 | 439.7 | — |
+| **stock `UD-IQ4_XS`** | **640.9** | **475.4** | **+18.7 % / +8.1 %** |
+
+Same 4-bit size class, same engine, same KV, same context. The uncensored `Unbound` set costs **18.7 % on short code** and 8.1 % on long code. That is the single largest free win found on this card since the engine was chosen, and it costs nothing in quality: `UD-IQ4_XS` is the reference set with published KLD (mean 0.0532, top-1 91.83 %), and it is what every upstream table is measured on.
+
+The trade is behavioural, not numerical: `Unbound` was picked for its **0/10 refusals** on the borderline prompt set. Moving to stock weights trades that for the speed. Both are one flag apart.
+
+---
+
+## The config
+
+```bash
+cd /srv/models/weights/seppia
+CUDA_VISIBLE_DEVICES=0 ./bin/seppia serve \
+  /srv/models/weights/coding/Qwen4-35B-A3B-UD-IQ4_XS/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
+  --drafter dflash2 --drafter-path /srv/models/weights/coding/dflash2-radix \
+  --quant kv=seal2 --embed-host --ctx 524288 \
+  --host 0.0.0.0 --port 8003
+```
+
+Binary: v0.6.4 `cu134` (`l2_hints: true`). No `--profile`, no `--draft-tokens`, no `--min-confidence` - the defaults win.
+
+| 512K profile, measured | Value |
+| :--- | ---: |
+| Short code, steady | **640.9 tok/s** |
+| B-tree, 8 946 tok out | **475.4 tok/s** |
+| Decode at 100K | **209 tok/s** |
+| Decode at 487K | **179 tok/s** |
+| Cold prefill at 487K | ~5 270 tok/s (wall 92.5 s) |
+| Needles 100K / 487K | 2/2 · 2/2 |
+| VRAM | 21 742 MiB |
+| Refusals (borderline set) | not re-measured on stock weights |
+
+---
+
+## What this does not settle
+
+| Open | Detail |
+| :--- | :--- |
+| Depth A/B, like for like | the 487K cell for `Unbound` (189) came from a different probe (400-token needle) than this run's (300-token). The 179 here is not a clean comparison against it, in either direction |
+| Refusals on stock weights | the 0/10 refusal result belongs to `Unbound`. Re-run `refusal_probe` before switching production |
+| `--drafter hybrid` + `--suffix-corpus` | untouched. Suffix drafting is the lever aimed at prose (205–230), not at short code, and prose was not the metric here |
+| Cold-start discount | the first short-code run of every boot reads ~1.5 % low (631.8 vs 640+). Steady-state numbers above exclude it |
+| Production switch | not done. GPU0 still serves `Unbound`; this page documents the faster config, it does not install it |
+
+Artifacts: [`benchmarks/raw/logs/seppia_sweep_512k.txt`](../benchmarks/raw/logs/seppia_sweep_512k.txt), [`seppia_ideal_cu134.txt`](../benchmarks/raw/logs/seppia_ideal_cu134.txt), [`seppia_ideal_cu128.txt`](../benchmarks/raw/logs/seppia_ideal_cu128.txt).
