@@ -1,0 +1,14 @@
+=== 100K: форматы KV (dflash2, ctx 524288) ===
+seal2_100k             kv=seal2  depth=100000 decode= tok/s needles=1
+  prefilled=98000 gen=300 accept=1.20 decode_s=1.478
+seal3_100k             kv=seal3  depth=100000 decode= tok/s needles=1
+  prefilled=98000 gen=272 accept=0.86 decode_s=1.607
+seal4_100k             kv=seal4  depth=100000 decode= tok/s needles=1
+  prefilled=98000 gen=300 accept=0.99 decode_s=1.617
+k8v4_100k              kv=k8v4   depth=100000 decode= tok/s needles=1
+  prefilled=98000 gen=300 accept=1.14 decode_s=1.448
+=== 100K: без драфтера и с MTP (контроль спекуляции) ===
+nodraft_100k           kv=seal2  depth=100000 decode= tok/s needles=1
+  prefilled=98000 gen=300 accept=0.00 decode_s=2.049
+mtp_100k               kv=seal2  depth=100000 decode= tok/s needles=1
+  prefilled=98000 gen=300 accept=0.01 decode_s=2.144

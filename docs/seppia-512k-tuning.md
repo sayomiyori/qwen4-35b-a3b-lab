@@ -123,3 +123,40 @@ Two findings worth keeping:
 - **Stock writes more.** For the same eight prompts it generated 38 745 tokens against 26 646, including 16.8K and 16.5K on the two long-code asks where `Unbound` stopped at 10.5K both times. Every one of those requests ended `finish=stop`, so this is verbosity, not truncation. A faster config that also writes 45 % more is not the cheaper one per answer - the wall-clock gain is real per token, and the per-task cost depends on which behaviour you want.
 
 Artifacts: [`session-ab-compare.txt`](../benchmarks/raw/logs/session-ab-compare.txt), [`session-ab-stock-8003.log`](../benchmarks/raw/logs/session-ab-stock-8003.log), [`session-ab-unbound-8013.log`](../benchmarks/raw/logs/session-ab-unbound-8013.log).
+
+---
+
+## Depth: the probe was wrong, not the config
+
+The 487K cell above (179 tok/s, needles 2/2) was measured on a synthetic needle prompt - filler words from a 60-word vocabulary, repeated for 474 660 tokens. That is the worst possible input for a block drafter, and it showed: acceptance **1.11** tokens per round against 4-5 on real code.
+
+Same config, same card, same 300-token answer, but a real document (this repository's own markdown, repeated to depth):
+
+| Depth probe | Prompt tokens | Prefill | Decode | Acceptance |
+| :--- | ---: | ---: | ---: | ---: |
+| synthetic needle filler | 474 660 | 5 270 | 179 | 1.11 |
+| **real technical text** | **484 266** | **5 478** | **231** | **1.82** |
+| real technical text, shallower | 131 906 | 6 767 | 246 | 1.74 |
+| synthetic needle filler, shallower | 98 000 | 6 916 | 203 | 1.20 |
+
+**+29 % decode and +64 % acceptance, purely from using real text.** On real input the stack loses only 6 % from 132K to 484K depth, not 12 %, and our 231 tok/s sits within 15–30 % of upstream's published 270.7–326.2 at 512K on the same card - not the 1.8× gap the needle probe implied.
+
+KV format is not the cause either. Sweep at 98K depth, `DFlash2`, 300-token answer:
+
+| KV format | Bits/val | Decode | Acceptance |
+| :--- | ---: | ---: | ---: |
+| `k8v4` | 6.06 | **207.2** | 1.14 |
+| `seal2` | 2.41 | 203.0 | 1.20 |
+| `seal4` | 4.41 | 185.5 | 0.99 |
+| `seal3` | 3.41 | 169.3 | 0.86 |
+| no drafter at all | — | 146.4 | 0.00 |
+| `--drafter mtp` | — | 139.9 | **0.01** |
+
+Two things to take from that table:
+
+- **Better KV fidelity does not buy acceptance.** 6-bit `k8v4` accepts *less* than 2-bit `seal2` (1.14 vs 1.20). The collapse is the drafter meeting long context, not the cache lying to it. `seal2` stays the right choice at 512K.
+- **Speculation still pays even at 1.2 acceptance**: 203 against 146 with no drafter (+39 %). And `--drafter mtp` is unusable on this pair - acceptance 0.01, slower than plain decode. Any guide that says "drop DFlash2 for MTP at depth" is wrong for this checkpoint.
+
+Depth at 1M is still only measured on `Unbound` (540 short / 439.7 B-tree / 166 at 1M depth), and on a build without the QSA radix-select barrier fix that landed after v0.6.4 for exactly this regime (>192K on a 3090). Re-measuring 1M on stock weights with that fix is the next open item.
+
+Artifacts: [`depth-realtext-490k.txt`](../benchmarks/raw/logs/depth-realtext-490k.txt), [`depth-kv-formats-100k.txt`](../benchmarks/raw/logs/depth-kv-formats-100k.txt), [`bench/realdepth_probe.py`](../bench/realdepth_probe.py).

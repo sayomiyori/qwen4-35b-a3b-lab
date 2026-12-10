@@ -1,0 +1,9 @@
+prompt=484266 tok  out=300 tok  prefill=88.4s (5478 tok/s)  decode=231.0 tok/s  wall=89.7s
+--- начало ответа ---
+**Резюме документа**
+
+Технический отчёт о бенчмаркинге модели Qwen4-35B-A3B (35B MoE, ~3B активных) на стенде из 3× RTX 3090 (24 GiB, без NVLink). Охвачены движки seppia, Strata, llama.cpp, Maya, vLLM и QEngine.
+
+**Ключевые числа:**
+
+- **Одиночный стрим:** seppia — 565 tok/s (короткий код), 507.6 to
