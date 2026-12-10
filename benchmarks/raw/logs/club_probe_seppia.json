@@ -1,0 +1,50 @@
+[
+  {
+    "endpoint": "http://127.0.0.1:8003",
+    "engine": "seppia v0.6.3",
+    "weights": "Unbound v1.1 IQ4_XS + DFlash2",
+    "kv": "seal2",
+    "ctx": 524288,
+    "cards": 1,
+    "sampler": "club temp=0.6",
+    "prompt": "narrative",
+    "completion_tokens": 1000.0,
+    "wall_tps": 240.35
+  },
+  {
+    "endpoint": "http://127.0.0.1:8003",
+    "engine": "seppia v0.6.3",
+    "weights": "Unbound v1.1 IQ4_XS + DFlash2",
+    "kv": "seal2",
+    "ctx": 524288,
+    "cards": 1,
+    "sampler": "club temp=0.6",
+    "prompt": "code",
+    "completion_tokens": 800.0,
+    "wall_tps": 402.67
+  },
+  {
+    "endpoint": "http://127.0.0.1:8003",
+    "engine": "seppia v0.6.3",
+    "weights": "Unbound v1.1 IQ4_XS + DFlash2",
+    "kv": "seal2",
+    "ctx": 524288,
+    "cards": 1,
+    "sampler": "lab greedy T=0",
+    "prompt": "narrative",
+    "completion_tokens": 1000.0,
+    "wall_tps": 251.34
+  },
+  {
+    "endpoint": "http://127.0.0.1:8003",
+    "engine": "seppia v0.6.3",
+    "weights": "Unbound v1.1 IQ4_XS + DFlash2",
+    "kv": "seal2",
+    "ctx": 524288,
+    "cards": 1,
+    "sampler": "lab greedy T=0",
+    "prompt": "code",
+    "completion_tokens": 800.0,
+    "wall_tps": 414.4
+  }
+]

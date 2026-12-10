@@ -138,7 +138,7 @@ Three things that cost an evening each:
 
 | Limit | Detail |
 | :--- | :--- |
-| 1M context | loads on `sm_86`, crashes during generation (`qsa_indexer.cu:1409`, `qwen4.cpp:871`); not claimed as a capability |
+| 1M context | available with `seal2`: 1 021 463 tokens prefilled, prefill 3 834 tok/s, decode 166, needles 2/2, VRAM 20.2 GiB. On `int8` the same load crashes during generation (`qsa_indexer.cu:1409`, `qwen4.cpp:871`) - that is an `int8`-KV defect, not the model's |
 | HumanEval and other public suites | never run here — no number is implied |
 | Vision | the model accepts images; that path was not tested |
 | 256K+ throughput | seppia has no batch slots, so concurrent requests serialise; one card = one stream |

@@ -138,8 +138,23 @@ Aggregate ceiling is around **1,700 tok/s**; at 48 slots it does not grow (1,687
 
 ---
 
-## Reviewed, not run
+## QEngine (measured, tensor parallel)
 
+Built from `7793da1` (QEngine 2.1.0) against CUDA 13.5, checkpoint `bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine`. This is the only engine here that keeps drafts while running across several cards, so it is what the 3-card topology question was settled with.
+
+| Layout | Short code | B-tree (11.3K out) | Aggregate @8 | Aggregate @16 |
+| :--- | ---: | ---: | ---: | ---: |
+| TP2, cards 0+1, 262K | 414.2 | 380.5 | 1 222 | 1 533–1 549 |
+| **TP3, cards 0+1+2, 262K** | **458.7** | **400.0** | **1 313.5** | **1 611.0** |
+
+- **`607.7 code` does not reproduce**: best here is 458.7 on three cards, 1.3× lower.
+- **`DFlash2` is not usable for this model in QEngine** — the drafter in `src/dflash.cpp` is fixed to the 27B's shapes (hidden 5120, taps 5/19/33/47/61). Qwen4 drafts with `MTP` + prompt lookup only, which is exactly why the club's single-card `DFlash2` row (452.73) still edges out our three-card TP3 (433.56) on their prompt.
+- **Cold start costs up to 25 %**: the first B-tree run of a fresh boot is not a number; the second one is.
+- Full page, including the layer-split comparison: [`multi-card-3x3090.md`](multi-card-3x3090.md).
+
+---
+
+## Reviewed, not run
 | Project | Link | Why it is in this list |
 |---|---|---|
 | kaiLLM | [the-kaitchup/kaiLLM](https://github.com/the-kaitchup/kaiLLM) | W8A8 prefill kernels, `--dspark`, prefix caching claims (5.5–27× TTFT) |
@@ -148,4 +163,3 @@ Aggregate ceiling is around **1,700 tok/s**; at 48 slots it does not grow (1,687
 | llamAmpere | [JakeATX/llamAmpere](https://github.com/JakeATX/llamAmpere) | llama.cpp fork tuned for Ampere, DFlash2 auto-detect |
 | HyperQwen | [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) | the only one claiming 96-way concurrency |
 | Mooncake | [kvcache-ai/Mooncake](https://github.com/kvcache-ai/Mooncake) | KV pool / disaggregated serving, conceptual only |
-| QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | 3-card tuning, D3 two-card prefill |

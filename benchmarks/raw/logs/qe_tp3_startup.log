@@ -1,0 +1,534 @@
+==== qengine server start: QEngine 2.1.0, pid 555306, build 7793da1 (/srv/models/qengine-build/QEngine), log /home/hp_local_llm/.cache/qengine/logs/qwen4-35b-a3b-qengine.log
+argv: /srv/models/qengine-build/QEngine/server/app.py --host 127.0.0.1 --port 8080 --devices 0,1,2 --model /srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine --max-ctx 262144
+env: CUDA_VISIBLE_DEVICES=0,1,2 FLASH_PAR=tp
+QEngine 2.1.0 (build 7793da1)
+model qwen4-35b-a3b, engine family qwen38-flash-next (qwen4_moe), tokenizer /srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine/tokenizer.json
+sampling defaults, thinking (when the request has none): temperature 1.00, top_p 0.95, top_k 20, min_p 0.00, presence_penalty 0.00
+sampling defaults, non-thinking (when the request has none): temperature 0.70, top_p 0.80, top_k 20, min_p 0.00, presence_penalty 1.50
+[qflash] CUDA: build archs 86, module loading EAGER, GPU0 sm_86 native, GPU1 sm_86 native, GPU2 sm_86 native; watchdog budget 20000 ms
+[qflash 1s] tensors mapped, embed pinned
+[comm] topology: numa -1,-1,-1 (1 node), PCIe x16,x16,x16, P2P rank 0-1:none 0-2:none 1-2:none
+[comm] decode collectives: pinned host memory (no peer access: every collective)
+[comm] prefill transfers: host-staged (FLASH_COMM=auto, no peer access)
+[flash] host -> card link: 25.6 GB/s (slowest card)
+[qflash] cards: GPU0 NVIDIA GeForce RTX 3090 35.2 TFLOPS fp16-FMA, 877 GB/s, 24.9 / 25.3 GB free; GPU1 NVIDIA GeForce RTX 3090 34.3 TFLOPS fp16-FMA, 877 GB/s, 24.9 / 25.3 GB free; GPU2 NVIDIA GeForce RTX 3090 35.3 TFLOPS fp16-FMA, 877 GB/s, 24.3 / 25.3 GB free; relative prefill/decode speed 1.00/1.00, 0.97/1.00, 1.00/1.00 (even)
+[qflash] parallel mode: tp (forced by FLASH_PAR=tp); probe: 3 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.050 ms/token, +0.5 ms/step), host link 25.6 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.63 s / B 1.40 s, c=1 TP 2.99 s (376 tok/s) / B 3.75 s (218 tok/s), c=4 TP 2.48 s (600 tok/s) / B 2.40 s (513 tok/s), c=8 TP 2.21 s (884 tok/s) / B 2.04 s (800 tok/s)
+[flash] pinned 20.8 GB of /srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine/ngram_int8.safetensors: 0.0 GB from the page cache, the rest read directly
+[flash] GPU1 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2126 periods = 3265536 tokens (context 262144), 13.22 GB
+[flash] verify head: INT4 screen (0.09 GB) + exact bf16 rescore of the top 16 from 0.34 GB pinned host rows (FLASH_HEAD4R=0: INT8 head)
+[flash] verify head: no INT8 head (0.17 GB free for experts / KV): every head row takes the two-stage head (FLASH_HEAD_INT8=1 keeps it)
+[flash] DFlash2 drafter: none found (/srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine/dflash2/model.safetensors, sibling Qwen4-35B-A3B-DFlash2): MTP drafts; download RadixArk/Qwen4-35B-A3B-Dflash2 into /srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine/dflash2
+[flash] GPU0 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2048 periods = 3145728 tokens (context 262144), 12.73 GB
+[flash] GPU2 KV pool (2+ cards: sized from the VRAM left after full expert residency): 1944 periods = 2985984 tokens (context 262144), 12.09 GB
+[flash] no peer access: attention exchanges through pinned host memory (slower than P2P)
+[flash] staged transfers: CUDA module loading EAGER
+[flash] 16 sequence slots: 37 MB of recurrent state per extra slot and card (lent to the expert cache while the slot holds no conversation)
+[flash] GEMM + DeltaNet workspaces reserved at load: 40.0 MB per card
+[flash] expert budget: 112 MB per card kept for the GPU mappings of 56.0 GB of host memory registered after load (archive + pinned prefixes)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU2 group load: gather 0.5 s, buffer wait 0.0 s, copy + repack launches 0.2 s
+[flash] GPU2 expert budget: 7.48 GiB free -> 14080 of 14080 routed groups on the device, 0 host-backed (0.00 GB)
+[flash] GPU1 group load: gather 0.5 s, buffer wait 0.0 s, copy + repack launches 0.2 s
+[flash] GPU1 expert budget: 6.96 GiB free -> 12800 of 12800 routed groups on the device, 0 host-backed (0.00 GB)
+[qflash 20s] GPU1: weights 7.7 s, wait for the n-gram table 0.0 s, state + expert groups 10.9 s
+[qflash 20s] GPU2: weights 7.9 s, wait for the n-gram table 0.0 s, state + expert groups 10.7 s
+[flash] GPU0 group load: gather 0.5 s, buffer wait 0.0 s, copy + repack launches 0.2 s
+[flash] GPU0 expert budget: 7.59 GiB free -> 14080 of 14080 routed groups on the device, 0 host-backed (0.00 GB)
+[flash] VRAM pressure: resident expert groups in 205 chunks per card (movable); when other processes take VRAM and a card falls below 128 MB free, the coldest go to host memory (up to what the others took) and come back when they give it up (FLASH_VRAM_LOW_MB / _TARGET_MB)
+[qflash 20s] GPU0: weights 7.9 s, wait for the n-gram table 0.0 s, state + expert groups 10.8 s
+[qflash 20s] model files: page cache of each layer dropped once loaded (20.2 GB of file ranges; QE_LOAD_DROP=0 keeps it)
+[qflash 20s] weights loaded
+[qflash 20s] n-gram table INT8 pinned (20.8 GB, 5.1 s, overlapped with the weight load)
+[qflash] GPU0: 22.17 GB weights+state, 0.00 GB cold experts in host memory, 2.05 GiB free
+[qflash] GPU1: 22.13 GB weights+state, 0.00 GB cold experts in host memory, 2.01 GiB free
+[qflash] GPU2: 21.62 GB weights+state, 0.00 GB cold experts in host memory, 1.99 GiB free
+[qflash] host RAM plan: MemTotal 540.7 GB, MemAvailable 523.6 GB, reserve 43.3 GB (OS + desktop), server base 6.0 GB, engine buffers 2.0 GB; experts in host memory 0.0 GB (estimate 0.0 GB), n-gram table 20.8 GB pinned; pinned at start 20.8 GB, free above the margin at start 496.6 GB; KV archive 48.0 GB + pinned prefixes 8.0 GB; reduced: nothing
+[qflash] checkpoints at the last 2 message starts: on (token 248045, not within 16 rows of the prompt end)
+[qflash] 16 sequence slots over a pool of 1944 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[qflash] dynamic slots: max 16, 16 claimed at start (no state-block lending here: every slot stays claimed, as 2.0)
+[qflash 21s] model files: 2.6 GB of page cache paged out in 1.2 s (FLASH_WEIGHTS_COLD=0 keeps it)
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+[qe] host memory pressure monitor: PSI on, swap-in on, MemAvailable 492.5 GB, margin 27.0 GB (QE_MEMP=0: off)
+[qflash 21s] ready, context 262144, max seats 16, kv vram
+context: requested 262144 tokens, KV pool 2985984 tokens, served 262144 tokens per conversation
+engine: optional C API not provided (fallbacks in use): qe_warmup
+engine parallel mode: tp (forced by FLASH_PAR=tp)
+monitoring: http://127.0.0.1:9393/  (qetop, /api/stats, /metrics)
+graph warm-up: 0.0s
+[sched] queue-aware prefill split: prompts up to 4096 rows next: the decoders get 0.10 of the time after every pass; longer ones leave the decoders A / (A + W) of the time within [0.10, 0.50]; decoders' floor 0.10 over 2 s
+[sched] replies beyond 12 decoding sequences are parked in host memory after their first token (4 seats kept for prompts) and resume oldest first
+[sched] several queued prompts share prefill batches
+[flash] GPU2 VRAM pressure is judged by other processes' usage (NVML)
+[flash] GPU1 VRAM pressure is judged by other processes' usage (NVML)
+[flash] GPU0 VRAM pressure is judged by other processes' usage (NVML)
+[flash] rank 0 attention layout: KV1 for prefill rows and decode / verify launches of > 16 rows (KV1 occupancy 2 blocks per SM)
+[chat] slot 0 prompt 61 (cached 0, prefill 1002 tok/s) | gen 600 @ 451.2 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.57, Accepted throughput: 275.26 tokens/s, Drafted throughput: 391.07 tokens/s, Accepted: 366 tokens, Drafted: 520 tokens, Avg Draft acceptance rate: 70.4% (MTP 352/448, lookup 14/72, 233 steps)
+[stats] prompt eval time =      60.87 ms /    61 tokens (    1.00 ms per token,  1002.09 tokens per second)
+[stats]        eval time =    1329.67 ms /   600 tokens (    2.22 ms per token,   451.24 tokens per second)
+[chat] slot 1 prompt 61 (cached 0, prefill 1145 tok/s) | gen 600 @ 462.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.57, Accepted throughput: 282.39 tokens/s, Drafted throughput: 401.20 tokens/s, Accepted: 366 tokens, Drafted: 520 tokens, Avg Draft acceptance rate: 70.4% (MTP 352/448, lookup 14/72, 233 steps)
+[stats] prompt eval time =      53.29 ms /    61 tokens (    0.87 ms per token,  1144.68 tokens per second)
+[stats]        eval time =    1296.10 ms /   600 tokens (    2.16 ms per token,   462.93 tokens per second)
+[chat] slot 2 prompt 61 (cached 0, prefill 2030 tok/s) | gen 600 @ 462.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.57, Accepted throughput: 282.29 tokens/s, Drafted throughput: 401.06 tokens/s, Accepted: 366 tokens, Drafted: 520 tokens, Avg Draft acceptance rate: 70.4% (MTP 352/448, lookup 14/72, 233 steps)
+[stats] prompt eval time =      30.05 ms /    61 tokens (    0.49 ms per token,  2029.74 tokens per second)
+[stats]        eval time =    1296.55 ms /   600 tokens (    2.16 ms per token,   462.77 tokens per second)
+[chat] slot 3 prompt 184 (cached 0, prefill 3206 tok/s) | gen 11345 @ 400.1 tok/s | stop
+[stats] SpecDecoding metrics: Mean acceptance length: 2.67, Accepted throughput: 250.44 tokens/s, Drafted throughput: 497.07 tokens/s, Accepted: 7102 tokens, Drafted: 14096 tokens, Avg Draft acceptance rate: 50.4% (MTP 4575/6800, lookup 2527/7296, 4242 steps)
+[stats] prompt eval time =      57.39 ms /   184 tokens (    0.31 ms per token,  3206.27 tokens per second)
+[stats]        eval time =   28358.23 ms / 11345 tokens (    2.50 ms per token,   400.06 tokens per second)
+[chat] slot 4 prompt 184 (cached 0, prefill 1554 tok/s) | gen 11345 @ 400.1 tok/s | stop
+[stats] SpecDecoding metrics: Mean acceptance length: 2.67, Accepted throughput: 250.47 tokens/s, Drafted throughput: 497.12 tokens/s, Accepted: 7102 tokens, Drafted: 14096 tokens, Avg Draft acceptance rate: 50.4% (MTP 4575/6800, lookup 2527/7296, 4242 steps)
+[stats] prompt eval time =     118.37 ms /   184 tokens (    0.64 ms per token,  1554.47 tokens per second)
+[stats]        eval time =   28355.13 ms / 11345 tokens (    2.50 ms per token,   400.10 tokens per second)
+[flash] prefill: sequence-parallel HC
+[chat] slot 6 prompt 61 (cached 0, prefill 847 tok/s) | gen 400 @ 246.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.93, Accepted throughput: 118.54 tokens/s, Drafted throughput: 127.18 tokens/s, Accepted: 192 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.2% (MTP 192/206, lookup 0/0, 207 steps)
+[stats] prompt eval time =      72.01 ms /    61 tokens (    1.18 ms per token,   847.07 tokens per second)
+[stats]        eval time =    1619.76 ms /   400 tokens (    4.05 ms per token,   246.95 tokens per second)
+[chat] slot 8 prompt 61 (cached 0, prefill 855 tok/s) | gen 400 @ 247.3 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.93, Accepted throughput: 118.69 tokens/s, Drafted throughput: 127.34 tokens/s, Accepted: 192 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.2% (MTP 192/206, lookup 0/0, 207 steps)
+[stats] prompt eval time =      71.36 ms /    61 tokens (    1.17 ms per token,   854.85 tokens per second)
+[stats]        eval time =    1617.68 ms /   400 tokens (    4.04 ms per token,   247.27 tokens per second)
+[chat] slot 7 prompt 61 (cached 0, prefill 850 tok/s) | gen 400 @ 247.1 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.93, Accepted throughput: 118.61 tokens/s, Drafted throughput: 127.26 tokens/s, Accepted: 192 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.2% (MTP 192/206, lookup 0/0, 207 steps)
+[stats] prompt eval time =      71.77 ms /    61 tokens (    1.18 ms per token,   849.96 tokens per second)
+[stats]        eval time =    1618.69 ms /   400 tokens (    4.05 ms per token,   247.11 tokens per second)
+[chat] slot 5 prompt 61 (cached 0, prefill 813 tok/s) | gen 400 @ 246.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.93, Accepted throughput: 118.45 tokens/s, Drafted throughput: 127.09 tokens/s, Accepted: 192 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.2% (MTP 192/206, lookup 0/0, 207 steps)
+[stats] prompt eval time =      75.05 ms /    61 tokens (    1.23 ms per token,   812.83 tokens per second)
+[stats]        eval time =    1620.91 ms /   400 tokens (    4.05 ms per token,   246.77 tokens per second)
+[qflash] slot 0 released: conversation 1, 660 tokens, idle 61.7 s -> archive (a new conversation needed the slot)
+[chat] slot 9 prompt 61 (cached 0, prefill 422 tok/s) | gen 400 @ 176.3 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 85.08 tokens/s, Drafted throughput: 90.81 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     144.58 ms /    61 tokens (    2.37 ms per token,   421.91 tokens per second)
+[stats]        eval time =    2268.52 ms /   400 tokens (    5.67 ms per token,   176.33 tokens per second)
+[chat] slot 10 prompt 61 (cached 0, prefill 471 tok/s) | gen 400 @ 176.4 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 85.12 tokens/s, Drafted throughput: 90.85 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     129.61 ms /    61 tokens (    2.12 ms per token,   470.65 tokens per second)
+[stats]        eval time =    2267.38 ms /   400 tokens (    5.67 ms per token,   176.42 tokens per second)
+[chat] slot 13 prompt 61 (cached 0, prefill 472 tok/s) | gen 400 @ 176.7 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 85.24 tokens/s, Drafted throughput: 90.99 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     129.21 ms /    61 tokens (    2.12 ms per token,   472.09 tokens per second)
+[stats]        eval time =    2264.09 ms /   400 tokens (    5.66 ms per token,   176.67 tokens per second)
+[chat] slot 15 prompt 61 (cached 0, prefill 473 tok/s) | gen 400 @ 176.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 85.31 tokens/s, Drafted throughput: 91.06 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     129.03 ms /    61 tokens (    2.12 ms per token,   472.76 tokens per second)
+[stats]        eval time =    2262.21 ms /   400 tokens (    5.66 ms per token,   176.82 tokens per second)
+[chat] slot 14 prompt 61 (cached 0, prefill 472 tok/s) | gen 400 @ 176.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 85.29 tokens/s, Drafted throughput: 91.03 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     129.17 ms /    61 tokens (    2.12 ms per token,   472.24 tokens per second)
+[stats]        eval time =    2262.98 ms /   400 tokens (    5.66 ms per token,   176.76 tokens per second)
+[chat] slot 12 prompt 61 (cached 0, prefill 472 tok/s) | gen 400 @ 176.6 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 85.20 tokens/s, Drafted throughput: 90.94 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     129.23 ms /    61 tokens (    2.12 ms per token,   472.04 tokens per second)
+[stats]        eval time =    2265.21 ms /   400 tokens (    5.66 ms per token,   176.58 tokens per second)
+[chat] slot 0 prompt 61 (cached 0, prefill 473 tok/s) | gen 400 @ 176.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 85.36 tokens/s, Drafted throughput: 91.11 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     129.05 ms /    61 tokens (    2.12 ms per token,   472.67 tokens per second)
+[stats]        eval time =    2261.04 ms /   400 tokens (    5.65 ms per token,   176.91 tokens per second)
+[chat] slot 11 prompt 61 (cached 0, prefill 472 tok/s) | gen 400 @ 176.5 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 85.16 tokens/s, Drafted throughput: 90.90 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     129.24 ms /    61 tokens (    2.12 ms per token,   471.98 tokens per second)
+[stats]        eval time =    2266.35 ms /   400 tokens (    5.67 ms per token,   176.50 tokens per second)
+[qflash] slot 1 released: conversation 2, 660 tokens, idle 62.7 s -> archive (a new conversation needed the slot)
+[qflash] slot 2 released: conversation 3, 660 tokens, idle 61.4 s -> archive (a new conversation needed the slot)
+[qflash] slot 3 released: conversation 4, 11528 tokens, idle 32.9 s -> archive (a new conversation needed the slot)
+[qflash] slot 4 released: conversation 5, 11528 tokens, idle 4.3 s -> archive (a new conversation needed the slot)
+[qflash] slot 5 released: conversation 6, 460 tokens, idle 2.5 s -> archive (a new conversation needed the slot)
+[qflash] slot 6 released: conversation 7, 460 tokens, idle 2.5 s -> archive (a new conversation needed the slot)
+[qflash] slot 7 released: conversation 8, 460 tokens, idle 2.5 s -> archive (a new conversation needed the slot)
+[qflash] slot 8 released: conversation 9, 460 tokens, idle 2.5 s -> archive (a new conversation needed the slot)
+[qflash] slot 9 released: conversation 10, 460 tokens, idle 0.4 s -> archive (a new conversation needed the slot)
+[qflash] slot 10 released: conversation 11, 460 tokens, idle 0.4 s -> archive (a new conversation needed the slot)
+[qflash] slot 11 released: conversation 12, 460 tokens, idle 0.4 s -> archive (a new conversation needed the slot)
+[qflash] slot 12 released: conversation 13, 460 tokens, idle 0.4 s -> archive (a new conversation needed the slot)
+[qflash] slot 13 released: conversation 14, 460 tokens, idle 0.4 s -> archive (a new conversation needed the slot)
+[qflash] slot 14 released: conversation 15, 460 tokens, idle 0.4 s -> archive (a new conversation needed the slot)
+[qflash] slot 15 released: conversation 16, 460 tokens, idle 0.4 s -> archive (a new conversation needed the slot)
+[qflash] slot 0 released: conversation 17, 460 tokens, idle 0.4 s -> archive (a new conversation needed the slot)
+[chat] slot 1 prompt 61 (cached 0, prefill 191 tok/s) | gen 400 @ 110.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 53.47 tokens/s, Drafted throughput: 56.80 tokens/s, Accepted: 193 tokens, Drafted: 205 tokens, Avg Draft acceptance rate: 94.1% (MTP 193/205, lookup 0/0, 206 steps)
+[stats] prompt eval time =     318.90 ms /    61 tokens (    5.23 ms per token,   191.28 tokens per second)
+[stats]        eval time =    3609.17 ms /   400 tokens (    9.02 ms per token,   110.83 tokens per second)
+[chat] slot 7 prompt 61 (cached 0, prefill 207 tok/s) | gen 400 @ 111.0 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 53.58 tokens/s, Drafted throughput: 56.91 tokens/s, Accepted: 193 tokens, Drafted: 205 tokens, Avg Draft acceptance rate: 94.1% (MTP 193/205, lookup 0/0, 206 steps)
+[stats] prompt eval time =     295.40 ms /    61 tokens (    4.84 ms per token,   206.50 tokens per second)
+[stats]        eval time =    3602.34 ms /   400 tokens (    9.01 ms per token,   111.04 tokens per second)
+[chat] slot 4 prompt 61 (cached 0, prefill 199 tok/s) | gen 400 @ 110.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 53.52 tokens/s, Drafted throughput: 56.85 tokens/s, Accepted: 193 tokens, Drafted: 205 tokens, Avg Draft acceptance rate: 94.1% (MTP 193/205, lookup 0/0, 206 steps)
+[stats] prompt eval time =     306.87 ms /    61 tokens (    5.03 ms per token,   198.78 tokens per second)
+[stats]        eval time =    3605.90 ms /   400 tokens (    9.01 ms per token,   110.93 tokens per second)
+[chat] slot 8 prompt 61 (cached 0, prefill 209 tok/s) | gen 400 @ 111.1 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 53.59 tokens/s, Drafted throughput: 56.92 tokens/s, Accepted: 193 tokens, Drafted: 205 tokens, Avg Draft acceptance rate: 94.1% (MTP 193/205, lookup 0/0, 206 steps)
+[stats] prompt eval time =     292.34 ms /    61 tokens (    4.79 ms per token,   208.66 tokens per second)
+[stats]        eval time =    3601.31 ms /   400 tokens (    9.00 ms per token,   111.07 tokens per second)
+[chat] slot 3 prompt 61 (cached 0, prefill 195 tok/s) | gen 400 @ 110.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 53.51 tokens/s, Drafted throughput: 56.83 tokens/s, Accepted: 193 tokens, Drafted: 205 tokens, Avg Draft acceptance rate: 94.1% (MTP 193/205, lookup 0/0, 206 steps)
+[stats] prompt eval time =     312.65 ms /    61 tokens (    5.13 ms per token,   195.11 tokens per second)
+[stats]        eval time =    3607.04 ms /   400 tokens (    9.02 ms per token,   110.89 tokens per second)
+[chat] slot 5 prompt 61 (cached 0, prefill 203 tok/s) | gen 400 @ 111.0 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 53.54 tokens/s, Drafted throughput: 56.87 tokens/s, Accepted: 193 tokens, Drafted: 205 tokens, Avg Draft acceptance rate: 94.1% (MTP 193/205, lookup 0/0, 206 steps)
+[stats] prompt eval time =     301.13 ms /    61 tokens (    4.94 ms per token,   202.57 tokens per second)
+[stats]        eval time =    3604.77 ms /   400 tokens (    9.01 ms per token,   110.96 tokens per second)
+[chat] slot 2 prompt 61 (cached 0, prefill 193 tok/s) | gen 400 @ 110.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 53.49 tokens/s, Drafted throughput: 56.82 tokens/s, Accepted: 193 tokens, Drafted: 205 tokens, Avg Draft acceptance rate: 94.1% (MTP 193/205, lookup 0/0, 206 steps)
+[stats] prompt eval time =     315.91 ms /    61 tokens (    5.18 ms per token,   193.09 tokens per second)
+[stats]        eval time =    3608.04 ms /   400 tokens (    9.02 ms per token,   110.86 tokens per second)
+[chat] slot 6 prompt 61 (cached 0, prefill 204 tok/s) | gen 400 @ 111.0 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 53.56 tokens/s, Drafted throughput: 56.89 tokens/s, Accepted: 193 tokens, Drafted: 205 tokens, Avg Draft acceptance rate: 94.1% (MTP 193/205, lookup 0/0, 206 steps)
+[stats] prompt eval time =     298.45 ms /    61 tokens (    4.89 ms per token,   204.39 tokens per second)
+[stats]        eval time =    3603.38 ms /   400 tokens (    9.01 ms per token,   111.01 tokens per second)
+[chat] slot 11 prompt 61 (cached 0, prefill 435 tok/s) | gen 400 @ 115.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 55.89 tokens/s, Drafted throughput: 59.66 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     140.09 ms /    61 tokens (    2.30 ms per token,   435.45 tokens per second)
+[stats]        eval time =    3453.03 ms /   400 tokens (    8.63 ms per token,   115.84 tokens per second)
+[chat] slot 10 prompt 61 (cached 0, prefill 424 tok/s) | gen 400 @ 115.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 55.88 tokens/s, Drafted throughput: 59.64 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     143.72 ms /    61 tokens (    2.36 ms per token,   424.45 tokens per second)
+[stats]        eval time =    3454.02 ms /   400 tokens (    8.64 ms per token,   115.81 tokens per second)
+[chat] slot 12 prompt 61 (cached 0, prefill 445 tok/s) | gen 400 @ 115.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 55.91 tokens/s, Drafted throughput: 59.67 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     137.07 ms /    61 tokens (    2.25 ms per token,   445.04 tokens per second)
+[stats]        eval time =    3452.09 ms /   400 tokens (    8.63 ms per token,   115.87 tokens per second)
+[chat] slot 15 prompt 61 (cached 0, prefill 477 tok/s) | gen 400 @ 116.0 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 55.96 tokens/s, Drafted throughput: 59.73 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     128.00 ms /    61 tokens (    2.10 ms per token,   476.57 tokens per second)
+[stats]        eval time =    3448.94 ms /   400 tokens (    8.62 ms per token,   115.98 tokens per second)
+[chat] slot 13 prompt 61 (cached 0, prefill 455 tok/s) | gen 400 @ 115.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 55.93 tokens/s, Drafted throughput: 59.69 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     134.14 ms /    61 tokens (    2.20 ms per token,   454.75 tokens per second)
+[stats]        eval time =    3450.94 ms /   400 tokens (    8.63 ms per token,   115.91 tokens per second)
+[chat] slot 0 prompt 61 (cached 0, prefill 489 tok/s) | gen 400 @ 116.0 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 55.98 tokens/s, Drafted throughput: 59.75 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     124.86 ms /    61 tokens (    2.05 ms per token,   488.55 tokens per second)
+[stats]        eval time =    3447.96 ms /   400 tokens (    8.62 ms per token,   116.01 tokens per second)
+[chat] slot 9 prompt 61 (cached 0, prefill 417 tok/s) | gen 400 @ 115.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 55.86 tokens/s, Drafted throughput: 59.62 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     146.43 ms /    61 tokens (    2.40 ms per token,   416.58 tokens per second)
+[stats]        eval time =    3455.11 ms /   400 tokens (    8.64 ms per token,   115.77 tokens per second)
+[chat] slot 14 prompt 61 (cached 0, prefill 465 tok/s) | gen 400 @ 115.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 1.94, Accepted throughput: 55.94 tokens/s, Drafted throughput: 59.71 tokens/s, Accepted: 193 tokens, Drafted: 206 tokens, Avg Draft acceptance rate: 93.7% (MTP 193/206, lookup 0/0, 206 steps)
+[stats] prompt eval time =     131.09 ms /    61 tokens (    2.15 ms per token,   465.32 tokens per second)
+[stats]        eval time =    3449.93 ms /   400 tokens (    8.62 ms per token,   115.94 tokens per second)
+[qflash] slot 1 released: conversation 18, 460 tokens, idle 0.1 s -> archive (a new conversation needed the slot)
+[chat] slot 1 prompt 36 (cached 0, prefill 1213 tok/s) | gen 1000 @ 375.7 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.07, Accepted throughput: 193.88 tokens/s, Drafted throughput: 362.59 tokens/s, Accepted: 516 tokens, Drafted: 965 tokens, Avg Draft acceptance rate: 53.5% (MTP 516/965, lookup 0/0, 483 steps)
+[stats] prompt eval time =      29.68 ms /    36 tokens (    0.82 ms per token,  1213.03 tokens per second)
+[stats]        eval time =    2661.42 ms /  1000 tokens (    2.66 ms per token,   375.74 tokens per second)
+[qflash] slot 2 released: conversation 19, 460 tokens, idle 2.8 s -> archive (a new conversation needed the slot)
+[chat] slot 2 prompt 36 (cached 0, prefill 887 tok/s) | gen 1000 @ 387.0 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.14, Accepted throughput: 205.89 tokens/s, Drafted throughput: 363.01 tokens/s, Accepted: 532 tokens, Drafted: 938 tokens, Avg Draft acceptance rate: 56.7% (MTP 532/930, lookup 0/8, 467 steps)
+[stats] prompt eval time =      40.59 ms /    36 tokens (    1.13 ms per token,   886.97 tokens per second)
+[stats]        eval time =    2583.93 ms /  1000 tokens (    2.58 ms per token,   387.01 tokens per second)
+[qflash] slot 3 released: conversation 20, 460 tokens, idle 5.4 s -> archive (a new conversation needed the slot)
+[chat] slot 3 prompt 36 (cached 0, prefill 1376 tok/s) | gen 1000 @ 373.5 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.03, Accepted throughput: 189.74 tokens/s, Drafted throughput: 366.41 tokens/s, Accepted: 508 tokens, Drafted: 981 tokens, Avg Draft acceptance rate: 51.8% (MTP 508/981, lookup 0/0, 491 steps)
+[stats] prompt eval time =      26.16 ms /    36 tokens (    0.73 ms per token,  1376.18 tokens per second)
+[stats]        eval time =    2677.35 ms /  1000 tokens (    2.68 ms per token,   373.50 tokens per second)
+[qflash] slot 4 released: conversation 21, 460 tokens, idle 8.2 s -> archive (a new conversation needed the slot)
+[chat] slot 4 prompt 36 (cached 0, prefill 1375 tok/s) | gen 1000 @ 369.1 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.01, Accepted throughput: 185.27 tokens/s, Drafted throughput: 366.47 tokens/s, Accepted: 502 tokens, Drafted: 993 tokens, Avg Draft acceptance rate: 50.6% (MTP 502/993, lookup 0/0, 497 steps)
+[stats] prompt eval time =      26.18 ms /    36 tokens (    0.73 ms per token,  1375.34 tokens per second)
+[stats]        eval time =    2709.63 ms /  1000 tokens (    2.71 ms per token,   369.05 tokens per second)
+[qflash] slot 5 released: conversation 22, 460 tokens, idle 10.9 s -> archive (a new conversation needed the slot)
+[chat] slot 5 prompt 36 (cached 0, prefill 1387 tok/s) | gen 1000 @ 376.3 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.05, Accepted throughput: 192.66 tokens/s, Drafted throughput: 365.75 tokens/s, Accepted: 512 tokens, Drafted: 972 tokens, Avg Draft acceptance rate: 52.7% (MTP 512/972, lookup 0/0, 487 steps)
+[stats] prompt eval time =      25.95 ms /    36 tokens (    0.72 ms per token,  1387.13 tokens per second)
+[stats]        eval time =    2657.58 ms /  1000 tokens (    2.66 ms per token,   376.28 tokens per second)
+[qflash] slot 6 released: conversation 23, 460 tokens, idle 13.6 s -> archive (a new conversation needed the slot)
+[chat] slot 6 prompt 36 (cached 0, prefill 1331 tok/s) | gen 1000 @ 375.2 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.04, Accepted throughput: 191.34 tokens/s, Drafted throughput: 366.55 tokens/s, Accepted: 510 tokens, Drafted: 977 tokens, Avg Draft acceptance rate: 52.2% (MTP 510/977, lookup 0/0, 489 steps)
+[stats] prompt eval time =      27.05 ms /    36 tokens (    0.75 ms per token,  1331.02 tokens per second)
+[stats]        eval time =    2665.39 ms /  1000 tokens (    2.67 ms per token,   375.18 tokens per second)
+[qflash] slot 7 released: conversation 24, 460 tokens, idle 16.3 s -> archive (a new conversation needed the slot)
+[chat] slot 7 prompt 36 (cached 0, prefill 1377 tok/s) | gen 909 @ 385.7 tok/s | stop
+[stats] SpecDecoding metrics: Mean acceptance length: 2.10, Accepted throughput: 201.96 tokens/s, Drafted throughput: 366.58 tokens/s, Accepted: 476 tokens, Drafted: 864 tokens, Avg Draft acceptance rate: 55.1% (MTP 476/864, lookup 0/0, 432 steps)
+[stats] prompt eval time =      26.14 ms /    36 tokens (    0.73 ms per token,  1377.13 tokens per second)
+[stats]        eval time =    2356.90 ms /   909 tokens (    2.59 ms per token,   385.68 tokens per second)
+[qflash] slot 8 released: conversation 25, 460 tokens, idle 18.7 s -> archive (a new conversation needed the slot)
+[chat] slot 8 prompt 36 (cached 0, prefill 1259 tok/s) | gen 991 @ 374.7 tok/s | stop
+[stats] SpecDecoding metrics: Mean acceptance length: 2.04, Accepted throughput: 190.97 tokens/s, Drafted throughput: 366.81 tokens/s, Accepted: 505 tokens, Drafted: 970 tokens, Avg Draft acceptance rate: 52.1% (MTP 505/970, lookup 0/0, 485 steps)
+[stats] prompt eval time =      28.58 ms /    36 tokens (    0.79 ms per token,  1259.45 tokens per second)
+[stats]        eval time =    2644.45 ms /   991 tokens (    2.67 ms per token,   374.75 tokens per second)
+[qflash] slot 9 released: conversation 26, 460 tokens, idle 21.4 s -> archive (a new conversation needed the slot)
+[chat] slot 9 prompt 36 (cached 0, prefill 1375 tok/s) | gen 800 @ 429.3 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.40, Accepted throughput: 250.10 tokens/s, Drafted throughput: 386.41 tokens/s, Accepted: 466 tokens, Drafted: 720 tokens, Avg Draft acceptance rate: 64.7% (MTP 461/648, lookup 5/72, 333 steps)
+[stats] prompt eval time =      26.17 ms /    36 tokens (    0.73 ms per token,  1375.47 tokens per second)
+[stats]        eval time =    1863.28 ms /   800 tokens (    2.33 ms per token,   429.35 tokens per second)
+[qflash] slot 10 released: conversation 27, 460 tokens, idle 23.3 s -> archive (a new conversation needed the slot)
+[chat] slot 10 prompt 36 (cached 0, prefill 1380 tok/s) | gen 800 @ 433.5 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.45, Accepted throughput: 256.28 tokens/s, Drafted throughput: 389.57 tokens/s, Accepted: 473 tokens, Drafted: 719 tokens, Avg Draft acceptance rate: 65.8% (MTP 455/631, lookup 18/88, 326 steps)
+[stats] prompt eval time =      26.08 ms /    36 tokens (    0.72 ms per token,  1380.50 tokens per second)
+[stats]        eval time =    1845.61 ms /   800 tokens (    2.31 ms per token,   433.46 tokens per second)
+[qflash] slot 11 released: conversation 28, 460 tokens, idle 25.1 s -> archive (a new conversation needed the slot)
+[chat] slot 11 prompt 36 (cached 0, prefill 1385 tok/s) | gen 800 @ 438.6 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 258.20 tokens/s, Drafted throughput: 381.54 tokens/s, Accepted: 471 tokens, Drafted: 696 tokens, Avg Draft acceptance rate: 67.7% (MTP 464/640, lookup 7/56, 328 steps)
+[stats] prompt eval time =      26.00 ms /    36 tokens (    0.72 ms per token,  1384.88 tokens per second)
+[stats]        eval time =    1824.18 ms /   800 tokens (    2.28 ms per token,   438.55 tokens per second)
+[qflash] slot 12 released: conversation 29, 460 tokens, idle 27.0 s -> archive (a new conversation needed the slot)
+[chat] slot 12 prompt 36 (cached 0, prefill 1391 tok/s) | gen 800 @ 446.5 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.51, Accepted throughput: 268.45 tokens/s, Drafted throughput: 394.58 tokens/s, Accepted: 481 tokens, Drafted: 707 tokens, Avg Draft acceptance rate: 68.0% (MTP 465/611, lookup 16/96, 318 steps)
+[stats] prompt eval time =      25.87 ms /    36 tokens (    0.72 ms per token,  1391.47 tokens per second)
+[stats]        eval time =    1791.79 ms /   800 tokens (    2.24 ms per token,   446.48 tokens per second)
+[qflash] slot 13 released: conversation 30, 460 tokens, idle 28.8 s -> archive (a new conversation needed the slot)
+[chat] slot 13 prompt 36 (cached 0, prefill 1378 tok/s) | gen 800 @ 444.0 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.54, Accepted throughput: 269.18 tokens/s, Drafted throughput: 414.59 tokens/s, Accepted: 485 tokens, Drafted: 747 tokens, Avg Draft acceptance rate: 64.9% (MTP 436/587, lookup 49/160, 314 steps)
+[stats] prompt eval time =      26.13 ms /    36 tokens (    0.73 ms per token,  1377.53 tokens per second)
+[stats]        eval time =    1801.79 ms /   800 tokens (    2.25 ms per token,   444.00 tokens per second)
+[qflash] slot 14 released: conversation 31, 460 tokens, idle 30.7 s -> archive (a new conversation needed the slot)
+[chat] slot 14 prompt 36 (cached 0, prefill 1376 tok/s) | gen 800 @ 429.5 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.41, Accepted throughput: 251.24 tokens/s, Drafted throughput: 392.43 tokens/s, Accepted: 468 tokens, Drafted: 731 tokens, Avg Draft acceptance rate: 64.0% (MTP 444/635, lookup 24/96, 331 steps)
+[stats] prompt eval time =      26.16 ms /    36 tokens (    0.73 ms per token,  1375.92 tokens per second)
+[stats]        eval time =    1862.75 ms /   800 tokens (    2.33 ms per token,   429.47 tokens per second)
+[qflash] slot 15 released: conversation 32, 460 tokens, idle 32.5 s -> archive (a new conversation needed the slot)
+[chat] slot 15 prompt 36 (cached 0, prefill 1377 tok/s) | gen 800 @ 443.3 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.47, Accepted throughput: 263.24 tokens/s, Drafted throughput: 381.83 tokens/s, Accepted: 475 tokens, Drafted: 689 tokens, Avg Draft acceptance rate: 68.9% (MTP 470/633, lookup 5/56, 324 steps)
+[stats] prompt eval time =      26.15 ms /    36 tokens (    0.73 ms per token,  1376.86 tokens per second)
+[stats]        eval time =    1804.45 ms /   800 tokens (    2.26 ms per token,   443.35 tokens per second)
+[qflash] slot 0 released: conversation 33, 460 tokens, idle 34.4 s -> archive (a new conversation needed the slot)
+[chat] slot 0 prompt 36 (cached 0, prefill 1394 tok/s) | gen 800 @ 433.7 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.48, Accepted throughput: 258.58 tokens/s, Drafted throughput: 410.90 tokens/s, Accepted: 477 tokens, Drafted: 758 tokens, Avg Draft acceptance rate: 62.9% (MTP 444/606, lookup 33/152, 322 steps)
+[stats] prompt eval time =      25.83 ms /    36 tokens (    0.72 ms per token,  1393.77 tokens per second)
+[stats]        eval time =    1844.72 ms /   800 tokens (    2.31 ms per token,   433.67 tokens per second)
+[qflash] slot 1 released: conversation 34, 1035 tokens, idle 33.5 s -> archive (a new conversation needed the slot)
+[chat] slot 1 prompt 36 (cached 0, prefill 1322 tok/s) | gen 1000 @ 382.1 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 197.92 tokens/s, Drafted throughput: 367.18 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      27.24 ms /    36 tokens (    0.76 ms per token,  1321.51 tokens per second)
+[stats]        eval time =    2617.22 ms /  1000 tokens (    2.62 ms per token,   382.08 tokens per second)
+[qflash] slot 2 released: conversation 35, 1035 tokens, idle 33.5 s -> archive (a new conversation needed the slot)
+[chat] slot 2 prompt 36 (cached 0, prefill 804 tok/s) | gen 1000 @ 384.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 199.36 tokens/s, Drafted throughput: 369.86 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      44.80 ms /    36 tokens (    1.24 ms per token,   803.59 tokens per second)
+[stats]        eval time =    2598.29 ms /  1000 tokens (    2.60 ms per token,   384.87 tokens per second)
+[qflash] slot 3 released: conversation 36, 1035 tokens, idle 33.4 s -> archive (a new conversation needed the slot)
+[chat] slot 3 prompt 36 (cached 0, prefill 1374 tok/s) | gen 1000 @ 384.2 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 199.04 tokens/s, Drafted throughput: 369.25 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      26.20 ms /    36 tokens (    0.73 ms per token,  1374.18 tokens per second)
+[stats]        eval time =    2602.55 ms /  1000 tokens (    2.60 ms per token,   384.24 tokens per second)
+[qflash] slot 4 released: conversation 37, 1035 tokens, idle 33.3 s -> archive (a new conversation needed the slot)
+[chat] slot 4 prompt 36 (cached 0, prefill 1371 tok/s) | gen 1000 @ 384.7 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 199.26 tokens/s, Drafted throughput: 369.66 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      26.26 ms /    36 tokens (    0.73 ms per token,  1371.14 tokens per second)
+[stats]        eval time =    2599.67 ms /  1000 tokens (    2.60 ms per token,   384.66 tokens per second)
+[qflash] slot 5 released: conversation 38, 1035 tokens, idle 33.3 s -> archive (a new conversation needed the slot)
+[chat] slot 5 prompt 36 (cached 0, prefill 1380 tok/s) | gen 1000 @ 384.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 199.35 tokens/s, Drafted throughput: 369.84 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      26.08 ms /    36 tokens (    0.72 ms per token,  1380.32 tokens per second)
+[stats]        eval time =    2598.45 ms /  1000 tokens (    2.60 ms per token,   384.84 tokens per second)
+[qflash] slot 6 released: conversation 39, 1035 tokens, idle 33.2 s -> archive (a new conversation needed the slot)
+[chat] slot 6 prompt 36 (cached 0, prefill 1364 tok/s) | gen 1000 @ 385.3 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 199.56 tokens/s, Drafted throughput: 370.23 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      26.40 ms /    36 tokens (    0.73 ms per token,  1363.73 tokens per second)
+[stats]        eval time =    2595.69 ms /  1000 tokens (    2.60 ms per token,   385.25 tokens per second)
+[qflash] slot 7 released: conversation 40, 944 tokens, idle 33.5 s -> archive (a new conversation needed the slot)
+[chat] slot 7 prompt 36 (cached 0, prefill 1265 tok/s) | gen 1000 @ 384.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 199.30 tokens/s, Drafted throughput: 369.75 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      28.45 ms /    36 tokens (    0.79 ms per token,  1265.48 tokens per second)
+[stats]        eval time =    2599.03 ms /  1000 tokens (    2.60 ms per token,   384.76 tokens per second)
+[qflash] slot 8 released: conversation 41, 1026 tokens, idle 33.4 s -> archive (a new conversation needed the slot)
+[chat] slot 8 prompt 36 (cached 0, prefill 1376 tok/s) | gen 1000 @ 384.7 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 199.27 tokens/s, Drafted throughput: 369.69 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      26.16 ms /    36 tokens (    0.73 ms per token,  1376.10 tokens per second)
+[stats]        eval time =    2599.48 ms /  1000 tokens (    2.60 ms per token,   384.69 tokens per second)
+[qflash] slot 9 released: conversation 42, 835 tokens, idle 34.1 s -> archive (a new conversation needed the slot)
+[chat] slot 9 prompt 36 (cached 0, prefill 1359 tok/s) | gen 800 @ 432.6 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 255.21 tokens/s, Drafted throughput: 397.96 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.50 ms /    36 tokens (    0.74 ms per token,  1358.71 tokens per second)
+[stats]        eval time =    1849.43 ms /   800 tokens (    2.31 ms per token,   432.57 tokens per second)
+[qflash] slot 10 released: conversation 43, 835 tokens, idle 34.1 s -> archive (a new conversation needed the slot)
+[chat] slot 10 prompt 36 (cached 0, prefill 1409 tok/s) | gen 800 @ 436.4 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.46 tokens/s, Drafted throughput: 401.46 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      25.55 ms /    36 tokens (    0.71 ms per token,  1409.18 tokens per second)
+[stats]        eval time =    1833.30 ms /   800 tokens (    2.29 ms per token,   436.37 tokens per second)
+[qflash] slot 11 released: conversation 44, 835 tokens, idle 34.2 s -> archive (a new conversation needed the slot)
+[chat] slot 11 prompt 36 (cached 0, prefill 1375 tok/s) | gen 800 @ 435.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.18 tokens/s, Drafted throughput: 401.03 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.17 ms /    36 tokens (    0.73 ms per token,  1375.37 tokens per second)
+[stats]        eval time =    1835.27 ms /   800 tokens (    2.29 ms per token,   435.90 tokens per second)
+[qflash] slot 12 released: conversation 45, 835 tokens, idle 34.2 s -> archive (a new conversation needed the slot)
+[chat] slot 12 prompt 36 (cached 0, prefill 1378 tok/s) | gen 800 @ 436.6 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.60 tokens/s, Drafted throughput: 401.69 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.12 ms /    36 tokens (    0.73 ms per token,  1378.35 tokens per second)
+[stats]        eval time =    1832.27 ms /   800 tokens (    2.29 ms per token,   436.62 tokens per second)
+[qflash] slot 13 released: conversation 46, 835 tokens, idle 34.2 s -> archive (a new conversation needed the slot)
+[chat] slot 13 prompt 36 (cached 0, prefill 1369 tok/s) | gen 800 @ 435.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.12 tokens/s, Drafted throughput: 400.93 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.29 ms /    36 tokens (    0.73 ms per token,  1369.22 tokens per second)
+[stats]        eval time =    1835.73 ms /   800 tokens (    2.29 ms per token,   435.79 tokens per second)
+[qflash] slot 14 released: conversation 47, 835 tokens, idle 34.2 s -> archive (a new conversation needed the slot)
+[chat] slot 14 prompt 36 (cached 0, prefill 1361 tok/s) | gen 800 @ 435.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.11 tokens/s, Drafted throughput: 400.92 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.46 ms /    36 tokens (    0.73 ms per token,  1360.77 tokens per second)
+[stats]        eval time =    1835.76 ms /   800 tokens (    2.29 ms per token,   435.79 tokens per second)
+[qflash] slot 15 released: conversation 48, 835 tokens, idle 34.2 s -> archive (a new conversation needed the slot)
+[chat] slot 15 prompt 36 (cached 0, prefill 1384 tok/s) | gen 800 @ 435.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.11 tokens/s, Drafted throughput: 400.91 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.01 ms /    36 tokens (    0.72 ms per token,  1384.13 tokens per second)
+[stats]        eval time =    1835.81 ms /   800 tokens (    2.29 ms per token,   435.77 tokens per second)
+[qflash] slot 0 released: conversation 49, 835 tokens, idle 34.2 s -> archive (a new conversation needed the slot)
+[chat] slot 0 prompt 36 (cached 0, prefill 1369 tok/s) | gen 800 @ 435.6 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.01 tokens/s, Drafted throughput: 400.77 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.30 ms /    36 tokens (    0.73 ms per token,  1368.90 tokens per second)
+[stats]        eval time =    1836.48 ms /   800 tokens (    2.30 ms per token,   435.62 tokens per second)
+[qflash] slot 1 released: conversation 50, 1035 tokens, idle 49.1 s -> archive (a new conversation needed the slot)
+[chat] slot 1 prompt 36 (cached 0, prefill 976 tok/s) | gen 1000 @ 386.1 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.10, Accepted throughput: 202.31 tokens/s, Drafted throughput: 366.39 tokens/s, Accepted: 524 tokens, Drafted: 949 tokens, Avg Draft acceptance rate: 55.2% (MTP 524/949, lookup 0/0, 475 steps)
+[stats] prompt eval time =      36.88 ms /    36 tokens (    1.02 ms per token,   976.27 tokens per second)
+[stats]        eval time =    2590.12 ms /  1000 tokens (    2.59 ms per token,   386.08 tokens per second)
+[qflash] slot 2 released: conversation 51, 1035 tokens, idle 49.1 s -> archive (a new conversation needed the slot)
+[chat] slot 2 prompt 36 (cached 0, prefill 1384 tok/s) | gen 1000 @ 381.5 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.07, Accepted throughput: 197.25 tokens/s, Drafted throughput: 367.42 tokens/s, Accepted: 517 tokens, Drafted: 963 tokens, Avg Draft acceptance rate: 53.7% (MTP 517/963, lookup 0/0, 482 steps)
+[stats] prompt eval time =      26.01 ms /    36 tokens (    0.72 ms per token,  1384.04 tokens per second)
+[stats]        eval time =    2621.01 ms /  1000 tokens (    2.62 ms per token,   381.53 tokens per second)
+[qflash] slot 3 released: conversation 52, 1035 tokens, idle 49.1 s -> archive (a new conversation needed the slot)
+[chat] slot 3 prompt 36 (cached 0, prefill 1367 tok/s) | gen 979 @ 372.8 tok/s | stop
+[stats] SpecDecoding metrics: Mean acceptance length: 2.02, Accepted throughput: 188.47 tokens/s, Drafted throughput: 367.81 tokens/s, Accepted: 495 tokens, Drafted: 966 tokens, Avg Draft acceptance rate: 51.2% (MTP 495/966, lookup 0/0, 483 steps)
+[stats] prompt eval time =      26.33 ms /    36 tokens (    0.73 ms per token,  1367.24 tokens per second)
+[stats]        eval time =    2626.39 ms /   979 tokens (    2.68 ms per token,   372.76 tokens per second)
+[qflash] slot 4 released: conversation 53, 1035 tokens, idle 49.1 s -> archive (a new conversation needed the slot)
+[chat] slot 4 prompt 36 (cached 0, prefill 1363 tok/s) | gen 974 @ 376.6 tok/s | stop
+[stats] SpecDecoding metrics: Mean acceptance length: 2.05, Accepted throughput: 192.54 tokens/s, Drafted throughput: 367.30 tokens/s, Accepted: 498 tokens, Drafted: 950 tokens, Avg Draft acceptance rate: 52.4% (MTP 498/950, lookup 0/0, 475 steps)
+[stats] prompt eval time =      26.40 ms /    36 tokens (    0.73 ms per token,  1363.40 tokens per second)
+[stats]        eval time =    2586.47 ms /   974 tokens (    2.66 ms per token,   376.58 tokens per second)
+[qflash] slot 5 released: conversation 54, 1035 tokens, idle 49.1 s -> archive (a new conversation needed the slot)
+[chat] slot 5 prompt 36 (cached 0, prefill 1364 tok/s) | gen 1000 @ 377.6 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.06, Accepted throughput: 193.72 tokens/s, Drafted throughput: 366.29 tokens/s, Accepted: 513 tokens, Drafted: 970 tokens, Avg Draft acceptance rate: 52.9% (MTP 513/970, lookup 0/0, 486 steps)
+[stats] prompt eval time =      26.38 ms /    36 tokens (    0.73 ms per token,  1364.49 tokens per second)
+[stats]        eval time =    2648.20 ms /  1000 tokens (    2.65 ms per token,   377.61 tokens per second)
+[qflash] slot 6 released: conversation 55, 1035 tokens, idle 49.1 s -> archive (a new conversation needed the slot)
+[chat] slot 6 prompt 36 (cached 0, prefill 1374 tok/s) | gen 1000 @ 379.1 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.06, Accepted throughput: 195.24 tokens/s, Drafted throughput: 366.21 tokens/s, Accepted: 515 tokens, Drafted: 966 tokens, Avg Draft acceptance rate: 53.3% (MTP 515/966, lookup 0/0, 484 steps)
+[stats] prompt eval time =      26.20 ms /    36 tokens (    0.73 ms per token,  1373.93 tokens per second)
+[stats]        eval time =    2637.80 ms /  1000 tokens (    2.64 ms per token,   379.10 tokens per second)
+[qflash] slot 7 released: conversation 56, 1035 tokens, idle 49.2 s -> archive (a new conversation needed the slot)
+[chat] slot 7 prompt 36 (cached 0, prefill 1366 tok/s) | gen 912 @ 382.2 tok/s | stop
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 198.23 tokens/s, Drafted throughput: 367.13 tokens/s, Accepted: 473 tokens, Drafted: 876 tokens, Avg Draft acceptance rate: 54.0% (MTP 473/876, lookup 0/0, 438 steps)
+[stats] prompt eval time =      26.36 ms /    36 tokens (    0.73 ms per token,  1365.75 tokens per second)
+[stats]        eval time =    2386.08 ms /   912 tokens (    2.62 ms per token,   382.22 tokens per second)
+[qflash] slot 8 released: conversation 57, 1035 tokens, idle 49.0 s -> archive (a new conversation needed the slot)
+[chat] slot 8 prompt 36 (cached 0, prefill 1374 tok/s) | gen 989 @ 373.9 tok/s | stop
+[stats] SpecDecoding metrics: Mean acceptance length: 2.04, Accepted throughput: 190.18 tokens/s, Drafted throughput: 366.76 tokens/s, Accepted: 503 tokens, Drafted: 970 tokens, Avg Draft acceptance rate: 51.9% (MTP 503/970, lookup 0/0, 485 steps)
+[stats] prompt eval time =      26.20 ms /    36 tokens (    0.73 ms per token,  1374.06 tokens per second)
+[stats]        eval time =    2644.80 ms /   989 tokens (    2.67 ms per token,   373.94 tokens per second)
+[qflash] slot 9 released: conversation 58, 835 tokens, idle 49.8 s -> archive (a new conversation needed the slot)
+[chat] slot 9 prompt 36 (cached 0, prefill 1365 tok/s) | gen 800 @ 432.2 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 254.45 tokens/s, Drafted throughput: 401.93 tokens/s, Accepted: 471 tokens, Drafted: 744 tokens, Avg Draft acceptance rate: 63.3% (MTP 462/624, lookup 9/120, 328 steps)
+[stats] prompt eval time =      26.38 ms /    36 tokens (    0.73 ms per token,  1364.70 tokens per second)
+[stats]        eval time =    1851.06 ms /   800 tokens (    2.31 ms per token,   432.19 tokens per second)
+[qflash] slot 10 released: conversation 59, 835 tokens, idle 49.8 s -> archive (a new conversation needed the slot)
+[chat] slot 10 prompt 36 (cached 0, prefill 1361 tok/s) | gen 800 @ 442.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.47, Accepted throughput: 263.46 tokens/s, Drafted throughput: 387.45 tokens/s, Accepted: 476 tokens, Drafted: 700 tokens, Avg Draft acceptance rate: 68.0% (MTP 466/628, lookup 10/72, 323 steps)
+[stats] prompt eval time =      26.46 ms /    36 tokens (    0.73 ms per token,  1360.60 tokens per second)
+[stats]        eval time =    1806.70 ms /   800 tokens (    2.26 ms per token,   442.80 tokens per second)
+[qflash] slot 11 released: conversation 60, 835 tokens, idle 49.7 s -> archive (a new conversation needed the slot)
+[chat] slot 11 prompt 36 (cached 0, prefill 1337 tok/s) | gen 800 @ 432.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.41, Accepted throughput: 252.73 tokens/s, Drafted throughput: 384.23 tokens/s, Accepted: 467 tokens, Drafted: 710 tokens, Avg Draft acceptance rate: 65.8% (MTP 460/646, lookup 7/64, 332 steps)
+[stats] prompt eval time =      26.93 ms /    36 tokens (    0.75 ms per token,  1336.88 tokens per second)
+[stats]        eval time =    1847.85 ms /   800 tokens (    2.31 ms per token,   432.94 tokens per second)
+[qflash] slot 12 released: conversation 61, 835 tokens, idle 49.8 s -> archive (a new conversation needed the slot)
+[chat] slot 12 prompt 36 (cached 0, prefill 1368 tok/s) | gen 800 @ 447.1 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.48, Accepted throughput: 266.57 tokens/s, Drafted throughput: 382.25 tokens/s, Accepted: 477 tokens, Drafted: 684 tokens, Avg Draft acceptance rate: 69.7% (MTP 463/628, lookup 14/56, 322 steps)
+[stats] prompt eval time =      26.32 ms /    36 tokens (    0.73 ms per token,  1367.73 tokens per second)
+[stats]        eval time =    1789.40 ms /   800 tokens (    2.24 ms per token,   447.08 tokens per second)
+[qflash] slot 13 released: conversation 62, 835 tokens, idle 49.7 s -> archive (a new conversation needed the slot)
+[chat] slot 13 prompt 36 (cached 0, prefill 1375 tok/s) | gen 800 @ 448.0 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.48, Accepted throughput: 267.11 tokens/s, Drafted throughput: 380.23 tokens/s, Accepted: 477 tokens, Drafted: 679 tokens, Avg Draft acceptance rate: 70.3% (MTP 469/631, lookup 8/48, 322 steps)
+[stats] prompt eval time =      26.19 ms /    36 tokens (    0.73 ms per token,  1374.66 tokens per second)
+[stats]        eval time =    1785.78 ms /   800 tokens (    2.23 ms per token,   447.98 tokens per second)
+[qflash] slot 14 released: conversation 63, 835 tokens, idle 49.7 s -> archive (a new conversation needed the slot)
+[chat] slot 14 prompt 36 (cached 0, prefill 1273 tok/s) | gen 800 @ 441.4 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.45, Accepted throughput: 260.99 tokens/s, Drafted throughput: 381.83 tokens/s, Accepted: 473 tokens, Drafted: 692 tokens, Avg Draft acceptance rate: 68.4% (MTP 460/636, lookup 13/56, 326 steps)
+[stats] prompt eval time =      28.28 ms /    36 tokens (    0.79 ms per token,  1272.97 tokens per second)
+[stats]        eval time =    1812.34 ms /   800 tokens (    2.27 ms per token,   441.42 tokens per second)
+[qflash] slot 15 released: conversation 64, 835 tokens, idle 49.7 s -> archive (a new conversation needed the slot)
+[chat] slot 15 prompt 36 (cached 0, prefill 1379 tok/s) | gen 800 @ 436.1 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.45, Accepted throughput: 257.87 tokens/s, Drafted throughput: 393.62 tokens/s, Accepted: 473 tokens, Drafted: 722 tokens, Avg Draft acceptance rate: 65.5% (MTP 465/626, lookup 8/96, 326 steps)
+[stats] prompt eval time =      26.10 ms /    36 tokens (    0.72 ms per token,  1379.48 tokens per second)
+[stats]        eval time =    1834.25 ms /   800 tokens (    2.29 ms per token,   436.15 tokens per second)
+[qflash] slot 0 released: conversation 65, 835 tokens, idle 49.6 s -> archive (a new conversation needed the slot)
+[chat] slot 0 prompt 36 (cached 0, prefill 1370 tok/s) | gen 800 @ 437.6 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.43, Accepted throughput: 257.07 tokens/s, Drafted throughput: 381.78 tokens/s, Accepted: 470 tokens, Drafted: 698 tokens, Avg Draft acceptance rate: 67.3% (MTP 457/642, lookup 13/56, 329 steps)
+[stats] prompt eval time =      26.29 ms /    36 tokens (    0.73 ms per token,  1369.56 tokens per second)
+[stats]        eval time =    1828.29 ms /   800 tokens (    2.29 ms per token,   437.57 tokens per second)
+[qflash] slot 1 released: conversation 66, 1035 tokens, idle 33.2 s -> archive (a new conversation needed the slot)
+[chat] slot 1 prompt 36 (cached 0, prefill 1353 tok/s) | gen 1000 @ 385.2 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 199.53 tokens/s, Drafted throughput: 370.18 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      26.61 ms /    36 tokens (    0.74 ms per token,  1352.88 tokens per second)
+[stats]        eval time =    2596.04 ms /  1000 tokens (    2.60 ms per token,   385.20 tokens per second)
+[qflash] slot 2 released: conversation 67, 1035 tokens, idle 33.2 s -> archive (a new conversation needed the slot)
+[chat] slot 2 prompt 36 (cached 0, prefill 1389 tok/s) | gen 1000 @ 384.2 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 199.00 tokens/s, Drafted throughput: 369.18 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      25.92 ms /    36 tokens (    0.72 ms per token,  1388.93 tokens per second)
+[stats]        eval time =    2603.06 ms /  1000 tokens (    2.60 ms per token,   384.16 tokens per second)
+[qflash] slot 3 released: conversation 68, 1014 tokens, idle 33.2 s -> archive (a new conversation needed the slot)
+[chat] slot 3 prompt 36 (cached 0, prefill 1366 tok/s) | gen 1000 @ 384.1 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 198.97 tokens/s, Drafted throughput: 369.12 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      26.35 ms /    36 tokens (    0.73 ms per token,  1366.33 tokens per second)
+[stats]        eval time =    2603.47 ms /  1000 tokens (    2.60 ms per token,   384.10 tokens per second)
+[qflash] slot 4 released: conversation 69, 1009 tokens, idle 33.2 s -> archive (a new conversation needed the slot)
+[chat] slot 4 prompt 36 (cached 0, prefill 1257 tok/s) | gen 1000 @ 383.7 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 198.77 tokens/s, Drafted throughput: 368.76 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      28.64 ms /    36 tokens (    0.80 ms per token,  1257.07 tokens per second)
+[stats]        eval time =    2606.02 ms /  1000 tokens (    2.61 ms per token,   383.73 tokens per second)
+[qflash] slot 5 released: conversation 70, 1035 tokens, idle 33.2 s -> archive (a new conversation needed the slot)
+[chat] slot 5 prompt 36 (cached 0, prefill 1382 tok/s) | gen 1000 @ 384.1 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 198.98 tokens/s, Drafted throughput: 369.15 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      26.06 ms /    36 tokens (    0.72 ms per token,  1381.69 tokens per second)
+[stats]        eval time =    2603.31 ms /  1000 tokens (    2.60 ms per token,   384.13 tokens per second)
+[qflash] slot 6 released: conversation 71, 1035 tokens, idle 33.1 s -> archive (a new conversation needed the slot)
+[chat] slot 6 prompt 36 (cached 0, prefill 1261 tok/s) | gen 1000 @ 383.4 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 198.58 tokens/s, Drafted throughput: 368.41 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      28.55 ms /    36 tokens (    0.79 ms per token,  1260.95 tokens per second)
+[stats]        eval time =    2608.52 ms /  1000 tokens (    2.61 ms per token,   383.36 tokens per second)
+[qflash] slot 7 released: conversation 72, 947 tokens, idle 33.4 s -> archive (a new conversation needed the slot)
+[chat] slot 7 prompt 36 (cached 0, prefill 1377 tok/s) | gen 1000 @ 384.5 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 199.17 tokens/s, Drafted throughput: 369.51 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      26.15 ms /    36 tokens (    0.73 ms per token,  1376.59 tokens per second)
+[stats]        eval time =    2600.74 ms /  1000 tokens (    2.60 ms per token,   384.51 tokens per second)
+[qflash] slot 8 released: conversation 73, 1024 tokens, idle 33.3 s -> archive (a new conversation needed the slot)
+[chat] slot 8 prompt 36 (cached 0, prefill 1373 tok/s) | gen 1000 @ 384.1 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.08, Accepted throughput: 198.98 tokens/s, Drafted throughput: 369.15 tokens/s, Accepted: 518 tokens, Drafted: 961 tokens, Avg Draft acceptance rate: 53.9% (MTP 518/961, lookup 0/0, 481 steps)
+[stats] prompt eval time =      26.22 ms /    36 tokens (    0.73 ms per token,  1372.93 tokens per second)
+[stats]        eval time =    2603.27 ms /  1000 tokens (    2.60 ms per token,   384.13 tokens per second)
+[qflash] slot 9 released: conversation 74, 835 tokens, idle 34.1 s -> archive (a new conversation needed the slot)
+[chat] slot 9 prompt 36 (cached 0, prefill 1375 tok/s) | gen 800 @ 435.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.17 tokens/s, Drafted throughput: 401.01 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.18 ms /    36 tokens (    0.73 ms per token,  1375.26 tokens per second)
+[stats]        eval time =    1835.37 ms /   800 tokens (    2.29 ms per token,   435.88 tokens per second)
+[qflash] slot 10 released: conversation 75, 835 tokens, idle 34.1 s -> archive (a new conversation needed the slot)
+[chat] slot 10 prompt 36 (cached 0, prefill 1356 tok/s) | gen 800 @ 435.3 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 256.82 tokens/s, Drafted throughput: 400.47 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.55 ms /    36 tokens (    0.74 ms per token,  1355.73 tokens per second)
+[stats]        eval time =    1837.86 ms /   800 tokens (    2.30 ms per token,   435.29 tokens per second)
+[qflash] slot 11 released: conversation 76, 835 tokens, idle 34.1 s -> archive (a new conversation needed the slot)
+[chat] slot 11 prompt 36 (cached 0, prefill 1259 tok/s) | gen 800 @ 435.2 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 256.79 tokens/s, Drafted throughput: 400.42 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      28.60 ms /    36 tokens (    0.79 ms per token,  1258.70 tokens per second)
+[stats]        eval time =    1838.09 ms /   800 tokens (    2.30 ms per token,   435.24 tokens per second)
+[qflash] slot 12 released: conversation 77, 835 tokens, idle 34.1 s -> archive (a new conversation needed the slot)
+[chat] slot 12 prompt 36 (cached 0, prefill 1263 tok/s) | gen 800 @ 435.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.20 tokens/s, Drafted throughput: 401.05 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      28.51 ms /    36 tokens (    0.79 ms per token,  1262.53 tokens per second)
+[stats]        eval time =    1835.18 ms /   800 tokens (    2.29 ms per token,   435.92 tokens per second)
+[qflash] slot 13 released: conversation 78, 835 tokens, idle 34.2 s -> archive (a new conversation needed the slot)
+[chat] slot 13 prompt 36 (cached 0, prefill 1351 tok/s) | gen 800 @ 435.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.19 tokens/s, Drafted throughput: 401.04 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.65 ms /    36 tokens (    0.74 ms per token,  1350.61 tokens per second)
+[stats]        eval time =    1835.25 ms /   800 tokens (    2.29 ms per token,   435.91 tokens per second)
+[qflash] slot 14 released: conversation 79, 835 tokens, idle 34.2 s -> archive (a new conversation needed the slot)
+[chat] slot 14 prompt 36 (cached 0, prefill 1381 tok/s) | gen 800 @ 435.8 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.12 tokens/s, Drafted throughput: 400.94 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.07 ms /    36 tokens (    0.72 ms per token,  1380.64 tokens per second)
+[stats]        eval time =    1835.70 ms /   800 tokens (    2.29 ms per token,   435.80 tokens per second)
+[qflash] slot 15 released: conversation 80, 835 tokens, idle 34.2 s -> archive (a new conversation needed the slot)
+[chat] slot 15 prompt 36 (cached 0, prefill 1377 tok/s) | gen 800 @ 435.9 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 257.15 tokens/s, Drafted throughput: 400.98 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.15 ms /    36 tokens (    0.73 ms per token,  1376.67 tokens per second)
+[stats]        eval time =    1835.49 ms /   800 tokens (    2.29 ms per token,   435.85 tokens per second)
+[qflash] slot 0 released: conversation 81, 835 tokens, idle 34.2 s -> archive (a new conversation needed the slot)
+[chat] slot 0 prompt 36 (cached 0, prefill 1383 tok/s) | gen 800 @ 435.2 tok/s | length
+[stats] SpecDecoding metrics: Mean acceptance length: 2.44, Accepted throughput: 256.78 tokens/s, Drafted throughput: 400.40 tokens/s, Accepted: 472 tokens, Drafted: 736 tokens, Avg Draft acceptance rate: 64.1% (MTP 459/624, lookup 13/112, 327 steps)
+[stats] prompt eval time =      26.03 ms /    36 tokens (    0.72 ms per token,  1383.21 tokens per second)
+[stats]        eval time =    1838.17 ms /   800 tokens (    2.30 ms per token,   435.21 tokens per second)

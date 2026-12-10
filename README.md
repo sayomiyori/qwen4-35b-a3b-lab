@@ -45,13 +45,13 @@ Two days of benchmarking **Qwen4-35B-A3B** (35B MoE, ~3B active parameters, 20B 
 
 Only own one card? Start with [**Qwen4-35B-A3B on a single RTX 3090**](docs/single-rtx-3090-benchmarks.md) — 565 tok/s decode, 512K context, 20.6 GiB VRAM, same commands.
 
-Every number below was measured on this server. Unverified or unstable regimes — **1M context on `sm_86`** (`seal2` crashes during generation), **HumanEval**, and third-party **1,039 tok/s** claims that did not reproduce on their own harness — are marked as limits rather than capabilities.
+Every number below was measured on this server. Unverified or unstable regimes — **1M context on `int8` KV** (crashes during generation; `seal2` holds 1M with 2/2 needles), **HumanEval**, and third-party **1,039 tok/s** claims that did not reproduce on their own harness — are marked as limits rather than capabilities.
 
 ---
 
 ## TL;DR
 
-Single-stream speed on one RTX 3090 tops out at **507–565 tok/s**. Getting past that requires more cards: three cards with batch slots reach **829.5 tok/s** aggregate (**×2.04**), which is my standing setup for parallel agent runs.
+Single-stream speed on one RTX 3090 tops out at **507–565 tok/s**. Getting past that requires more cards, but *which* multi-card mode decides how far: on the same three cards, **layer split gives 173.5 tok/s single stream** while **tensor parallel gives 458.7** (QEngine TP3), and batch aggregate goes **829.5 → 1,611 tok/s**. See [the 3-card TP page](docs/multi-card-3x3090.md).
 
 | Workload | Best on this box | Engine &amp; layout |
 | :--- | ---: | :--- |
@@ -60,6 +60,7 @@ Single-stream speed on one RTX 3090 tops out at **507–565 tok/s**. Getting pas
 | Single stream, free text | **205–230 tok/s** | `seppia` / `Maya` / `Strata` |
 | 4 agents at once | **559.5 tok/s** (557.6 @256K) | `Strata` fork, 3 cards, `--batch 4` (~140/agent) |
 | 8 agents at once | **829.5 tok/s** (×2.04) | `Strata` fork, 3 cards, `--batch 8` (~104/agent) |
+| 3 cards, tensor parallel | **458.7 tok/s** single stream · **1,611 tok/s** @16 streams | `QEngine` TP3, 262K, `MTP` drafts ([page](docs/multi-card-3x3090.md)) |
 | 24 streams on 2 cards | **1,697.4 tok/s** | `vLLM` PP2, 24 slots, 8K ctx, W4A16 (~71/stream) |
 | Prefill at 100K prompt | **7,688 tok/s** | `seppia` (1 card, `int8` KV) |
 | Decode at 100K depth | **185 tok/s** (2/2 needles) | `seppia` (1 card) |
@@ -233,18 +234,18 @@ All external repos checked via GitHub API on **9 December 2026** (`quant-mind/Qw
 | [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `dflash` | prose 208, code 435–452, HumanEval 692 | prose 205–217, code 507.6 | Code higher; HumanEval untested |
 | [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `conc` | **2,820 tok/s** over 96 requests | 829.5 over 8 (3 cards) | **3.4× slower here** |
 | [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | 323–343 (`temp=1`) | 507.6 / 565 | Higher here |
-| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 607.7 code (2× 3090) | Built 2.1.0 (`7793da1`), checkpoint ready | Not run yet |
+| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 607.7 code (2× 3090) | **458.7** short / **400.0** B-tree (TP3); 414.2 / 380.5 (TP2) | 1.3× lower; 607.7 not reproduced |
 | [`lulakien/qwen4-35b-a3b-2x3090`](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | 546 code, 1,026 @4 streams, 1M ctx | **226.5 code, 337.8 @4**, 1M does not fit | 2.4× lower; 1M rejected |
 | Stock `llama.cpp` | 110–134 (158 with MTP) | **213** (`MTP n=4`) | 1.6× |
 | [`mw00/project-maya`](https://github.com/mw00/project-maya) `v1.2.8` | 1.6× decode, 2.2× drafting | 155 vs seppia 565 | 3.6× behind |
 
-Two structural gaps remain, both narrower than they were: **concurrency** (HyperQwen claims 96 slots against vLLM's 24 measured here, and aggregate still flattens near 1,700 tok/s) and **1M context** (FP8 KV vs `sm_86` `seal2` crashes; vLLM's KV capacity runs out at 487,709 tokens).
+Two structural gaps remain, both narrower than they were: **concurrency** (HyperQwen claims 96 slots against vLLM's 24 measured here; the best aggregate on this box is 1,697 tok/s on vLLM PP2, and QEngine TP3 reaches 1,611 on three cards) and **1M context** (available on `seppia` with `seal2` — 1,021,463 tokens prefilled, 2/2 needles — but not on `int8`, which crashes; vLLM tops out at 819,200).
 
 ---
 
 ## Rig topology
 
-No NVLink matters: every multi-GPU number here runs over PCIe only, which is why I use **layer split** instead of tensor parallel where possible. Full host documentation is in [`sayomiyori/3x3090-ai-lab`](https://github.com/sayomiyori/3x3090-ai-lab).
+No NVLink matters, but it does not decide the topology. Layer split is what `Strata` uses, and it is the wrong default: under a split `DFlash2` never starts (silent `MTP` fallback) and single stream collapses to 173 tok/s, while **tensor parallel on the same three PCIe cards keeps MTP drafts and gives 458.7 tok/s** (QEngine TP3). Full host documentation is in [`sayomiyori/3x3090-ai-lab`](https://github.com/sayomiyori/3x3090-ai-lab).
 
 ```mermaid
 flowchart LR
