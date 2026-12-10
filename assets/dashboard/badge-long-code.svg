@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="340" height="148" viewBox="0 0 340 148" role="img" aria-label="507.6 tok/s single-GPU long code decode">
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="148" viewBox="0 0 340 148" role="img" aria-label="475 tok/s single-GPU long code decode">
   <title>Single-GPU long code</title>
-  <desc>B-tree task · 10,852 tokens out. 1× RTX 3090 · stock weights give 541.2</desc>
+  <desc>B-tree task · 8,946 tokens out. 1× RTX 3090 · seal2 512K · uncensored set gives 507.6</desc>
   <style>
     .s { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
   </style>
   <rect width="340" height="148" rx="14" fill="#121417" stroke="#262A30" stroke-width="1"/>
   <rect x="20" y="22" width="3" height="110" rx="1.5" fill="#D6403A"/>
-  <text x="40" y="72" class="m" font-size="42" font-weight="700" letter-spacing="-1.5" fill="#F4F6F8">507.6<tspan class="m" font-size="15" font-weight="500" letter-spacing="0" dx="7" fill="#9AA1AB">tok/s</tspan></text>
+  <text x="40" y="72" class="m" font-size="42" font-weight="700" letter-spacing="-1.5" fill="#F4F6F8">475<tspan class="m" font-size="15" font-weight="500" letter-spacing="0" dx="7" fill="#9AA1AB">tok/s</tspan></text>
   <text x="40" y="98" class="s" font-size="13" font-weight="600" fill="#F4F6F8">Single-GPU long code</text>
-  <text x="40" y="118" class="m" font-size="10.2" fill="#9AA1AB">B-tree task · 10,852 tokens out</text>
-  <text x="40" y="133" class="m" font-size="9.6" fill="#6B7280">1× RTX 3090 · stock weights give 541.2</text>
+  <text x="40" y="118" class="m" font-size="10.2" fill="#9AA1AB">B-tree task · 8,946 tokens out</text>
+  <text x="40" y="133" class="m" font-size="9.6" fill="#6B7280">1× RTX 3090 · seal2 512K · uncensored set gives 507.6</text>
 </svg>

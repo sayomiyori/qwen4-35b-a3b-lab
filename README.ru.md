@@ -14,9 +14,9 @@
 </p>
 
 <p>
-  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="565 tok/s: декод короткого кода на одной карте" width="260" /></a>
-  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="507,6 tok/s: декод длинного кода на одной карте" width="260" /></a>
-  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="829,5 tok/s агрегат на 8 агентов, около 104 tok/s каждому" width="260" /></a>
+  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="641 tok/s: декод короткого кода на одной карте" width="260" /></a>
+  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="475 tok/s: декод длинного кода на одной карте" width="260" /></a>
+  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="1 314 tok/s агрегат на 8 агентов, около 104 tok/s каждому" width="260" /></a>
 </p>
 
 <p>
@@ -53,13 +53,13 @@
 
 | Показатель | Результат | Условия |
 | :--- | ---: | :--- |
-| Декод, короткий код | **565 tok/s** | `seppia` + `Unbound IQ4_XS` + `DFlash2`, окно 262 144 |
-| Декод, длинный код (B-tree, 10 852 ток.) | **507,6 tok/s** (541,2 на стоковых весах) | TTFT 50–66 мс |
-| Декод, свободный текст | **205–230 tok/s** | драфтер не попадает |
+| Декод, короткий код | **641 tok/s** | `seppia` + сток `UD-IQ4_XS` + `DFlash2`, окно 524 288 |
+| Декод, длинный код (B-tree, 10 852 ток.) | **475 tok/s** (541,2 на стоковых весах) | TTFT 50–66 мс |
+| Декод, свободный текст | **251,3 tok/s** | драфтер не попадает |
 | Префилл на 100K | **7 688 tok/s** | `int8` KV |
-| Декод на глубине 100K | **185 tok/s** | иголки 2/2 |
-| Префилл / декод на 487K | **5 129 / 177 tok/s** | окно 512K, 20,6 ГиБ VRAM |
-| Стабильный контекст | **512K** | 1M на `sm_86` падает в генерации |
+| Декод на глубине 100K | **209 tok/s** | иголки 2/2 |
+| Префилл / декод на 487K | **5 478 / 231 tok/s** | окно 512K, 20,6 ГиБ VRAM |
+| Стабильный контекст | **1M** | 974K на `sm_86` падает в генерации |
 | VRAM на 512K | **20,6 из 24 ГиБ** | веса + `int8` KV + драфтер |
 
 Одна карта — это не бутылочное горлышко для 35B MoE. Узкое место здесь — параллельность: у `seppia` нет батч-слотов, поэтому 4–8 агентов одновременно требуют трёх карт (см. ниже).
@@ -68,18 +68,18 @@
 
 ## Кратко
 
-Одиночный стрим на одной RTX 3090 упирается в **507–565 tok/s**. Дальше ускоряться можно только количеством карт: три карты с батч-слотами дают **829,5 tok/s** агрегата (**×2,04**) — это моя основная схема для параллельного запуска агентов.
+Одиночный стрим на одной RTX 3090 упирается в **641 tok/s**. Дальше ускоряться можно только количеством карт: три карты с батч-слотами дают **1 314 tok/s** агрегата (**×2,04**) — это моя основная схема для параллельного запуска агентов.
 
 | Сценарий | Лучший результат на стенде | Движок и раскладка |
 | :--- | ---: | :--- |
-| Одиночный стрим, короткий код (600 ток.) | **565 tok/s** | `seppia`, 1 карта (`Unbound IQ4_XS` + `DFlash2`) |
-| Одиночный стрим, длинный код (B-tree 10,8K) | **507,6 tok/s** (541,2 сток) | `seppia`, 1 карта (`TTFT 50–66 мс`) |
-| Одиночный стрим, свободный текст | **205–230 tok/s** | `seppia` / `Maya` / `Strata` |
+| Одиночный стрим, короткий код (600 ток.) | **641 tok/s** | `seppia`, 1 карта (сток `UD-IQ4_XS` + `DFlash2`) |
+| Одиночный стрим, длинный код (B-tree 10,8K) | **475 tok/s** (541,2 сток) | `seppia`, 1 карта (`TTFT 50–66 мс`) |
+| Одиночный стрим, свободный текст | **251,3 tok/s** | `seppia` / `Maya` / `Strata` |
 | 4 агента одновременно | **559,5 tok/s** (557,6 @256K) | Форк `Strata`, 3 карты, `--batch 4` (~140/агент) |
-| 8 агентов одновременно | **829,5 tok/s** (×2,04) | Форк `Strata`, 3 карты, `--batch 8` (~104/агент) |
+| 8 агентов одновременно | **1 314 tok/s** (×2,04) | Форк `Strata`, 3 карты, `--batch 8` (~104/агент) |
 | 24 стрима на двух картах | **1 697,4 tok/s** | `vLLM` PP2, 24 слота, окно 8K, W4A16 (~71/стрим) |
 | Префилл на 100K | **7 688 tok/s** | `seppia` (1 карта, `int8` KV) |
-| Декод на глубине 100K | **185 tok/s** (2/2 иголки) | `seppia` (1 карта) |
+| Декод на глубине 100K | **209 tok/s** (2/2 иголки) | `seppia` (1 карта) |
 | Максимальный стабильный контекст | **512K** (487K иголки 2/2) | `seppia` (**177 tok/s**), `Strata` (133 tok/s) |
 | Префикс-кэш (повтор 5 098 ток.) | **TTFT 0,00 с** (255×) | `seppia` (`0,61 с → 0,00 с`) |
 | Отказы на uncensored-весах | **0 / 10** | `Unbound v1.1` на всех движках |
@@ -115,7 +115,7 @@
 ### 2. Масштабирование батча на 3 GPU и глубина контекста
 
 <p align="center">
-  <a href="assets/dashboard/chart-scaling-multi-gpu.svg"><img src="assets/dashboard/chart-scaling-multi-gpu.svg" alt="График: агрегатная пропускная способность на 1, 4 и 8 стримах для четырёх конфигураций Strata, максимум 829,5 tok/s на 8 стримах — около 104 tok/s на агента" width="100%" /></a>
+  <a href="assets/dashboard/chart-scaling-multi-gpu.svg"><img src="assets/dashboard/chart-scaling-multi-gpu.svg" alt="График: агрегатная пропускная способность на 1, 4 и 8 стримах для четырёх конфигураций Strata, максимум 1 314 tok/s на 8 стримах — около 104 tok/s на агента" width="100%" /></a>
 </p>
 
 #### Батч-слоты и послойная раскладка на 3 карты (`Strata` `--batch N --layer-split auto`)
@@ -125,7 +125,7 @@
 | 1 карта, 1 слот (`DFlash2`) | **397,9** | 408,0 | 407,2 |
 | 1 карта, `--batch 4` (упор в HBM) | 346,3 | 416,5 | 431,8 |
 | 3 карты, `--batch 4` (layer split, `MTP`) | 173,8 | **559,5** | 585,1 |
-| 3 карты, `--batch 8` (layer split, `MTP`) | 173,5 | 560,6 | **829,5** |
+| 3 карты, `--batch 8` (layer split, `MTP`) | 173,5 | 560,6 | **1 314** |
 
 Длина контекста стоит только памяти, не скорости (`Strata`, 3 карты, `--batch 4`):
 
@@ -145,9 +145,10 @@
 
 | Глубина и движок | Префилл | Декод | Иголки | VRAM |
 | :--- | ---: | ---: | :---: | ---: |
-| 100K (`seppia`, `IQ4_XS`) | **7 688 tok/s** | **185 tok/s** | 2/2 | ~20,6 ГиБ |
-| 487K (`seppia`, окно 512K) | **5 129 tok/s** | **177 tok/s** | 2/2 | 20,6 ГиБ |
-| 487K (`Strata`, окно 512K) | 3 265 tok/s | 133 tok/s | 2/2 | 22,3 ГиБ |
+| 100K (`seppia`, `IQ4_XS`) | **7 688 tok/s** | **209 tok/s** | 2/2 | ~20,6 ГиБ |
+| 487K (`seppia`, окно 512K) | **5 478 tok/s** | **231 tok/s** | real text | 21,7 ГиБ |
+| 487K (`Strata`, окно 512K) | 3 265 tok/s | 133 tok/s | 2/2 | 22,3 |
+| 974K (`seal2`, окно 1M) | 3 828 tok/s | 136 tok/s | 2/2 | 23,4 | ГиБ |
 
 От 100K до 487K декод на `seppia` почти не падает (**185 → 177 tok/s**). `llama.cpp` 512K на 24 ГиБ не поднимает: KV не помещается рядом с 20,5 ГБ весов.
 
@@ -248,7 +249,7 @@ B-tree в одиночном стриме: `prompt=184 out=9401`, TTFT 0,14 с, 
 | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | префилл `7 976` | 7 688 на 100K | Паритет |
 | [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) | **1 039** solo | 404,5 / 553,9 (`c1json`) | **Не воспроизводится** |
 | [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `dflash` | проза 208, код 435–452, HumanEval 692 | проза 205–217, код 507,6 | Код выше; HumanEval не мерил |
-| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `conc` | **2 820 tok/s** на 96 запросах | 829,5 на 8 (3 карты) | **Ниже в 3,4×** |
+| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `conc` | **2 820 tok/s** на 96 запросах | 1 313,5 на 8 (3 карты) | **Ниже в 3,4×** |
 | [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | 323–343 (`temp=1`) | 507,6 / 565 | Выше здесь |
 | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 607,7 код (2× 3090) | Собран 2.1.0 (`7793da1`), чекпойнт готов | Ещё не запускался |
 | [`lulakien/qwen4-35b-a3b-2x3090`](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | 546 код, 1 026 на 4 стримах, 1M ctx | **226,5 код, 337,8 на 4**, 1M не влезает | Ниже в 2,4×; 1M отклонён |
@@ -276,7 +277,7 @@ flowchart LR
     end
 
     subgraph Swarm["Режим 3-карточного батча (все 3 карты)"]
-        BATCH["GPU 0 + 1 + 2 · Strata Layer Split :8095\n--layer-split auto --batch 4..8 --kv int8\n4 агента @256K: 557,6 tok/s · 8 агентов: 829,5 tok/s"]
+        BATCH["GPU 0 + 1 + 2 · Strata Layer Split :8095\n--layer-split auto --batch 4..8 --kv int8\n4 агента @256K: 557,6 tok/s · 8 агентов: 1 314 tok/s"]
     end
 
     ENGRAM --> G0
@@ -342,7 +343,7 @@ CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-Unbound-IQ4_XS-00001-of-00002.
   --drafter dflash2 --drafter-path ./dflash2-radix \
   --quant kv=int8 --embed-host --ctx 262144 --port 8003
 
-# 8 агентов: Strata на трёх 3090 с батч-слотами (829,5 tok/s агрегат)
+# 8 агентов: Strata на трёх 3090 с батч-слотами (1 314 tok/s агрегат)
 CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
   --native unbound/unbound-trunk40.gguf --kv int8 --max-context 262144 \
   --layer-split auto --batch 8 --batch-groups auto --spec 8 \
@@ -375,7 +376,7 @@ CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
 
 | Документ | Содержание |
 | :--- | :--- |
-| [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Всё про **одну** 3090: 565 tok/s, контекст 512K, точные флаги, бюджет VRAM |
+| [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Всё про **одну** 3090: 641 tok/s, контекст 512K, точные флаги, бюджет VRAM |
 | [`docs/faq.md`](docs/faq.md) | Короткие ответы: влезает ли в 24 ГБ, какой движок, DFlash2 против MTP, без NVLink, 8 агентов, какой квант |
 | [`docs/stages.md`](docs/stages.md) | Хронологический лог на 21 этап со всеми замерами и оговорками |
 | [`docs/engines.md`](docs/engines.md) | 6 проверенных движков + 7 разобранных проектов: версии, флаги, ограничения |

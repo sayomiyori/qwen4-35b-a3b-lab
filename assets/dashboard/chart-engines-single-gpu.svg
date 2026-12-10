@@ -1,61 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="604" viewBox="0 0 1200 604" role="img" aria-label="Single RTX 3090 decode speed by engine in tok/s">
-  <title>Single RTX 3090 decode speed by engine</title>
-  <desc>Grouped bars of short-code and long-code decode speed for five engines on one RTX 3090. seppia with Unbound IQ4_XS leads at 565 and 507.6 tok/s. Quants differ per row.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="528" viewBox="0 0 1060 528" role="img" aria-label="Decode tokens per second on one RTX 3090, short code and long code, greedy">
+  <title>Single RTX 3090: decode speed by engine</title>
+  <desc>Decode tokens per second on one RTX 3090, short code and long code, greedy</desc>
   <style>
     .s { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
   </style>
-  <rect width="1200" height="604" rx="14" fill="#121417" stroke="#262A30" stroke-width="1"/>
-  <text x="40" y="50" class="s" font-size="21" font-weight="600" fill="#F4F6F8">Single RTX 3090: decode speed by engine</text>
-  <text x="40" y="74" class="m" font-size="11.5" fill="#9AA1AB">tok/s · greedy T=0 · thinking off · HTTP end-to-end</text>
-  <g transform="translate(700, 38)">
-    <rect width="13" height="13" rx="2.5" fill="#D6403A"/>
-    <text x="20" y="10.5" class="m" font-size="11" fill="#F4F6F8">short code (600 tok)</text>
-    <rect x="190" y="0" width="13" height="13" rx="2.5" fill="#D6403A" fill-opacity="0.45"/>
-    <text x="210" y="10.5" class="m" font-size="11" fill="#F4F6F8">long code / B-tree</text>
-  </g>
-  <line x1="340.0" y1="118" x2="340.0" y2="504" stroke="#23272D" stroke-width="1"/>
-  <text x="340.0" y="110" text-anchor="middle" class="m" font-size="11" fill="#6B7280">0</text>
-  <line x1="507.5" y1="118" x2="507.5" y2="504" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
-  <text x="507.5" y="110" text-anchor="middle" class="m" font-size="11" fill="#6B7280">150</text>
-  <line x1="675.0" y1="118" x2="675.0" y2="504" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
-  <text x="675.0" y="110" text-anchor="middle" class="m" font-size="11" fill="#6B7280">300</text>
-  <line x1="842.5" y1="118" x2="842.5" y2="504" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
-  <text x="842.5" y="110" text-anchor="middle" class="m" font-size="11" fill="#6B7280">450</text>
-  <line x1="1010.0" y1="118" x2="1010.0" y2="504" stroke="#23272D" stroke-width="1" stroke-dasharray="3 5"/>
-  <text x="1010.0" y="110" text-anchor="middle" class="m" font-size="11" fill="#6B7280">600</text>
-  <text x="1024" y="110" class="m" font-size="11" fill="#9AA1AB">tok/s</text>
-  <text x="322" y="152" text-anchor="end" class="s" font-size="13.5" font-weight="600" fill="#F4F6F8">seppia · Unbound v1.1 IQ4_XS</text>
-  <text x="322" y="168" text-anchor="end" class="m" font-size="10.2" fill="#6B7280">DFlash2 · short 565 / B-tree 507.6</text>
-  <rect x="340" y="136" width="630.9" height="17" rx="3" fill="#D6403A"/>
-  <text x="979.9" y="149" class="m" font-size="12" font-weight="600" fill="#F4F6F8">565</text>
-  <rect x="340" y="157" width="566.8" height="17" rx="3" fill="#D6403A" fill-opacity="0.45"/>
-  <text x="915.8" y="170" class="m" font-size="12" fill="#9AA1AB">507.6</text>
-  <text x="322" y="222" text-anchor="end" class="s" font-size="13.5" font-weight="600" fill="#F4F6F8">seppia · stock UD-IQ4_XS</text>
-  <text x="322" y="238" text-anchor="end" class="m" font-size="10.2" fill="#6B7280">DFlash2 · B-tree only, no short run</text>
-  <text x="344" y="221" class="m" font-size="11" fill="#6B7280">not measured</text>
-  <rect x="340" y="227" width="604.3" height="17" rx="3" fill="#D6403A" fill-opacity="0.45"/>
-  <text x="953.3" y="240" class="m" font-size="12" fill="#9AA1AB">541.2</text>
-  <text x="322" y="292" text-anchor="end" class="s" font-size="13.5" font-weight="600" fill="#F4F6F8">Strata (alesha-pro fork) · IQ3_XXS</text>
-  <text x="322" y="308" text-anchor="end" class="m" font-size="10.2" fill="#6B7280">DFlash2 + suffix · different quant</text>
-  <rect x="340" y="276" width="444.4" height="17" rx="3" fill="#7C848F"/>
-  <text x="793.4" y="289" class="m" font-size="12" font-weight="600" fill="#F4F6F8">398</text>
-  <rect x="340" y="297" width="451.7" height="17" rx="3" fill="#7C848F" fill-opacity="0.45"/>
-  <text x="800.7" y="310" class="m" font-size="12" fill="#9AA1AB">404.5</text>
-  <text x="322" y="362" text-anchor="end" class="s" font-size="13.5" font-weight="600" fill="#F4F6F8">llama.cpp b13004 · IQ3_XXS</text>
-  <text x="322" y="378" text-anchor="end" class="m" font-size="10.2" fill="#6B7280">MTP n=4 · no block drafter</text>
-  <rect x="340" y="346" width="237.8" height="17" rx="3" fill="#5B6570"/>
-  <text x="586.9" y="359" class="m" font-size="12" font-weight="600" fill="#F4F6F8">213</text>
-  <rect x="340" y="367" width="247.9" height="17" rx="3" fill="#5B6570" fill-opacity="0.45"/>
-  <text x="596.9" y="380" class="m" font-size="12" fill="#9AA1AB">222</text>
-  <text x="322" y="432" text-anchor="end" class="s" font-size="13.5" font-weight="600" fill="#F4F6F8">Maya v1.2.8 · UD-IQ4_XS</text>
-  <text x="322" y="448" text-anchor="end" class="m" font-size="10.2" fill="#6B7280">auto drafting · different quant</text>
-  <rect x="340" y="416" width="173.1" height="17" rx="3" fill="#454C56"/>
-  <text x="522.1" y="429" class="m" font-size="12" font-weight="600" fill="#F4F6F8">155</text>
-  <rect x="340" y="437" width="142.9" height="17" rx="3" fill="#454C56" fill-opacity="0.45"/>
-  <text x="491.9" y="450" class="m" font-size="12" fill="#9AA1AB">128</text>
-  <line x1="40" y1="524" x2="1160" y2="524" stroke="#262A30" stroke-width="1"/>
-  <text x="40" y="552" class="m" font-size="10.6" fill="#6B7280">Quant differs per row, so this is not a pure engine ranking: IQ4_XS 19.3 GiB, IQ3_XXS 14.8 GiB, UD-IQ4_XS 19.0 GiB. On one prompt that gap alone is 541.2 vs 403.1.</text>
-  <text x="40" y="571" class="m" font-size="10.6" fill="#6B7280">Not plotted: llama.cpp without MTP (110–134 tok/s, a range); vLLM needs two cards (226.5 tok/s TP2, see the concurrency chart).</text>
-  <text x="40" y="590" class="m" font-size="10.6" fill="#6B7280">1 run per cell · decode = completion tokens ÷ (wall − TTFT) · Strata and llama.cpp rows run a suffix drafter, seppia runs DFlash2.</text>
+  <rect width="1060" height="528" rx="16" fill="#121417" stroke="#262A30" stroke-width="1"/>
+  <text x="40" y="46" class="s" font-size="21" font-weight="600" fill="#F4F6F8">Single RTX 3090: decode speed by engine</text>
+  <text x="40" y="70" class="m" font-size="11.5" fill="#9AA1AB">tok/s · greedy T=0 · thinking off · HTTP end-to-end · best config in red</text>
+  <rect x="322" y="78" width="11" height="11" rx="3" fill="#D6403A"/>
+  <text x="340" y="88" class="m" font-size="11" fill="#F4F6F8">short code (600 tok)</text>
+  <rect x="534" y="78" width="11" height="11" rx="3" fill="#4A5058"/>
+  <text x="552" y="88" class="m" font-size="11" fill="#F4F6F8">long code / B-tree</text>
+  <line x1="322.0" y1="96" x2="322.0" y2="468" stroke="#1B1E22" stroke-width="1"/>
+  <text x="322.0" y="490" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">0</text>
+  <line x1="420.3" y1="96" x2="420.3" y2="468" stroke="#1B1E22" stroke-width="1"/>
+  <text x="420.3" y="490" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">100</text>
+  <line x1="518.6" y1="96" x2="518.6" y2="468" stroke="#1B1E22" stroke-width="1"/>
+  <text x="518.6" y="490" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">200</text>
+  <line x1="616.9" y1="96" x2="616.9" y2="468" stroke="#1B1E22" stroke-width="1"/>
+  <text x="616.9" y="490" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">300</text>
+  <line x1="715.1" y1="96" x2="715.1" y2="468" stroke="#1B1E22" stroke-width="1"/>
+  <text x="715.1" y="490" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">400</text>
+  <line x1="813.4" y1="96" x2="813.4" y2="468" stroke="#1B1E22" stroke-width="1"/>
+  <text x="813.4" y="490" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">500</text>
+  <line x1="911.7" y1="96" x2="911.7" y2="468" stroke="#1B1E22" stroke-width="1"/>
+  <text x="911.7" y="490" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">600</text>
+  <line x1="1010.0" y1="96" x2="1010.0" y2="468" stroke="#1B1E22" stroke-width="1"/>
+  <text x="1010.0" y="490" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">700</text>
+  <text x="304" y="116" text-anchor="end" class="s" font-size="13" font-weight="600" fill="#F4F6F8">seppia v0.6.4 cu134</text>
+  <text x="304" y="132" text-anchor="end" class="m" font-size="9.8" fill="#6B7280">stock UD-IQ4_XS + DFlash2, seal2 512K</text>
+  <rect x="322" y="102" width="629.9" height="15" rx="4" fill="#D6403A"/>
+  <text x="959.9" y="114" class="m" font-size="11.5" font-weight="600" fill="#F4F6F8">640.9</text>
+  <rect x="322" y="122" width="467.3" height="15" rx="4" fill="#4A5058"/>
+  <text x="797.3" y="134" class="m" font-size="11.5" fill="#9AA1AB">475.4</text>
+  <text x="304" y="178" text-anchor="end" class="s" font-size="13" font-weight="600" fill="#F4F6F8">seppia v0.6.3</text>
+  <text x="304" y="194" text-anchor="end" class="m" font-size="9.8" fill="#6B7280">Unbound IQ4_XS + DFlash2, int8 262K</text>
+  <rect x="322" y="164" width="555.3" height="15" rx="4" fill="#D6403A"/>
+  <text x="885.3" y="176" class="m" font-size="11.5" font-weight="600" fill="#F4F6F8">565.0</text>
+  <rect x="322" y="184" width="498.9" height="15" rx="4" fill="#4A5058"/>
+  <text x="828.9" y="196" class="m" font-size="11.5" fill="#9AA1AB">507.6</text>
+  <text x="304" y="240" text-anchor="end" class="s" font-size="13" font-weight="600" fill="#F4F6F8">seppia v0.6.3</text>
+  <text x="304" y="256" text-anchor="end" class="m" font-size="9.8" fill="#6B7280">Unbound IQ4_XS + DFlash2, seal2 512K</text>
+  <rect x="322" y="226" width="530.7" height="15" rx="4" fill="#D6403A"/>
+  <text x="860.7" y="238" class="m" font-size="11.5" font-weight="600" fill="#F4F6F8">540.0</text>
+  <rect x="322" y="246" width="432.2" height="15" rx="4" fill="#4A5058"/>
+  <text x="762.2" y="258" class="m" font-size="11.5" fill="#9AA1AB">439.7</text>
+  <text x="304" y="302" text-anchor="end" class="s" font-size="13" font-weight="600" fill="#F4F6F8">Strata fork</text>
+  <text x="304" y="318" text-anchor="end" class="m" font-size="9.8" fill="#6B7280">Unbound IQ3_XXS + DFlash2</text>
+  <rect x="322" y="288" width="391.2" height="15" rx="4" fill="#D6403A"/>
+  <text x="721.2" y="300" class="m" font-size="11.5" font-weight="600" fill="#F4F6F8">398.0</text>
+  <rect x="322" y="308" width="397.6" height="15" rx="4" fill="#4A5058"/>
+  <text x="727.6" y="320" class="m" font-size="11.5" fill="#9AA1AB">404.5</text>
+  <text x="304" y="364" text-anchor="end" class="s" font-size="13" font-weight="600" fill="#F4F6F8">llama.cpp b13004</text>
+  <text x="304" y="380" text-anchor="end" class="m" font-size="9.8" fill="#6B7280">Unbound IQ3_XXS, MTP n=4</text>
+  <rect x="322" y="350" width="209.3" height="15" rx="4" fill="#D6403A"/>
+  <text x="539.3" y="362" class="m" font-size="11.5" font-weight="600" fill="#F4F6F8">213.0</text>
+  <rect x="322" y="370" width="218.2" height="15" rx="4" fill="#4A5058"/>
+  <text x="548.2" y="382" class="m" font-size="11.5" fill="#9AA1AB">222.0</text>
+  <text x="304" y="426" text-anchor="end" class="s" font-size="13" font-weight="600" fill="#F4F6F8">Maya v1.2.8</text>
+  <text x="304" y="442" text-anchor="end" class="m" font-size="9.8" fill="#6B7280">stock UD-IQ4_XS, auto draft</text>
+  <rect x="322" y="412" width="152.3" height="15" rx="4" fill="#D6403A"/>
+  <text x="482.3" y="424" class="m" font-size="11.5" font-weight="600" fill="#F4F6F8">155.0</text>
+  <rect x="322" y="432" width="125.8" height="15" rx="4" fill="#4A5058"/>
+  <text x="455.8" y="444" class="m" font-size="11.5" fill="#9AA1AB">128.0</text>
 </svg>

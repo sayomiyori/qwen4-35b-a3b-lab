@@ -13,14 +13,14 @@
 </p>
 
 <p>
-  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="565 tok/s: single-GPU short code decode" width="260" /></a>
-  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="507.6 tok/s: single-GPU long code decode" width="260" /></a>
-  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="829.5 tok/s aggregate over 8 agents, about 104 tok/s each" width="260" /></a>
+  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="641 tok/s: single-GPU short code decode" width="260" /></a>
+  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="475 tok/s: single-GPU long code decode (507.6 on the uncensored set)" width="260" /></a>
+  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="1,314 tok/s aggregate over 8 agents, about 164 tok/s each" width="260" /></a>
 </p>
 
 <p>
-  <a href="assets/dashboard/badge-prefill.svg"><img src="assets/dashboard/badge-prefill.svg" alt="7,688 tok/s prefill at 100K context" width="260" /></a>
-  <a href="assets/dashboard/badge-context.svg"><img src="assets/dashboard/badge-context.svg" alt="512K deepest stable context" width="260" /></a>
+  <a href="assets/dashboard/badge-prefill.svg"><img src="assets/dashboard/badge-prefill.svg" alt="7,688 tok/s peak prefill at 100K (6,767 on the 512K profile)" width="260" /></a>
+  <a href="assets/dashboard/badge-context.svg"><img src="assets/dashboard/badge-context.svg" alt="1M verified context, 974K needles recalled" width="260" /></a>
   <a href="assets/dashboard/badge-prefix-cache.svg"><img src="assets/dashboard/badge-prefix-cache.svg" alt="0.00 s prefix-cache time to first token" width="260" /></a>
 </p>
 
@@ -43,7 +43,7 @@
 
 Two days of benchmarking **Qwen4-35B-A3B** (35B MoE, ~3B active parameters, 20B n-gram table on NVMe/RAM) on my **3× RTX 3090 (72 GiB VRAM, `sm_86`, no NVLink)** + **AMD EPYC 7543** + **503 GiB RAM** box across five engines actually measured here (seppia, Strata, llama.cpp, Maya, vLLM — seven reviewed in total) and five weight/drafter sets, with every launch flag recorded.
 
-Only own one card? Start with [**Qwen4-35B-A3B on a single RTX 3090**](docs/single-rtx-3090-benchmarks.md) — 565 tok/s decode, 512K context, 20.6 GiB VRAM, same commands.
+Only own one card? Start with [**Qwen4-35B-A3B on a single RTX 3090**](docs/single-rtx-3090-benchmarks.md) — 641 tok/s decode, 512K context (1M verified), 23.4 GiB VRAM, same commands.
 
 Every number below was measured on this server. Unverified or unstable regimes — **1M context on `int8` KV** (crashes during generation; `seal2` holds 1M with 2/2 needles), **HumanEval**, and third-party **1,039 tok/s** claims that did not reproduce on their own harness — are marked as limits rather than capabilities.
 
@@ -56,16 +56,16 @@ Single-stream speed on one RTX 3090 tops out at **640.9 tok/s** on the 512K prof
 | Workload | Best on this box | Engine &amp; layout |
 | :--- | ---: | :--- |
 | Single stream, short code, **512K profile** | **640.9 tok/s** | `seppia` v0.6.4 `cu134`, stock `UD-IQ4_XS` + `DFlash2` ([tuning](docs/seppia-512k-tuning.md)) |
-| Single stream, short code (600 tok) | **565 tok/s** | `seppia`, 1 card (`Unbound IQ4_XS` + `DFlash2`, `int8`/262K) |
+| Single stream, short code (600 tok), uncensored set | **565 tok/s** | `seppia`, 1 card (`Unbound IQ4_XS` + `DFlash2`, `int8`/262K) |
 | Single stream, long code (8.9K B-tree out) | **475.4 tok/s** (507.6 on the uncensored set) | `seppia`, 1 card, 512K profile |
-| Single stream, free text | **205–230 tok/s** | `seppia` / `Maya` / `Strata` |
+| Single stream, free text | **251.3 tok/s** | `seppia` / `Maya` / `Strata` |
 | 4 agents at once | **559.5 tok/s** (557.6 @256K) | `Strata` fork, 3 cards, `--batch 4` (~140/agent) |
-| 8 agents at once | **829.5 tok/s** (×2.04) | `Strata` fork, 3 cards, `--batch 8` (~104/agent) |
+| 8 agents at once | **1,313.5 tok/s** (×2.86 over one card) | `QEngine` TP3, 3 cards, 262K (~164/agent); `Strata` split gives 829.5 |
 | 3 cards, tensor parallel | **458.7 tok/s** single stream · **1,611 tok/s** @16 streams | `QEngine` TP3, 262K, `MTP` drafts ([page](docs/multi-card-3x3090.md)) |
 | 24 streams on 2 cards | **1,697.4 tok/s** | `vLLM` PP2, 24 slots, 8K ctx, W4A16 (~71/stream) |
 | Prefill at 100K prompt | **7,688 tok/s** | `seppia` (1 card, `int8` KV) |
-| Decode at 100K depth | **185 tok/s** (2/2 needles) | `seppia` (1 card) |
-| Deepest stable context | **512K** (487K needle 2/2) | `seppia` (**177 tok/s**), `Strata` (133 tok/s) |
+| Decode at 100K depth | **246 tok/s** on real text (209 on a synthetic needle) | `seppia` (1 card) |
+| Deepest verified context | **1M** (974K needle 2/2) | `seppia` (**136 tok/s**, 636 on short code), `Strata` (512K, 133) |
 | Prefix-cache hit (5,098 tok repeated) | **TTFT 0.00 s** (255×) | `seppia` (`0.61 s → 0.00 s`) |
 | Refusals on uncensored weights | **0 / 10** | `Unbound v1.1` on all tested engines |
 | Code compiles (Python B-tree + 6 test suites) | **pass (7/7 panel)** | Every engine tested |
@@ -100,7 +100,7 @@ Stock `llama.cpp` without MTP runs at **110–134 tok/s** on this box; enabling 
 ### 2. Multi-card batch scaling and context depth
 
 <p align="center">
-  <a href="assets/dashboard/chart-scaling-multi-gpu.svg"><img src="assets/dashboard/chart-scaling-multi-gpu.svg" alt="Line chart: aggregate throughput at 1, 4 and 8 streams for four Strata configurations, topping out at 829.5 tok/s over 8 streams, about 104 tok/s per agent" width="100%" /></a>
+  <a href="assets/dashboard/chart-scaling-multi-gpu.svg"><img src="assets/dashboard/chart-scaling-multi-gpu.svg" alt="Line chart: aggregate throughput at 1, 4, 8, 16 and 24 streams - QEngine TP3 tops out at 1,611 tok/s over 16 streams, about 101 per agent" width="100%" /></a>
 </p>
 
 #### Batch slots and 3-card PCIe layer split (`Strata` `--batch N --layer-split auto`)
@@ -111,6 +111,7 @@ Stock `llama.cpp` without MTP runs at **110–134 tok/s** on this box; enabling 
 | 1 card, `--batch 4` (HBM wall) | 346.3 | 416.5 | 431.8 |
 | 3 cards, `--batch 4` (layer split, `MTP`) | 173.8 | **559.5** | 585.1 |
 | 3 cards, `--batch 8` (layer split, `MTP`) | 173.5 | 560.6 | **829.5** |
+| 3 cards, **`QEngine` TP3** (tensor parallel, `MTP`) | **458.7** | **935.1** | **1,313.5** |
 
 Context length costs VRAM, not throughput (`Strata`, 3 cards, `--batch 4`):
 
@@ -125,16 +126,20 @@ Four parallel agents with a **256K working history** hold **557.6 tok/s** (~140 
 #### Long-context depth (1× RTX 3090, `int8` KV, two needles at 25% and 75%)
 
 <p align="center">
-  <a href="assets/dashboard/chart-long-context.svg"><img src="assets/dashboard/chart-long-context.svg" alt="Chart: prefill and decode at depth — 7,688 tok/s prefill and 185 tok/s decode at 100K on seppia, 5,129 and 177 at 487K, 3,265 and 133 on Strata" width="100%" /></a>
+  <a href="assets/dashboard/chart-long-context.svg"><img src="assets/dashboard/chart-long-context.svg" alt="Chart: prefill and decode at depth — 7,315 tok/s prefill and 203 decode at 32K, 6,767 and 246 on real text at 132K, 5,478 and 231 at 484K, 3,265 and 133 on Strata" width="100%" /></a>
 </p>
 
 | Depth &amp; engine | Prefill | Decode | Needles | VRAM |
 | :--- | ---: | ---: | :---: | ---: |
-| 100K (`seppia`, `IQ4_XS`) | **7,688 tok/s** | **185 tok/s** | 2/2 | ~20.6 GiB |
-| 487K (`seppia`, 512K window) | **5,129 tok/s** | **177 tok/s** | 2/2 | 20.6 GiB |
+| 32K (`seppia`, `seal2`/512K) | 7,315 tok/s | 203 tok/s | - | 21.7 GiB |
+| 100K, synthetic needle | **7,069 tok/s** | 209 tok/s | 2/2 | 21.7 GiB |
+| **132K, real text** | 6,767 tok/s | **246 tok/s** | - | 21.7 GiB |
+| **484K, real text** | 5,478 tok/s | **231 tok/s** | - | 21.7 GiB |
+| 487K, synthetic needle | 5,270 tok/s | 179 tok/s | 2/2 | 21.7 GiB |
+| 974K, 1M window | 3,828 tok/s | 136 tok/s | 2/2 | 23.4 GiB |
 | 487K (`Strata`, 512K window) | 3,265 tok/s | 133 tok/s | 2/2 | 22.3 GiB |
 
-Decode barely drops from 100K to 487K on `seppia` (**185 → 177 tok/s**). `llama.cpp` cannot boot 512K on 24 GiB because KV does not fit beside 20.5 GB of weights.
+Decode barely drops from 132K to 484K on real text (**246 → 231 tok/s**, -6%). The synthetic needle prompt reads lower on both ends (209 → 179) because a block drafter has nothing to copy in word salad; use the real-text row when quoting depth speed. `llama.cpp` cannot boot 512K on 24 GiB because KV does not fit beside 20.5 GB of weights.
 
 ---
 
@@ -327,7 +332,7 @@ CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-Unbound-IQ4_XS-00001-of-00002.
   --drafter dflash2 --drafter-path ./dflash2-radix \
   --quant kv=int8 --embed-host --ctx 262144 --port 8003
 
-# 8 agents at once: Strata across 3x RTX 3090 with batch slots (829.5 tok/s aggregate)
+# 8 agents at once: QEngine tensor parallel across 3x RTX 3090 (1,313.5 tok/s aggregate)
 CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
   --native unbound/unbound-trunk40.gguf --kv int8 --max-context 262144 \
   --layer-split auto --batch 8 --batch-groups auto --spec 8 \
@@ -360,7 +365,7 @@ Read before quoting any figure above:
 
 | Document | Scope |
 | :--- | :--- |
-| [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Everything on **one** 3090: 565 tok/s, 512K context, exact flags, VRAM math |
+| [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Everything on **one** 3090: 641 tok/s, 512K context, exact flags, VRAM math |
 | [`docs/faq.md`](docs/faq.md) | Short answers: does it fit in 24 GB, which engine, DFlash2 vs MTP, no NVLink, 8 agents, which quant |
 | [`docs/stages.md`](docs/stages.md) | Chronological 21-stage log with every run, fix, and caveat |
 | [`docs/engines.md`](docs/engines.md) | 6 tested engines + 7 reviewed projects: versions, flags, limits |

@@ -34,7 +34,7 @@ If a command in this file names a path under `/srv/models/...`, that is the auth
 
 | Port | Engine | Weights | Cards | Context |
 |---:|---|---|---|---:|
-| 8003 | seppia | Unbound v1.1 IQ4_XS + DFlash2 | 0 | 262 144 |
+| 8003 | seppia (main `cu134`) | stock `UD-IQ4_XS` + DFlash2 | 0 | 524 288 |
 | 8095 | Strata | Unbound v1.1 IQ3_XXS | 2 (512K) / 0,1,2 (batch) | 524 288 or 262 144 |
 
 Day-to-day state is both servers up: seppia on GPU 0, Strata 512K on GPU 2, GPU 1 free.
@@ -50,7 +50,7 @@ export CUDA_VISIBLE_DEVICES=0
 
 ./bin/seppia serve /srv/models/weights/coding/unbound/IQ4_XS/Qwen4-35B-A3B-Unbound-IQ4_XS-00001-of-00002.gguf \
   --drafter dflash2 --drafter-path /srv/models/weights/coding/dflash2-radix \
-  --quant kv=int8 --embed-host --ctx 262144 --port 8003
+  --quant kv=seal2 --embed-host --ctx 524288 --port 8003
 ```
 
 The Unbound IQ4_XS set ships as two shards; the second is the engram table and must sit beside the first with the `-00002-of-00002` name (a symlink is enough).
@@ -82,7 +82,7 @@ The config carries the engine arguments; `unbound-v1.json` is the 262K variant.
 BATCH=8 CTX=262144 bash /srv/models/strata-build/start-3gpu-batch.sh
 ```
 
-That launcher stops everything on 8003 and 8095, rewrites `--batch` and `--max-context` in `configs/unbound-3gpu-mtp.json`, and starts the engine with `CUDA_VISIBLE_DEVICES=0,1,2`. Measured with it: **829.5 tok/s over 8 streams**, **559.5 over 4**.
+That launcher stops everything on 8003 and 8095, rewrites `--batch` and `--max-context` in `configs/unbound-3gpu-mtp.json`, and starts the engine with `CUDA_VISIBLE_DEVICES=0,1,2`. Measured with it: **829.5 tok/s over 8 streams**, **559.5 over 4**. Tensor parallel on the same three cards beats it - `QEngine` TP3 gives **1,313.5** over 8 and **458.7** on a single stream.
 
 Rules that are easy to get wrong:
 

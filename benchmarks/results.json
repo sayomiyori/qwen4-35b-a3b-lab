@@ -2,7 +2,7 @@
   "_meta": {
     "repo": "https://github.com/sayomiyori/qwen4-35b-a3b-lab",
     "author": "sayomiyori",
-    "measured": "2026-12-08 / 2026-12-09",
+    "measured": "2026-12-08 / 2026-12-10",
     "description": "Machine-readable copy of the measured numbers in README.md and docs/. Every record names the engine, weights, drafter, KV type, context window and workload, because none of those can be inferred from a tok/s figure.",
     "units": {
       "decode_tps": "generated tokens per second, TTFT excluded",
@@ -53,7 +53,10 @@
       "kv": "int8",
       "context_window": 262144,
       "decode_tps": 565,
-      "ttft_ms": [50, 66],
+      "ttft_ms": [
+        50,
+        66
+      ],
       "vram_gib": null,
       "runs": 1,
       "verified": true,
@@ -73,7 +76,10 @@
       "context_window": 262144,
       "output_tokens": 10852,
       "decode_tps": 507.6,
-      "ttft_ms": [50, 66],
+      "ttft_ms": [
+        50,
+        66
+      ],
       "vram_gib": null,
       "runs": 1,
       "verified": true,
@@ -145,8 +151,14 @@
       "drafter": "none",
       "kv": "f16",
       "context_window": 32768,
-      "decode_tps": [110, 125],
-      "ttft_ms": [185, 315],
+      "decode_tps": [
+        110,
+        125
+      ],
+      "ttft_ms": [
+        185,
+        315
+      ],
       "vram_gib": 20.6,
       "runs": 3,
       "verified": true,
@@ -181,7 +193,10 @@
       "drafter": "DFlash2 (Radix pack)",
       "kv": "int8",
       "context_window": 262144,
-      "decode_tps": [205, 230],
+      "decode_tps": [
+        205,
+        230
+      ],
       "runs": 1,
       "verified": true,
       "source": "README.md#tldr"
@@ -297,7 +312,10 @@
       "engine_version": "v0.6.3 (sm_86 build)",
       "drafter": "DFlash2 (Radix pack)",
       "kv": "int8",
-      "ttft_ms": [610, 0],
+      "ttft_ms": [
+        610,
+        0
+      ],
       "cached_tokens": 5098,
       "runs": 2,
       "verified": true,
@@ -314,7 +332,10 @@
       "engine_version": "ead3842",
       "drafter": "DFlash2 (q4_0-sel4 pack)",
       "kv": "int8",
-      "ttft_ms": [1220, 60],
+      "ttft_ms": [
+        1220,
+        60
+      ],
       "cached_tokens": 5093,
       "runs": 2,
       "verified": true,
@@ -396,8 +417,15 @@
       "per_stream_tps": 139.4,
       "streams": 4,
       "aggregate": true,
-      "ttft_ms": [30, 250],
-      "vram_gib": [10.24, 10.56, 13.04],
+      "ttft_ms": [
+        30,
+        250
+      ],
+      "vram_gib": [
+        10.24,
+        10.56,
+        13.04
+      ],
       "runs": 1,
       "verified": true,
       "source": "README.md#2-multi-card-batch-scaling-and-context-depth"
@@ -415,9 +443,16 @@
       "kv": "fp8",
       "context_window": 262144,
       "decode_tps": 226.5,
-      "decode_tps_runs": [233.2, 227.5, 218.9],
+      "decode_tps_runs": [
+        233.2,
+        227.5,
+        218.9
+      ],
       "ttft_ms": 140,
-      "vram_gib": [21.05, 21.6],
+      "vram_gib": [
+        21.05,
+        21.6
+      ],
       "runs": 3,
       "verified": true,
       "source": "benchmarks/raw/logs/vllm_bench.out"
@@ -538,27 +573,178 @@
       "runs": 1,
       "verified": true,
       "source": "docs/engines.md#vllm"
+    },
+    {
+      "id": "single-3090-seppia-stock-512k-short-code-644",
+      "date": "2026-12-10",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "thread-safe LRU cache with TTL, hit metrics, unit tests (~600 tok out)",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "main 2582038 (v0.6.4 + QSA fix #94), cu134, l2_hints ON",
+      "drafter": "DFlash2 (Radix pack)",
+      "kv": "seal2",
+      "context_window": 524288,
+      "decode_tps": 644.6,
+      "ttft_ms": [
+        50,
+        70
+      ],
+      "vram_gib": 21.7,
+      "runs": 3,
+      "verified": true,
+      "source": "docs/seppia-512k-tuning.md",
+      "note": "steady-state runs 2-3; first run after boot reads ~1.5% low"
+    },
+    {
+      "id": "single-3090-seppia-stock-512k-btree-477",
+      "date": "2026-12-10",
+      "gpu_count": 1,
+      "workload": "long_code",
+      "prompt": "B-tree + ThreadSafeLRUCache + 6 unittest classes (8 946 tok out)",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "main 2582038, cu134",
+      "drafter": "DFlash2",
+      "kv": "seal2",
+      "context_window": 524288,
+      "decode_tps": 477.5,
+      "ttft_ms": [
+        70,
+        70
+      ],
+      "vram_gib": 21.7,
+      "runs": 1,
+      "verified": true,
+      "source": "docs/seppia-512k-tuning.md",
+      "note": "code compiles, 10 classes; acceptance 4.07 tokens/round"
+    },
+    {
+      "id": "single-3090-seppia-stock-depth-484k-realtext-231",
+      "date": "2026-12-10",
+      "gpu_count": 1,
+      "workload": "long_context",
+      "prompt": "484 266-token technical document (repo markdown), 300-token summary",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "v0.6.4 cu134",
+      "drafter": "DFlash2",
+      "kv": "seal2",
+      "context_window": 524288,
+      "decode_tps": 231.0,
+      "prefill_tps": 5478,
+      "ttft_ms": [
+        88245,
+        88245
+      ],
+      "vram_gib": 21.7,
+      "runs": 1,
+      "verified": true,
+      "source": "docs/seppia-512k-tuning.md",
+      "note": "acceptance 1.82; the same depth on a synthetic needle prompt reads 179 tok/s / 1.11"
+    },
+    {
+      "id": "single-3090-seppia-stock-1m-short-code-636",
+      "date": "2026-12-10",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "thread-safe LRU cache with TTL, hit metrics, unit tests (~600 tok out)",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "v0.6.4 cu134",
+      "drafter": "DFlash2",
+      "kv": "seal2",
+      "context_window": 1048576,
+      "decode_tps": 636.0,
+      "ttft_ms": [
+        50,
+        70
+      ],
+      "vram_gib": 23.4,
+      "runs": 3,
+      "verified": true,
+      "source": "benchmarks/raw/logs/stock-1m.txt",
+      "note": "ctx alone does not cost speed; depth does. B-tree 474.2, 974K needle 136 tok/s, needles 2/2"
+    },
+    {
+      "id": "three-3090-qengine-tp3-eight-streams-1314",
+      "date": "2026-12-10",
+      "gpu_count": 3,
+      "workload": "agent_batch",
+      "prompt": "8 concurrent short-code streams",
+      "weights": "bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine",
+      "engine": "QEngine",
+      "engine_version": "2.1.0 (7793da1), FLASH_PAR=tp",
+      "drafter": "MTP + prompt lookup (no DFlash2 for Qwen4)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 1313.5,
+      "per_stream_tps": 164.4,
+      "aggregate_tps": 1313.5,
+      "ttft_ms": [
+        160,
+        170
+      ],
+      "vram_gib": 21.5,
+      "runs": 1,
+      "verified": true,
+      "source": "docs/multi-card-3x3090.md",
+      "note": "1 stream 458.7, 4 streams 935.1, 16 streams 1611.0"
+    },
+    {
+      "id": "three-3090-strata-layersplit-eight-streams-829",
+      "date": "2026-12-09",
+      "gpu_count": 3,
+      "workload": "agent_batch",
+      "prompt": "8 concurrent short-code streams",
+      "weights": "Unbound IQ3_XXS",
+      "engine": "Strata fork",
+      "engine_version": "ead3842",
+      "drafter": "MTP (DFlash2 does not start under layer split)",
+      "kv": "int8",
+      "context_window": 262144,
+      "decode_tps": 829.5,
+      "per_stream_tps": 104.0,
+      "aggregate_tps": 829.5,
+      "ttft_ms": [
+        30,
+        250
+      ],
+      "vram_gib": 13.4,
+      "runs": 1,
+      "verified": true,
+      "source": "README.md#benchmarks",
+      "note": "same three cards; tensor parallel on the same hardware gives 1313.5"
     }
   ],
   "claims_reviewed_not_reproduced": [
     {
       "project": "alesha-pro/Strata",
       "claim": "1 039 tok/s solo on one RTX 3090",
-      "measured_here": [404.5, 553.9],
+      "measured_here": [
+        404.5,
+        553.9
+      ],
       "verdict": "not reproducible, including on the claimant's own c1json harness",
       "source": "docs/repos.md, docs/stages.md stage 20"
     },
     {
       "project": "syv-ai/HyperQwen (conc)",
       "claim": "2 820 tok/s over 96 concurrent requests",
-      "measured_here": [829.5],
+      "measured_here": [
+        829.5
+      ],
       "verdict": "3.4x slower here; my peak is 8 streams, not 96",
       "source": "docs/repos.md"
     },
     {
       "project": "sfumato-ai/seppia",
       "claim": "code 430.5 tok/s, prefill 7 976 tok/s",
-      "measured_here": [507.6, 7688],
+      "measured_here": [
+        507.6,
+        7688
+      ],
       "verdict": "higher on decode, parity on prefill",
       "source": "README.md#claims-vs-measured"
     }

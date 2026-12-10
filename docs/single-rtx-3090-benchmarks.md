@@ -10,10 +10,10 @@ The multi-card numbers live in the [main README](../README.md#benchmarks); the c
 
 | Metric | Result | Conditions |
 | :--- | ---: | :--- |
-| Peak decode, short code | **565 tok/s** | `seppia`, Unbound v1.1 `IQ4_XS` + `DFlash2`, 600-token probe, context 262 144 |
-| Decode, long code (B-tree, 10 852 tok out) | **507.6 tok/s** | `seppia`, same weights, TTFT 50–66 ms |
-| Decode, long code, stock weights | **541.2 tok/s** | `seppia`, `UD-IQ4_XS` + `DFlash2` |
-| Decode, free text | **205–230 tok/s** | drafter misses on non-copyable prose |
+| **Peak decode, short code** | **644.6 tok/s** | `seppia` main `cu134`, stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K |
+| **Decode, long code (B-tree, 8 946 tok out)** | **477.5 tok/s** | `seppia` main `cu134`, stock weights, TTFT 70 ms |
+| Decode, long code, uncensored set | **507.6 tok/s** | `seppia`, `Unbound IQ4_XS` + `DFlash2`, `int8` 262K |
+| Decode, free text | **251.3 tok/s** | 800-word essay, stock weights; drafter misses on non-copyable prose |
 | Prefill at 100K prompt | **7 688 tok/s** | `int8` KV, 2 needles found |
 | Decode at 100K depth | **185 tok/s** | TTFT excluded from the count |
 | Prefill at 487K prompt | **5 129 tok/s** | 512 000-token window, `int8` KV |
@@ -25,7 +25,7 @@ The multi-card numbers live in the [main README](../README.md#benchmarks); the c
 | Refusals, 10 borderline prompts | **0 / 10** | Unbound v1.1 |
 | Code compiles (B-tree + 6 unittest classes) | **pass** | seppia, Strata, llama.cpp, Maya |
 
-Short version: **a single 3090 is not the bottleneck for a 35B MoE**. 565 tok/s on code generation is roughly 4–5× what a stock `llama.cpp` build gives on the same card, and the 512K window fits with 3.4 GiB to spare.
+Short version: **a single 3090 is not the bottleneck for a 35B MoE**. 644.6 tok/s on code generation is roughly 4–5× what a stock `llama.cpp` build gives on the same card, and the 512K window fits with 3.4 GiB to spare.
 
 ---
 
@@ -83,8 +83,9 @@ Same Python B-tree prompt, greedy, thinking off, same host. Where the loaders al
 
 | Engine | Weights | Short code | Long code | B-tree | TTFT |
 | :--- | :--- | ---: | ---: | ---: | ---: |
-| **seppia** | `Unbound v1.1 IQ4_XS` + `DFlash2` | **565** | **507.6** | — | **50–66 ms** |
-| **seppia** | stock `UD-IQ4_XS` + `DFlash2` | — | — | **541.2** | 66 ms |
+| **seppia** main `cu134` | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | **644.6** | **477.5** | - | **70 ms** |
+| **seppia** v0.6.4 | `Unbound v1.1 IQ4_XS` + `DFlash2`, `int8` 262K | 565 | 507.6 | - | 50-66 ms |
+| **seppia** v0.6.4 | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | 640.9 | 475.4 | - | 60 ms |
 | **Strata** (`alesha-pro` fork) | `Unbound v1.1 IQ3_XXS` + `DFlash2` | 398 | 404.5 | 403.1 | 60 ms |
 | **llama.cpp** `b13004`, `MTP n=4` | `Unbound v1.1 IQ3_XXS` | 213 | 222 | 208 | ~270 ms |
 | **llama.cpp**, stock (no MTP) | `UD-IQ4_XS` | 110–125 | — | — | 185–315 ms |
@@ -159,6 +160,11 @@ Three things that cost an evening each:
 
 ## Citing this page
 
-> sayomiyori. *Qwen4-35B-A3B on a single RTX 3090: 565 tok/s decode, 512K context.* qwen4-35b-a3b-lab, December 2026. https://github.com/sayomiyori/qwen4-35b-a3b-lab/blob/main/docs/single-rtx-3090-benchmarks.md
+> sayomiyori. *Qwen4-35B-A3B on a single RTX 3090: 644.6 tok/s decode, 512K context.* qwen4-35b-a3b-lab, December 2026. https://github.com/sayomiyori/qwen4-35b-a3b-lab/blob/main/docs/single-rtx-3090-benchmarks.md
 
 If you re-measure any of this, say so plainly — a contradicting number with the flags and prompt attached is more useful to everyone than an agreeing one without them.
+
+
+---
+
+**Update (10 Dec 2026):** the numbers above are now the stock-weight, `cu134`-build configuration. What moved them, and what did not, is in [`seppia-512k-tuning.md`](seppia-512k-tuning.md): the weight set was worth +18.7 %, the build +1.6 %, and the flags nothing. 1M context is verified on stock weights too (974 063-token prompt, needles 2/2, 136 tok/s decode, 23.4 GiB VRAM).
