@@ -4,6 +4,8 @@ Measured 10 December 2026 on GPU1 of the 3× 3090 box, while the production sepp
 
 The result is short and it is not what the flags suggested.
 
+**Read the Δ column, not the absolute value.** The absolute figures on this page are the v0.6.4 `cu134` runs 2-5 mean (**640.9** short code, **475.4** B-tree). The headline in the README and in [`benchmarks/results.json`](../benchmarks/results.json) is the later steady-state pair on the same build, **644.6 / 477.5**; the two differ by under 1 %.
+
 ---
 
 ## The two builds

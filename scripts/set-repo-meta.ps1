@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 $repo = "sayomiyori/qwen4-35b-a3b-lab"
 
 $description = @"
-One RTX 3090, 644 tok/s code generation. 1M context verified on 24 GB. 1,314 tok/s across 8 agents on three cards. Qwen4-35B-A3B (35B MoE) benchmarked across seppia, Strata, llama.cpp, vLLM and QEngine - every flag, every dead end, reproducible on Linux.
+One RTX 3090, 644 tok/s code generation (steady state, seal2 512K). 1M context on seal2, 512K stable on int8 KV. 1,314 tok/s across 8 agents on three cards (QEngine TP3). Qwen4-35B-A3B (35B MoE) benchmarked across seppia, Strata, llama.cpp, vLLM and QEngine - every flag, every dead end, reproducible on Linux.
 "@
 $description = ($description -replace "\s+", " ").Trim()
 

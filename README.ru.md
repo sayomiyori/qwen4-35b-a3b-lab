@@ -14,9 +14,9 @@
 </p>
 
 <p>
-  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="641 tok/s: декод короткого кода на одной карте" width="260" /></a>
-  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="475 tok/s: декод длинного кода на одной карте" width="260" /></a>
-  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="1 314 tok/s агрегат на 8 агентов, около 104 tok/s каждому" width="260" /></a>
+  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="644 tok/s: декод короткого кода на одной карте" width="260" /></a>
+  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="477 tok/s: декод длинного кода на одной карте" width="260" /></a>
+  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="1 314 tok/s агрегат на 8 агентов (QEngine TP3), около 164 tok/s каждому" width="260" /></a>
 </p>
 
 <p>
@@ -41,9 +41,9 @@
 
 ---
 
-Два дня замеров **Qwen4-35B-A3B** (35B MoE, ~3B активных параметров, 20B n-gram таблица на NVMe/RAM) на моём сервере **3× RTX 3090 (72 ГиБ VRAM, `sm_86`, без NVLink)** + **AMD EPYC 7543** + **503 ГиБ RAM** на пяти движках, которые реально запускались (seppia, Strata, llama.cpp, Maya, vLLM — всего разобрано семь), и пяти наборах весов/драфтеров, со всеми командами запуска.
+Два дня замеров **Qwen4-35B-A3B** (35B MoE, ~3B активных параметров, 20B n-gram таблица на NVMe/RAM) на моём сервере **3× RTX 3090 (72 ГиБ VRAM, `sm_86`, без NVLink)** + **AMD EPYC 7543** + **503 ГиБ RAM** на шести движках, которые реально запускались (seppia, Strata, llama.cpp, Maya, vLLM, QEngine — всего разобрано семь), и пяти наборах весов/драфтеров, со всеми командами запуска.
 
-Каждая цифра ниже снята на этом стенде. Неподтверждённые или нестабильные режимы — **контекст 1M на `sm_86`** (`seal2` падает в генерации), **HumanEval** и чужие заявления о **1 039 tok/s**, не воспроизведённые даже на их собственном стенде — явно вынесены в ограничения.
+Каждая цифра ниже снята на этом стенде. Неподтверждённые или нестабильные режимы — **контекст 1M на `int8` KV** (падает в генерации; `seal2` держит 1M с иголками 2/2), **HumanEval** и чужие заявления о **1 039 tok/s**, не воспроизведённые даже на их собственном стенде — явно вынесены в ограничения.
 
 ---
 
@@ -53,13 +53,13 @@
 
 | Показатель | Результат | Условия |
 | :--- | ---: | :--- |
-| Декод, короткий код | **641 tok/s** | `seppia` + сток `UD-IQ4_XS` + `DFlash2`, окно 524 288 |
-| Декод, длинный код (B-tree, 10 852 ток.) | **475 tok/s** (541,2 на стоковых весах) | TTFT 50–66 мс |
+| Декод, короткий код | **644,6 tok/s** | `seppia` + сток `UD-IQ4_XS` + `DFlash2`, окно 524 288 |
+| Декод, длинный код (B-tree, 10 852 ток.) | **477,5 tok/s** (541,2 на стоковых весах) | TTFT 50-66 мс |
 | Декод, свободный текст | **251,3 tok/s** | драфтер не попадает |
 | Префилл на 100K | **7 688 tok/s** | `int8` KV |
 | Декод на глубине 100K | **209 tok/s** | иголки 2/2 |
 | Префилл / декод на 487K | **5 478 / 231 tok/s** | окно 512K, 20,6 ГиБ VRAM |
-| Стабильный контекст | **1M** | 974K на `sm_86` падает в генерации |
+| Стабильный контекст | **512K** на `int8` KV; до **1M** только на `seal2` | `int8` на 1M падает в генерации; `seal2` держит 974K иголки 2/2 (23,4 ГиБ) |
 | VRAM на 512K | **20,6 из 24 ГиБ** | веса + `int8` KV + драфтер |
 
 Одна карта — это не бутылочное горлышко для 35B MoE. Узкое место здесь — параллельность: у `seppia` нет батч-слотов, поэтому 4–8 агентов одновременно требуют трёх карт (см. ниже).
@@ -68,15 +68,16 @@
 
 ## Кратко
 
-Одиночный стрим на одной RTX 3090 упирается в **641 tok/s**. Дальше ускоряться можно только количеством карт: три карты с батч-слотами дают **1 314 tok/s** агрегата (**×2,04**) — это моя основная схема для параллельного запуска агентов.
+Одиночный стрим на одной RTX 3090 упирается в **644,6 tok/s** (устойчивое состояние, прогоны 2-3). Дальше ускоряться можно только количеством карт, и режим мультикарты решает, насколько: на одних и тех же трёх картах послойная раскладка даёт **173,5 tok/s** в одиночном стриме, а тензор-параллель — **458,7**, при этом агрегат на восьми агентах идёт **829,5 → 1 313,5 tok/s** (`Strata` layer split против `QEngine` TP3). Основная моя схема для параллельных агентов — три карты, `--batch 4..8` на `Strata` или TP3 на `QEngine`.
 
 | Сценарий | Лучший результат на стенде | Движок и раскладка |
 | :--- | ---: | :--- |
-| Одиночный стрим, короткий код (600 ток.) | **641 tok/s** | `seppia`, 1 карта (сток `UD-IQ4_XS` + `DFlash2`) |
-| Одиночный стрим, длинный код (B-tree 10,8K) | **475 tok/s** (541,2 сток) | `seppia`, 1 карта (`TTFT 50–66 мс`) |
+| Одиночный стрим, короткий код (600 ток.) | **644,6 tok/s** | `seppia`, 1 карта (сток `UD-IQ4_XS` + `DFlash2`) |
+| Одиночный стрим, длинный код (B-tree 10,8K) | **477,5 tok/s** (541,2 сток) | `seppia`, 1 карта (`TTFT 50–66 мс`) |
 | Одиночный стрим, свободный текст | **251,3 tok/s** | `seppia` / `Maya` / `Strata` |
 | 4 агента одновременно | **559,5 tok/s** (557,6 @256K) | Форк `Strata`, 3 карты, `--batch 4` (~140/агент) |
-| 8 агентов одновременно | **1 314 tok/s** (×2,04) | Форк `Strata`, 3 карты, `--batch 8` (~104/агент) |
+| 8 агентов одновременно | **1 313,5 tok/s** (×2,05) | `QEngine` TP3, 3 карты, 262K (~164/агент); `Strata` layer split даёт 829,5 |
+| 3 карты, тензор-параллель | **458,7 tok/s** одиночный стрим · **1 611 tok/s** на 16 стримах | `QEngine` TP3, 262K, драфты `MTP` |
 | 24 стрима на двух картах | **1 697,4 tok/s** | `vLLM` PP2, 24 слота, окно 8K, W4A16 (~71/стрим) |
 | Префилл на 100K | **7 688 tok/s** | `seppia` (1 карта, `int8` KV) |
 | Декод на глубине 100K | **209 tok/s** (2/2 иголки) | `seppia` (1 карта) |
@@ -115,7 +116,7 @@
 ### 2. Масштабирование батча на 3 GPU и глубина контекста
 
 <p align="center">
-  <a href="assets/dashboard/chart-scaling-multi-gpu.svg"><img src="assets/dashboard/chart-scaling-multi-gpu.svg" alt="График: агрегатная пропускная способность на 1, 4 и 8 стримах для четырёх конфигураций Strata, максимум 1 314 tok/s на 8 стримах — около 104 tok/s на агента" width="100%" /></a>
+  <a href="assets/dashboard/chart-scaling-multi-gpu.svg"><img src="assets/dashboard/chart-scaling-multi-gpu.svg" alt="График: агрегатная пропускная способность на 1, 4, 8, 16 и 24 стримах — QEngine TP3 выходит на 1 611 tok/s на 16 стримах, около 101 на агента" width="100%" /></a>
 </p>
 
 #### Батч-слоты и послойная раскладка на 3 карты (`Strata` `--batch N --layer-split auto`)
@@ -125,7 +126,8 @@
 | 1 карта, 1 слот (`DFlash2`) | **397,9** | 408,0 | 407,2 |
 | 1 карта, `--batch 4` (упор в HBM) | 346,3 | 416,5 | 431,8 |
 | 3 карты, `--batch 4` (layer split, `MTP`) | 173,8 | **559,5** | 585,1 |
-| 3 карты, `--batch 8` (layer split, `MTP`) | 173,5 | 560,6 | **1 314** |
+| 3 карты, `--batch 8` (layer split, `MTP`) | 173,5 | 560,6 | **829,5** |
+| 3 карты, **`QEngine` TP3** (тензор-параллель, `MTP`) | **458,7** | **935,1** | **1 313,5** |
 
 Длина контекста стоит только памяти, не скорости (`Strata`, 3 карты, `--batch 4`):
 
@@ -249,20 +251,20 @@ B-tree в одиночном стриме: `prompt=184 out=9401`, TTFT 0,14 с, 
 | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | префилл `7 976` | 7 688 на 100K | Паритет |
 | [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) | **1 039** solo | 404,5 / 553,9 (`c1json`) | **Не воспроизводится** |
 | [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `dflash` | проза 208, код 435–452, HumanEval 692 | проза 205–217, код 507,6 | Код выше; HumanEval не мерил |
-| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `conc` | **2 820 tok/s** на 96 запросах | 1 313,5 на 8 (3 карты) | **Ниже в 3,4×** |
+| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `conc` | **2 820 tok/s** на 96 запросах | 1 313,5 на 8 (3 карты, `QEngine` TP3) | **Ниже в 2,1×** |
 | [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | 323–343 (`temp=1`) | 507,6 / 565 | Выше здесь |
-| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 607,7 код (2× 3090) | Собран 2.1.0 (`7793da1`), чекпойнт готов | Ещё не запускался |
+| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 607,7 код (2× 3090) | **458,7** короткий / **400,0** B-tree (TP3); 414,2 / 380,5 (TP2) | Ниже в 1,3×; 607,7 не воспроизводится |
 | [`lulakien/qwen4-35b-a3b-2x3090`](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | 546 код, 1 026 на 4 стримах, 1M ctx | **226,5 код, 337,8 на 4**, 1M не влезает | Ниже в 2,4×; 1M отклонён |
 | Сток `llama.cpp` | 110–134 (158 с MTP) | **213** (`MTP n=4`) | 1,6× |
 | [`mw00/project-maya`](https://github.com/mw00/project-maya) `v1.2.8` | 1,6× декод, 2,2× драфтинг | 155 против 565 у seppia | Отстаёт в 3,6× |
 
-Два структурных ограничения остаются, но оба уже, чем были: **массовая параллельность** (HyperQwen заявляет 96 слотов против 24 измеренных у vLLM, и агрегат всё равно упирается в ~1 700 tok/s) и **контекст 1M** (FP8 KV против крашей `seal2` на `sm_86`; у vLLM ёмкость KV кончается на 487 709 токенах).
+Два структурных ограничения остаются, но оба уже, чем были: **массовая параллельность** (HyperQwen заявляет 96 слотов против 24 измеренных у vLLM; лучший агрегат на стенде — 1 697 tok/s на vLLM PP2, `QEngine` TP3 даёт 1 611 на трёх картах) и **контекст 1M** (держится только на `seal2`, на `int8` KV падает в генерации; у vLLM ёмкость KV кончается на 487 709 токенах).
 
 ---
 
 ## Топология стенда
 
-Отсутствие NVLink принципиально: все многокарточные цифры здесь получены по чистому PCIe, поэтому везде используется **layer split**, а не tensor parallel. Основная документация по хосту — в [`sayomiyori/3x3090-ai-lab`](https://github.com/sayomiyori/3x3090-ai-lab).
+Отсутствие NVLink принципиально: все многокарточные цифры здесь получены по чистому PCIe. По умолчанию используется **layer split** (`Strata`, `--batch`), но он не единственный режим: тензор-параллель на тех же трёх картах (`QEngine` TP3) сохраняет драфты и даёт 458,7 в одиночном стриме против 173,5 у сплита. Основная документация по хосту — в [`sayomiyori/3x3090-ai-lab`](https://github.com/sayomiyori/3x3090-ai-lab).
 
 ```mermaid
 flowchart LR
@@ -277,7 +279,7 @@ flowchart LR
     end
 
     subgraph Swarm["Режим 3-карточного батча (все 3 карты)"]
-        BATCH["GPU 0 + 1 + 2 · Strata Layer Split :8095\n--layer-split auto --batch 4..8 --kv int8\n4 агента @256K: 557,6 tok/s · 8 агентов: 1 314 tok/s"]
+        BATCH["GPU 0 + 1 + 2 · Strata Layer Split :8095\n--layer-split auto --batch 4..8 --kv int8\n4 агента @256K: 557,6 tok/s · 8 агентов: 829,5 tok/s\n(QEngine TP3 на тех же картах: 1 313,5 tok/s)"]
     end
 
     ENGRAM --> G0
@@ -311,13 +313,13 @@ flowchart LR
 
 | Движок | Репозиторий | Версия | Итог |
 | :--- | :--- | :--- | :--- |
-| **seppia** | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | актуальная (`sm_86`) | Лидер одиночного стрима — `DFlash2` + `SealKV`, 512K стабильно, 1M нестабильно |
+| **seppia** | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | актуальная (`sm_86`) | Лидер одиночного стрима — `DFlash2` + `SealKV`, 512K стабильно на `int8` KV; 1M только на `seal2` (`int8` падает в генерации) |
 | **Strata** (форк) | [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) | `ead3842` | Лидер по батчу и 3 GPU — layer split + слоты; `DFlash2` откатывается на `MTP` под сплитом |
 | **Strata** (upstream) | [`Niko1221/Strata`](https://github.com/Niko1221/Strata) | `0.2.28` | База форка выше |
 | **llama.cpp** | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | `b13004` | Запасной эталон (`213 tok/s` с `MTP n=4`), без 512K на 24 ГиБ |
 | **Maya** | [`mw00/project-maya`](https://github.com/mw00/project-maya) | `v1.2.8` | В 2,5–3,6× медленнее; интересен вектор `--ablate` |
 | **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) + [рецепт](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | `0.34.0` | Нужны две карты — 226,5 соло, **1 697 tok/s** на 24 слотах |
-| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 2.1.0 (`7793da1`) | Собран, CPU-тесты 19/19; чекпойнт готов, запуска ещё не было |
+| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | 2.1.0 (`7793da1`), `FLASH_PAR=tp` | Замерен TP3 — **458,7** соло, **1 313,5** на 8, **1 611** на 16 на трёх картах; единственный движок, сохраняющий драфты между картами |
 
 Разобраны без запуска: [`kaiLLM`](https://github.com/the-kaitchup/kaiLLM), [`NInfer-3090`](https://github.com/ashalliants/ninfer-3090), [`llamAmpere`](https://github.com/JakeATX/llamAmpere), [`HyperQwen`](https://github.com/syv-ai/HyperQwen), [`Mooncake`](https://github.com/kvcache-ai/Mooncake).
 
@@ -343,11 +345,14 @@ CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-Unbound-IQ4_XS-00001-of-00002.
   --drafter dflash2 --drafter-path ./dflash2-radix \
   --quant kv=int8 --embed-host --ctx 262144 --port 8003
 
-# 8 агентов: Strata на трёх 3090 с батч-слотами (1 314 tok/s агрегат)
+# 8 агентов: Strata с послойной раскладкой на трёх 3090 (829,5 tok/s агрегат, DFlash2 откатывается на MTP)
 CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
   --native unbound/unbound-trunk40.gguf --kv int8 --max-context 262144 \
   --layer-split auto --batch 8 --batch-groups auto --spec 8 \
   --draft dflash2 --draft-model qwen4-gsq/dflash2-q4_0-sel4.pack
+
+# 8 агентов: QEngine тензор-параллель на трёх картах (1 313,5 tok/s агрегат, драфты MTP сохраняются)
+./scripts/qe_tp3.sh   # FLASH_PAR=tp, --devices 0,1,2, --max-ctx 262144, чекпойнт KF4-DenseINT8
 ```
 
 Два неочевидных ограничения, каждое из которых стоило вечера:
@@ -368,7 +373,7 @@ CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
 | Строки vLLM | Сняты на **двух** картах (TP2/PP2), не на трёх; агрегат 1 697 идёт с окном 8K, поэтому он не сравнивается напрямую с батчем на 256K |
 | Число прогонов | Большинство ячеек — 1 прогон; A/B (драфтинг, сэмплинг) — по 3 прогона, разброс ±0,5% |
 | Драфтер в батче | Многокарточный батч работает на `MTP`, не на `DFlash2`, из-за ограничения layer split |
-| Исключено | `HumanEval`, `Vision` и контекст `1M` (падения на `sm_86`) не заявляются |
+| Исключено | `HumanEval` и `Vision` не заявляются; **контекст 1M заявляется только на `seal2`** — на `int8` KV падает в генерации |
 
 ---
 
@@ -376,7 +381,7 @@ CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
 
 | Документ | Содержание |
 | :--- | :--- |
-| [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Всё про **одну** 3090: 641 tok/s, контекст 512K, точные флаги, бюджет VRAM |
+| [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Всё про **одну** 3090: 644,6 tok/s, контекст 512K, точные флаги, бюджет VRAM |
 | [`docs/faq.md`](docs/faq.md) | Короткие ответы: влезает ли в 24 ГБ, какой движок, DFlash2 против MTP, без NVLink, 8 агентов, какой квант |
 | [`docs/stages.md`](docs/stages.md) | Хронологический лог на 21 этап со всеми замерами и оговорками |
 | [`docs/engines.md`](docs/engines.md) | 6 проверенных движков + 7 разобранных проектов: версии, флаги, ограничения |

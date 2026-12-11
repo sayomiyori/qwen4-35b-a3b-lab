@@ -41,7 +41,7 @@ Two caveats worth knowing before you plan around it:
 
 ### Can Qwen4 run on 3x RTX 3090 without NVLink?
 
-Yes — every multi-card number in this repo runs over **PCIe only**. Layer split (`--layer-split auto`) beats tensor parallel here because each card keeps whole layers and the per-token all-reduce disappears; the cards do not need to talk on every token. Measured: **559.5 tok/s** over 4 streams, **829.5 tok/s** over 8 streams (×2.04 over one card), 4 agents at a 256K working history holding 557.6 tok/s.
+Yes — every multi-card number in this repo runs over **PCIe only**. Two layouts were measured on the same three cards, and the choice decides the result: layer split (`--layer-split auto`) keeps whole layers per card and drops the per-token all-reduce, which is what the batch runs use (**559.5 tok/s** over 4 streams, **829.5 tok/s** over 8, 4 agents at a 256K history holding 557.6 tok/s); tensor parallel (`QEngine` TP3, `FLASH_PAR=tp`) keeps the drafts alive across cards and gives **458.7 tok/s** on a single stream against 173.5 under a split, plus **1,313.5 tok/s** over 8 streams.
 
 The constraint is memory, not bandwidth: all three cards must be free when the split starts, or the engine drops the busy one and quietly benchmarks two. Rig layout: [main README § Rig topology](../README.md#rig-topology).
 
@@ -56,7 +56,7 @@ CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
 ```
 
 - 4 agents → **559.5 tok/s** aggregate (~140 each), TTFT < 250 ms
-- 8 agents → **829.5 tok/s** aggregate (~104 each)
+- 8 agents → **829.5 tok/s** aggregate (~104 each) on `Strata`; **1,313.5 tok/s** (~164 each) on `QEngine` TP3, which also keeps single-stream at 458.7
 - 4 agents with a **256K** history → **557.6 tok/s**, over 10 GiB free per card
 
 Context length costs VRAM, not throughput: 32K, 131K and 262K windows all measured within 2 tok/s of each other. This mode runs `MTP` (the layer-split fallback), so single-stream requests are slower than a dedicated `seppia` server. Day-to-day I keep `seppia` on GPU 0 for single-stream work and start the 3-card batch launcher only when a swarm is needed — commands in [`setup.md`](setup.md).
