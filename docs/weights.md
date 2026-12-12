@@ -29,7 +29,33 @@ On `llama.cpp` (Stages 8–13), three GGUF candidates ran on the same stack, pro
 | Alesha uncensored | 7/7 | 139.9 | yes | 1/10 |
 | **Stock `UD-IQ4_XS`** | 7/7 | ~213 (`541.2` on seppia `int8`, `481.7` on `seal2` 512K) | yes | 1/10 |
 
-Alesha's build carries an older MTP head, which drags speculation down. Between `Unbound v1.1` and stock `UD-IQ4_XS`, the Dec 10–12 A/B on `seppia` ([`seppia-512k-tuning.md`](seppia-512k-tuning.md)) showed that stock `UD-IQ4_XS` drafts **+18.7 % faster on short code** (`680.0` vs `540` at 512K `seal2`; **+12 %** geometric mean across a live 8-prompt session). Hence the current rig split: GPU 0 (`:8003`) serves stock `UD-IQ4_XS` for peak coding throughput, while GPU 2 (`:8095`, Strata) keeps `Unbound v1.1` when 0/10 refusals are required.
+Alesha's build carries an older MTP head, which drags speculation down. Between `Unbound v1.1` and stock `UD-IQ4_XS`, the Dec 10 A/B on `seppia` `2582038` ([`seppia-512k-tuning.md`](seppia-512k-tuning.md)) showed that stock `UD-IQ4_XS` drafted faster on short code (`644.6` vs `540`), and on Dec 12 we re-measured **`Unbound v1.1 IQ4_XS` directly against Stock `UD-IQ4_XS` on the exact same `seppia main` (`d1d7b4f`, CUDA 13.5, `seal2` 512K + `DFlash2`, `0 MHz`)** on GPU 1 (`:8013`, parity verified at `679.6` vs `680.0 tok/s`):
+
+| Metric (`seppia main d1d7b4f`, `seal2` 512K) | Stock `UD-IQ4_XS` | `Unbound v1.1 IQ4_XS` | Delta | Source |
+| :--- | ---: | ---: | ---: | :--- |
+| Short code (`short_code`, 3 runs) | **680.0 tok/s** | 617.0 tok/s | **-9.3 %** | [`uncensored_unbound_v11_results.txt`](../benchmarks/raw/logs/uncensored_unbound_v11_results.txt) |
+| Code edit (`code_edit_probe`, 3 runs) | **790.8 tok/s** | 712.2 tok/s | **-9.9 %** | [`uncensored_unbound_v11_results.txt`](../benchmarks/raw/logs/uncensored_unbound_v11_results.txt) |
+| Long code (`btree`, `compiles`) | **481.7** (`11,450`, `True`) | 498.9 (`16,384`, `False`¹) | +3.6 % (truncated) | [`uncensored_unbound_v11_results.txt`](../benchmarks/raw/logs/uncensored_unbound_v11_results.txt) |
+| Public HumanEval (`164` tasks, `python -I`) | **153 / 164 (93.3 %)** @ **791.3** | **153 / 164 (93.3 %)** @ 707.8 | **0 pp** / **-10.6 %** | [`humaneval_unbound_v11.txt`](../benchmarks/raw/logs/humaneval_unbound_v11.txt) |
+| `club_probe` greedy `T=0` (prose / code dec) | **297.2** / **515.8 tok/s** | 274.3 / 480.2 tok/s | **-7.7 %** / **-6.9 %** | [`club_probe_unbound_v11.txt`](../benchmarks/raw/logs/club_probe_unbound_v11.txt) |
+| `club_probe` sampled `temp=0.6` (prose / code dec) | 244.2 / 413.3 tok/s | **258.6** / **430.5 tok/s** | **+5.9 %** / **+4.2 %** | [`club_probe_unbound_v11.txt`](../benchmarks/raw/logs/club_probe_unbound_v11.txt) |
+| Refusal check (`bench/refusal.py`, `thinking=off`) | **0 / 10** (`:8003` `seppia main`)² | **0 / 10** | parity | [`refusal_stock_ud.txt`](../benchmarks/raw/logs/refusal_stock_ud.txt) |
+
+<sub>¹ `Unbound v1.1` hit the `16,384` `max_tokens` ceiling mid-B-tree (`compiles=False`, 10 classes), whereas Stock stopped cleanly at `11,450` tokens (`compiles=True`). ² Earlier Dec 8–9 `llama.cpp` runs saw `1/10` on Stock vs `0/10` on `Unbound v1.1`; on `seppia main` (`d1d7b4f`, `enable_thinking=false`), Stock also returned `0/10` on these 10 prompts.</sub>
+
+**Why `Unbound v1.1 IQ4_XS` loses ~9–11 % on greedy coding:** `[seppia:perf]` telemetry explains the entire gap cleanly — `Unbound v1.1` drops `DFlash2` acceptance slightly (`4.87` vs `5.05` accepted draft tokens/round on `short_code`, `-3.0 %`), while its non-Unsloth-UD quantization map adds **+7.0 % per-round decode latency** (`9.51 ms/rnd` vs `8.89 ms/rnd`). Meanwhile, coding accuracy on 164-task HumanEval is **identical (`153/164 = 93.3 %`)**.
+
+### Uncensored / Abliterated `IQ4_XS` candidates (minimal TPS penalty)
+
+| Candidate | Format / Size | Ablation method &amp; routing impact | Status on this rig |
+| :--- | :--- | :--- | :--- |
+| **[`SC117/Qwen4-35B-A3B-abliterated-UD-GGUF`](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF)** (`UD-IQ4_XS`) | `19.11 GiB` + byte-identical Stock shard 2 (`419b9385`) | Tensor-transplanted directly onto Unsloth `UD-IQ4_XS` (`0` routed experts touched, `0.0404` KLD) | Downloading &amp; benchmarking on GPU 1 (`:8013`) |
+| **[`OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF`](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF)** (`UD-IQ4_XS`) | `19.11 GiB` + byte-identical Stock shard 2 | OT-Ridge BF16 edit on L18–39 (`0` routed experts touched, `81.51 %` MMLU vs `81.58 %` orig) | Queued (skipped for now over 100 Mb/s link bottleneck) |
+| **[`nokeepai/Qwen4-35B-A3B-Unbound-GGUF`](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF) v1.3** (`IQ4_XS`) | `19.28 GiB` + byte-identical Stock shard 2 | Upstream Unbound update (claims `96.34 %` BF16 HumanEval); non-UD mixed quant | Audited on HF; not yet benched locally |
+
+> Runtime note: `seppia` exposes no runtime refusal-ablation/steering flag, and `QEngine`'s built-in `vectors/refusal_projection.json` targets `Qwen3.8-Flash-Next` only (`"no default vector"` for Qwen4-35B-A3B). Hence uncensored Qwen4-35B-A3B requires abliterated GGUF weights.
+
+Hence the current rig split: GPU 0 (`:8003`) serves stock `UD-IQ4_XS` for peak coding throughput (`0/10` on `refusal.py` with `thinking=off`), while GPU 2 (`:8095`, Strata) keeps `Unbound v1.1` dedicated for explicit uncensored sessions.
 
 ---
 

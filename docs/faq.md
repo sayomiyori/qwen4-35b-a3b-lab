@@ -83,9 +83,13 @@ On `seppia`:
 
 ### Is the code actually usable, or just fast?
 
-Every engine tested produced a compiling Python B-tree with all ten classes, and the fixed 7-check panel (smoke, Russian list, arithmetic, strict JSON, code + `ast.parse`, tool call, "the row is missing so the stock is unknown") passed **7/7** on Unbound v1.1. Refusals on 10 borderline prompts: **0/10** for Unbound v1.1, 1/10 for the stock and `alesha` uncensored builds.
+Every engine tested produced a compiling Python B-tree with all ten classes, and the fixed 7-check panel (smoke, Russian list, arithmetic, strict JSON, code + `ast.parse`, tool call, "the row is missing so the stock is unknown") passed **7/7** on Unbound v1.1. Refusals on [`bench/refusal.py`](../bench/refusal.py) (10 borderline prompts): **0/10** on `Unbound v1.1`, **0/10** on `seppia main` (`d1d7b4f`) Stock `UD-IQ4_XS` with `enable_thinking=false` (while earlier Dec 8–9 `llama.cpp` runs saw 1/10 on Stock and `alesha`).
 
-Public HumanEval (164 tasks, isolated `python -I` execution via [`bench/humaneval_probe.py`](../bench/humaneval_probe.py)): **`seppia` `seal2` 512K passes `153/164` (`93.3 %`)** (`791.3 tok/s` mean decode), **`QEngine A-KF TP3` passes `153/164` (`93.3 %`)** (`813.0 tok/s`), and **`QEngine B (INT4) TP3` passes `151/164` (`92.1 %`)** (`848.2 tok/s`). Suites beyond HumanEval (`SWE-bench`, `MMLU`) were not run. See [methodology § Quality checks](methodology.md#quality-checks).
+Public HumanEval (164 tasks, isolated `python -I` execution via [`bench/humaneval_probe.py`](../bench/humaneval_probe.py)): **`seppia` `seal2` 512K Stock `UD-IQ4_XS` passes `153/164` (`93.3 %`)** (`791.3 tok/s` mean decode), **`Unbound v1.1 IQ4_XS` matches `153/164` (`93.3 %`)** (`707.8 tok/s`, `-10.6 %` speed), **`QEngine A-KF TP3` passes `153/164` (`93.3 %`)** (`813.0 tok/s`), and **`QEngine B (INT4) TP3` passes `151/164` (`92.1 %`)** (`848.2 tok/s`). Suites beyond HumanEval (`SWE-bench`, `MMLU`) were not run. See [methodology § Quality checks](methodology.md#quality-checks).
+
+### Is keeping GDDR6X `+1000 MHz` (`10,501 MHz`) 24/7 safe on RTX 3090?
+
+**No — keep `0 MHz` stock clocks for 24/7 operation** and apply `+1000 MHz` only for temporary benchmark bursts. On `nvidia-smi -i 0 -q`, RTX 3090 exposes `Memory Current Temp: N/A` and `ECC Mode: N/A` (hiding both passive backside GDDR6X `Tjunction` and silent EDC replay stalls), GPU 0 already logged `627.8 s` of `SW Power Capping` against its `350 W` TDP limit, and daily single-card `seppia seal2 512K` gains only **+3.3 %** (`680.0 → 702.1 tok/s`; full breakdown in [`single-rtx-3090-benchmarks.md`](single-rtx-3090-benchmarks.md#1-rtx-3090-reversible-gddr6x-1000-mhz-oc-10501-mhz-nvml-2000--humaneval)).
 
 ### How long does the server take to start?
 

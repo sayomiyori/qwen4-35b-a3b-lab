@@ -13,7 +13,7 @@ The multi-card numbers live in the [main README](../README.md#benchmarks); the c
 | **Peak decode, short code (262K `int8`)** | **691.2 tok/s** (692.1 peak) | `seppia` `main` (`d1d7b4f`, CUDA 13.5), stock `UD-IQ4_XS` + `DFlash2`, `int8` 262K |
 | **Peak decode, short code (512K `seal2`)** | **680.0 tok/s** | `seppia` `main` (`d1d7b4f`, CUDA 13.5), stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K |
 | **Decode, long code (B-tree, 11 450 tok out)** | **481.7 tok/s** | `seppia` `main` (`d1d7b4f`), stock `UD-IQ4_XS`, `seal2` 512K, TTFT 80 ms (`541.2` on `int8` 262K) |
-| Decode, long code, uncensored set | **507.6 tok/s** | `seppia` v0.6.3, `Unbound IQ4_XS` + `DFlash2`, `int8` 262K (565 short code) |
+| **Decode, short code (`Unbound v1.1 IQ4_XS`, 512K `seal2`)** | **617.0 tok/s** | `seppia` `main` (`d1d7b4f`), `Unbound v1.1 IQ4_XS` (`712.2` edit, `153/164` HE @ `707.8`) |
 | **Single-card multi-stream (`@8` streams)** | **1 004.1 tok/s** | `QEngine` 2.2.0 (`ad5e020`), `KF4-DenseINT8` + `DFlash2`, 262K (`764.2` @4, `508.6` solo) |
 | Decode, free text (800-word essay) | **297.2 tok/s** (`244.0` @`temp=0.6`) | `seppia` `main` (`d1d7b4f`) greedy (`QEngine` 1-card: `294.4` greedy / `293.5` @`temp=0.6`) |
 | Prefill at 100K prompt | **7 688 tok/s** | `int8` KV (`7 069` on `seal2` 512K), 2/2 needles found |
@@ -87,6 +87,7 @@ Same Python B-tree prompt, greedy, thinking off, same host. Where the loaders al
 | **seppia** `main` (`d1d7b4f`, cu135) | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | **680.0** | **481.7** | — | **70–80 ms** |
 | **seppia** `main` (`--drafter hybrid`) | stock `UD-IQ4_XS` + `DFlash2+Suffix`, `seal2` 512K | 639.9 (**807.2** edit) | **500.4** | — | 60–80 ms |
 | **seppia** `main` (`2582038`, cu134) | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | 644.6 | 477.5 | — | 70 ms |
+| **seppia** `main` (`d1d7b4f`, cu135) | `Unbound v1.1 IQ4_XS` + `DFlash2`, `seal2` 512K | 617.0 | 498.9 (`compiles=False`⁴) | — (`712.2` edit) | 60–80 ms |
 | **seppia** v0.6.3 / v0.6.4 | `Unbound v1.1 IQ4_XS` + `DFlash2`, `int8` 262K | 565.0 | 507.6 | — | 50–66 ms |
 | **QEngine** 2.2.0 (`B`, `ad5e020`) | `INT4-DenseINT4` (`B`) + `DFlash2`, `fp8` 262K | **522.7** | 576.7³ (`compiles=False`) | **1,134.5** | 50–80 ms |
 | **QEngine** 2.2.0 (`ad5e020`) | `KF4-DenseINT8` (`A-KF`) + `DFlash2`, `fp8` 262K | **508.6** | **470.7** | **1,004.1** | 80 ms |
@@ -96,16 +97,22 @@ Same Python B-tree prompt, greedy, thinking off, same host. Where the loaders al
 | **llama.cpp**, `alesha` uncensored | `IQ3_XXS`, older MTP head | — | 139.9 | — | — |
 | **llama.cpp**, stock (no MTP) | stock `UD-IQ4_XS`, `f16` 32K | 110–125 | — | — | 185–315 ms |
 
-<sub>¹ `541.2 tok/s` measured on stock `UD-IQ4_XS` + `int8` 262K (v0.6.3); `d1d7b4f` ran `531.2 tok/s` on the same profile. ² `404.5` (Strata) and `222.0` (llama.cpp) are the 14–17 token `code` check from the 7-check panel, previously mislabelled as "Long code". ³ 1-GPU `QEngine B` B-tree (`8,776` tok) printed `compiles=False` (`club_probe` greedy code `484.5 wall / 503.4 dec`); multi-GPU `B` `TP2` (`689.5`) and `TP3` (`586.6`) compiled cleanly (`compiles=True`).</sub>
+<sub>¹ `541.2 tok/s` measured on stock `UD-IQ4_XS` + `int8` 262K (v0.6.3); `d1d7b4f` ran `531.2 tok/s` on the same profile. ² `404.5` (Strata) and `222.0` (llama.cpp) are the 14–17 token `code` check from the 7-check panel, previously mislabelled as "Long code". ³ 1-GPU `QEngine B` B-tree (`8,776` tok) printed `compiles=False` (`club_probe` greedy code `484.5 wall / 503.4 dec`); multi-GPU `B` `TP2` (`689.5`) and `TP3` (`586.6`) compiled cleanly (`compiles=True`). ⁴ `Unbound v1.1 IQ4_XS` on `seppia main` hit the `16,384` `max_tokens` ceiling mid-B-tree (`compiles=False`), while scoring `153/164` (`93.3 %`) on 164-task HumanEval at `707.8 tok/s` decode (`-10.6 %` vs Stock `791.3`).</sub>
 
 ### 1× RTX 3090: reversible GDDR6X `+1000 MHz` OC (`10,501 MHz`, NVML `+2000`) &amp; HumanEval
 
 | Config | Clocks | Short code | B-tree | Batch `@4` / `@8` | Public HumanEval (`164`) | Log |
 | :--- | :---: | ---: | ---: | ---: | ---: | :--- |
-| `seppia main` `UD-IQ4_XS` (`seal2` 512K) | Stock (`0`) | 680.0 | 481.7 | — | **153 / 164 (93.3 %)** (`791.3` dec) | [`humaneval_seppia_seal2.txt`](../benchmarks/raw/logs/humaneval_seppia_seal2.txt) |
+| `seppia main` Stock `UD-IQ4_XS` (`seal2` 512K) | Stock (`0`) | 680.0 | 481.7 | — | **153 / 164 (93.3 %)** (`791.3` dec) | [`humaneval_seppia_seal2.txt`](../benchmarks/raw/logs/humaneval_seppia_seal2.txt) |
+| `seppia main` `Unbound v1.1 IQ4_XS` (`seal2` 512K) | Stock (`0`) | 617.0 | 498.9 (`16K` cap) | — | **153 / 164 (93.3 %)** (`707.8` dec) | [`humaneval_unbound_v11.txt`](../benchmarks/raw/logs/humaneval_unbound_v11.txt) |
 | `seppia main` `int8` 262K | **+1000 MHz** | **716.2** (`720.1` peak) | — | — | — | [`gddr6x_oc_seppia_results.txt`](../benchmarks/raw/logs/gddr6x_oc_seppia_results.txt) |
 | `seppia main` `seal2` 512K | **+1000 MHz** | **702.1** (`703.8` peak) | **497.0** (`compiles=True`) | — | — | [`gddr6x_oc_seppia_results.txt`](../benchmarks/raw/logs/gddr6x_oc_seppia_results.txt) |
 | `QEngine 2.2 B` (`--devices 0`) | **+1000 MHz** | **543.5** | 595.4 (`compiles=False`) | **841.9 / 1,165.6** | — | [`gddr6x_oc_qe_b_1gpu_results.txt`](../benchmarks/raw/logs/gddr6x_oc_qe_b_1gpu_results.txt) |
+
+**Why `0 MHz` stays the 24/7 default (not `+1000 MHz`):** Hardware telemetry on GPU 0 (`nvidia-smi -i 0 -q -d TEMPERATURE,POWER,CLOCK,ECC,PERFORMANCE`) explains why keeping `+1000 MHz` (`10,501 MHz`) as a permanent 24/7 profile is a bad trade for an RTX 3090:
+1. **Blind thermal &amp; EDC telemetry on Linux:** `Memory Current Temp` and `Memory Max Operating Temp` both report `N/A`, and `ECC Mode` is `N/A` on consumer RTX 3090 GDDR6X. On a 3090 PCB, 12 of the 24 Micron GDDR6X modules sit on the passive backplate side where `Tjunction` routinely runs `92–108 °C` under load even when `GPU Current Temp` reads `64–75 °C`, and GDDR6X EDC retry errors silently trigger replay stalls without logging an ECC fault.
+2. **Tight `350 W` TDP headroom:** GPU 0 already logged `SW Power Capping: 627,770,217 us` (`627.8 s`) at `Default Power Limit: 350.00 W`; extra DRAM voltage/IO draw steals power budget from SMs (`TP3 @16` already dropped `2,704.3 → 2,637.9` under `+1000 MHz` at `348.8 W`).
+3. **Tiny single-stream ROI:** Daily `seppia seal2 512K` gains only **`+3.3 %`** (`680.0 → 702.1 tok/s`; `+3.6 %` on `int8`). Keeping `0 MHz` 24/7 and applying `nvml_mem_oc.py` only for isolated benchmark runs preserves 100 % stability.
 
 Two honest notes on this table:
 

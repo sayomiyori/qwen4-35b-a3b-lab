@@ -1,0 +1,10 @@
+[unbound_v11] 20/164 passed=20 (100.0%) | last=HumanEval/19 671.4 tok/s
+[unbound_v11] 40/164 passed=40 (100.0%) | last=HumanEval/39 724.2 tok/s
+[unbound_v11] 60/164 passed=60 (100.0%) | last=HumanEval/59 730.2 tok/s
+[unbound_v11] 80/164 passed=79 (98.8%) | last=HumanEval/79 729.1 tok/s
+[unbound_v11] 100/164 passed=97 (97.0%) | last=HumanEval/99 689.8 tok/s
+[unbound_v11] 120/164 passed=115 (95.8%) | last=HumanEval/119 668.5 tok/s
+[unbound_v11] 140/164 passed=130 (92.9%) | last=HumanEval/139 748.0 tok/s
+[unbound_v11] 160/164 passed=149 (93.1%) | last=HumanEval/159 723.1 tok/s
+[unbound_v11] 164/164 passed=153 (93.3%) | last=HumanEval/163 685.5 tok/s
+HUMANEVAL unbound_v11: passed=153/164 (93.3%) | total_tok=33517 | wall=62.6s | mean_decode_tps=707.8 | agg_wall_tps=535.5 | avg_ttft=64.4ms

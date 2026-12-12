@@ -47,6 +47,7 @@ Two rules this directory follows:
 | `logs/seppia_hybrid_suffix_ab.txt`, `logs/club_probe_seppia_hybrid.txt` | `seppia` `--drafter hybrid --suffix-corpus` (`37M` agent corpus, `seal2` 512K) vs `dflash2` | **807.2 tok/s** code-edit (+2.1 %) & **500.4 tok/s** B-tree (+3.9 %), `-5.9 %` on short code (`639.9`) |
 | `logs/qe_b_1gpu_boot_lines.txt`, `logs/qe_b_1gpu_dflash2_results.txt`, `logs/club_probe_qe_b_1gpu.txt`, `logs/qe_b_tp2_p2p_boot_lines.txt`, `logs/qe_b_tp2_p2p_results.txt`, `logs/club_probe_qe_b_tp2_p2p.txt`, `logs/qe_b_tp3_p2p_boot_lines.txt`, `logs/qe_b_tp3_p2p_results.txt`, `logs/club_probe_qe_b_tp3_p2p.txt`, `logs/qe_b_rep3_results.txt` | `QEngine` 2.2.0 Checkpoint `B` (`INT4-DenseINT4`) + `DFlash2` + BAR1 P2P across `1×`, `TP2`, `TP3`, `--replicas 3` | 1× **522.7 / 1,134.5 @8**; TP2 **666.5 / 689.5 B-tree / 2,084.0 @16**; TP3 **714.4 / 586.6 B-tree / 2,704.3 @16**; `--replicas 3` **3,703.4 @32 / 4,037.5 @48** |
 | `logs/nvml_unit_check.txt`, `logs/gddr6x_oc_seppia_results.txt`, `logs/gddr6x_oc_qe_b_1gpu_results.txt`, `logs/gddr6x_oc_qe_b_tp3_results.txt`, `logs/club_probe_qe_b_tp3_oc1000.txt`, `logs/gddr6x_oc_qe_b_rep3_results.txt` | NVML `2×` clock-offset unit probe + reversible `+1000 MHz` real GDDR6X OC (`10,501 MHz`, NVML `+2000`, reset to `0`) | `seppia`: **716.2 / 702.1**; `QEngine B`: **543.5** (1×), **737.5** (TP3), **4,441.0 @48** (`--replicas 3`, +10.0 %) |
+| `logs/refusal_stock_ud.txt`, `logs/stock_gpu1_parity.txt`, `logs/uncensored_unbound_v11_results.txt`, `logs/club_probe_unbound_v11.txt`, `logs/humaneval_unbound_v11.txt`, `logs/seppia_unbound_v11_perf.txt` | `Unbound v1.1 IQ4_XS` full suite on GPU 1 (`:8013`, `seppia main d1d7b4f`, `seal2` 512K) vs Stock `UD-IQ4_XS` (`:8003` / GPU 1 parity) | GPU 1 parity **679.6** vs `680.0`; Unbound v1.1 **617.0** short (`-9.3 %`), **712.2** edit (`-9.9 %`), **153/164 HumanEval** (`707.8` dec, `-10.6 %`), **0/10** refusals (both) |
 
 `runs.csv` is generated, not authored:
 
@@ -65,6 +66,7 @@ The probes recorded the port they talked to, not the engine name. To keep that h
 | Port | Engine | Weights |
 | ---: | :--- | :--- |
 | 8003 | seppia | Stock `UD-IQ4_XS` (Dec 10–12) or `Unbound v1.1 IQ4_XS` (Dec 8–9) + `DFlash2` |
+| 8013 | seppia (GPU 1 A/B) | Isolated A/B harness on GPU 1 (`Stock` parity `679.6`, `Unbound v1.1 IQ4_XS`, uncensored candidates) |
 | 8080 | QEngine 2.2.0 / 2.1.0 | `KF4-DenseINT8` (`A-KF`) & `INT4-DenseINT4` (`B`) + `DFlash2` (`1×`, `TP2`, `TP3`, `--replicas 3`) |
 | 8095 | Strata (fork) | Unbound v1.1 IQ3_XXS, 262K or 512K |
 | 8086 | llama.cpp b13004 | GSQ-RCO IQ3_XXS (stock profile) |
