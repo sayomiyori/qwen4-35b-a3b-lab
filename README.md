@@ -3,15 +3,16 @@
 <img src="assets/hero-banner.svg" alt="qwen4-35b-a3b-lab — Qwen4-35B-A3B benchmarks on 1x, 2x and 3x RTX 3090" width="100%" />
 
 <p>
-  <strong>English</strong> ·
-  <a href="README.ru.md">Русский</a>
-  &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="docs/single-rtx-3090-benchmarks.md">1× 3090 Guide</a> ·
-  <a href="docs/multi-card-3x3090.md">3× 3090 &amp; BAR1 P2P</a> ·
-  <a href="docs/stages.md">29-stage log</a> ·
-  <a href="docs/setup.md">Setup</a> ·
-  <a href="llms.txt"><code>llms.txt</code></a> ·
-  <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a>
+  <img src="https://img.shields.io/badge/LANG-English-DC2626?style=flat-square&labelColor=140F11" alt="English" />
+  <a href="README.ru.md"><img src="https://img.shields.io/badge/LANG-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-3A262B?style=flat-square&labelColor=140F11" alt="Русский" /></a>
+  <a href="https://github.com/sayomiyori/qwen4-35b-a3b-lab/stargazers"><img src="https://img.shields.io/github/stars/sayomiyori/qwen4-35b-a3b-lab?style=flat-square&logo=github&logoColor=F4EEEC&color=DC2626&labelColor=140F11" alt="GitHub Stars" /></a>
+  <a href="https://github.com/sayomiyori/qwen4-35b-a3b-lab/commits/main"><img src="https://img.shields.io/github/last-commit/sayomiyori/qwen4-35b-a3b-lab?style=flat-square&logo=git&logoColor=F4EEEC&color=8F292F&labelColor=140F11" alt="Last Commit" /></a>
+  <a href="docs/single-rtx-3090-benchmarks.md"><img src="https://img.shields.io/badge/1%C3%97%203090-Guide-8F292F?style=flat-square&logo=nvidia&logoColor=F4EEEC&labelColor=140F11" alt="1× 3090 Guide" /></a>
+  <a href="docs/multi-card-3x3090.md"><img src="https://img.shields.io/badge/3%C3%97%203090-BAR1%20P2P-8F292F?style=flat-square&labelColor=140F11" alt="3× 3090 & BAR1 P2P" /></a>
+  <a href="docs/stages.md"><img src="https://img.shields.io/badge/Log-29%20Stages-3A262B?style=flat-square&labelColor=140F11" alt="29-stage log" /></a>
+  <a href="docs/setup.md"><img src="https://img.shields.io/badge/Docs-Setup-3A262B?style=flat-square&labelColor=140F11" alt="Setup" /></a>
+  <a href="llms.txt"><img src="https://img.shields.io/badge/Index-llms.txt-3A262B?style=flat-square&labelColor=140F11" alt="llms.txt" /></a>
+  <a href="https://github.com/sayomiyori/3x3090-ai-lab"><img src="https://img.shields.io/badge/Host%20Rig-3x3090--ai--lab-3A262B?style=flat-square&logo=github&logoColor=F4EEEC&labelColor=140F11" alt="3x3090-ai-lab" /></a>
 </p>
 
 <p>
@@ -27,15 +28,15 @@
 </p>
 
 <p>
-  <a href="#tldr">TL;DR</a> ·
-  <a href="#benchmarks">Benchmarks</a> ·
-  <a href="#pushing-tps-further">Pushing TPS further</a> ·
-  <a href="#claims-vs-measured">Claims vs measured</a> ·
-  <a href="#rig-topology">Rig topology &amp; P2P</a> ·
-  <a href="#engines-and-weights">Engines &amp; weights</a> ·
-  <a href="#how-to-reproduce">Reproduce</a> ·
-  <a href="#caveats">Caveats</a> ·
-  <a href="#docs">Docs</a>
+  <a href="#tldr"><img src="https://img.shields.io/badge/01-TL%3BDR-DC2626?style=flat-square&labelColor=140F11" alt="TL;DR" /></a>
+  <a href="#benchmarks"><img src="https://img.shields.io/badge/02-Benchmarks-8F292F?style=flat-square&labelColor=140F11" alt="Benchmarks" /></a>
+  <a href="#pushing-tps-further"><img src="https://img.shields.io/badge/03-Pushing%20TPS-8F292F?style=flat-square&labelColor=140F11" alt="Pushing TPS further" /></a>
+  <a href="#claims-vs-measured"><img src="https://img.shields.io/badge/04-Claims%20vs%20Measured-3A262B?style=flat-square&labelColor=140F11" alt="Claims vs measured" /></a>
+  <a href="#rig-topology"><img src="https://img.shields.io/badge/05-Topology%20%26%20P2P-3A262B?style=flat-square&labelColor=140F11" alt="Rig topology & P2P" /></a>
+  <a href="#engines-and-weights"><img src="https://img.shields.io/badge/06-Engines%20%26%20Weights-3A262B?style=flat-square&labelColor=140F11" alt="Engines & weights" /></a>
+  <a href="#how-to-reproduce"><img src="https://img.shields.io/badge/07-Reproduce-8F292F?style=flat-square&labelColor=140F11" alt="Reproduce" /></a>
+  <a href="#caveats"><img src="https://img.shields.io/badge/08-Caveats-3A262B?style=flat-square&labelColor=140F11" alt="Caveats" /></a>
+  <a href="#docs"><img src="https://img.shields.io/badge/09-Docs-3A262B?style=flat-square&labelColor=140F11" alt="Docs" /></a>
 </p>
 
 </div>

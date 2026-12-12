@@ -3,16 +3,17 @@
 <img src="assets/hero-banner.svg" alt="qwen4-35b-a3b-lab — Замеры Qwen4-35B-A3B на 1×, 2× и 3× RTX 3090" width="100%" />
 
 <p>
-  <a href="README.md">English</a> ·
-  <strong>Русский</strong>
-  &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="docs/single-rtx-3090-benchmarks.md">Гайд 1× 3090</a> ·
-  <a href="docs/multi-card-3x3090.md">3× 3090 и BAR1 P2P</a> ·
-  <a href="docs/stages.md">Лог 29 этапов</a> ·
-  <a href="docs/setup.md">Запуск</a> ·
-  <a href="docs/faq.md">FAQ</a> ·
-  <a href="llms.txt"><code>llms.txt</code></a> ·
-  <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a>
+  <a href="README.md"><img src="https://img.shields.io/badge/LANG-English-3A262B?style=flat-square&labelColor=140F11" alt="English" /></a>
+  <img src="https://img.shields.io/badge/%D0%AF%D0%97%D0%AB%D0%9A-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-DC2626?style=flat-square&labelColor=140F11" alt="Русский" />
+  <a href="https://github.com/sayomiyori/qwen4-35b-a3b-lab/stargazers"><img src="https://img.shields.io/github/stars/sayomiyori/qwen4-35b-a3b-lab?style=flat-square&logo=github&logoColor=F4EEEC&color=DC2626&labelColor=140F11" alt="GitHub Stars" /></a>
+  <a href="https://github.com/sayomiyori/qwen4-35b-a3b-lab/commits/main"><img src="https://img.shields.io/github/last-commit/sayomiyori/qwen4-35b-a3b-lab?style=flat-square&logo=git&logoColor=F4EEEC&color=8F292F&labelColor=140F11" alt="Last Commit" /></a>
+  <a href="docs/single-rtx-3090-benchmarks.md"><img src="https://img.shields.io/badge/1%C3%97%203090-%D0%93%D0%B0%D0%B9%D0%B4-8F292F?style=flat-square&logo=nvidia&logoColor=F4EEEC&labelColor=140F11" alt="Гайд 1× 3090" /></a>
+  <a href="docs/multi-card-3x3090.md"><img src="https://img.shields.io/badge/3%C3%97%203090-BAR1%20P2P-8F292F?style=flat-square&labelColor=140F11" alt="3× 3090 и BAR1 P2P" /></a>
+  <a href="docs/stages.md"><img src="https://img.shields.io/badge/%D0%9B%D0%BE%D0%B3-29%20%D1%8D%D1%82%D0%B0%D0%BF%D0%BE%D0%B2-3A262B?style=flat-square&labelColor=140F11" alt="Лог 29 этапов" /></a>
+  <a href="docs/setup.md"><img src="https://img.shields.io/badge/%D0%94%D0%BE%D0%BA-%D0%97%D0%B0%D0%BF%D1%83%D1%81%D0%BA-3A262B?style=flat-square&labelColor=140F11" alt="Запуск" /></a>
+  <a href="docs/faq.md"><img src="https://img.shields.io/badge/Docs-FAQ-3A262B?style=flat-square&labelColor=140F11" alt="FAQ" /></a>
+  <a href="llms.txt"><img src="https://img.shields.io/badge/Index-llms.txt-3A262B?style=flat-square&labelColor=140F11" alt="llms.txt" /></a>
+  <a href="https://github.com/sayomiyori/3x3090-ai-lab"><img src="https://img.shields.io/badge/%D0%A1%D1%82%D0%B5%D0%BD%D0%B4-3x3090--ai--lab-3A262B?style=flat-square&logo=github&logoColor=F4EEEC&labelColor=140F11" alt="3x3090-ai-lab" /></a>
 </p>
 
 <p>
@@ -28,16 +29,16 @@
 </p>
 
 <p>
-  <a href="#одна-rtx-3090">Одна 3090</a> ·
-  <a href="#кратко">Кратко</a> ·
-  <a href="#замеры">Замеры</a> ·
-  <a href="#как-выжать-ещё-больше-toks">Как выжать ещё TPS</a> ·
-  <a href="#заявленное-против-измеренного">Заявленное vs факт</a> ·
-  <a href="#топология-стенда">Стенд и P2P</a> ·
-  <a href="#движки-и-веса">Движки и веса</a> ·
-  <a href="#как-воспроизвести">Запуск</a> ·
-  <a href="#оговорки">Оговорки</a> ·
-  <a href="#документация">Документы</a>
+  <a href="#одна-rtx-3090"><img src="https://img.shields.io/badge/01-%D0%9E%D0%B4%D0%BD%D0%B0%203090-DC2626?style=flat-square&labelColor=140F11" alt="Одна 3090" /></a>
+  <a href="#кратко"><img src="https://img.shields.io/badge/02-%D0%9A%D1%80%D0%B0%D1%82%D0%BA%D0%BE-8F292F?style=flat-square&labelColor=140F11" alt="Кратко" /></a>
+  <a href="#замеры"><img src="https://img.shields.io/badge/03-%D0%97%D0%B0%D0%BC%D0%B5%D1%80%D1%8B-8F292F?style=flat-square&labelColor=140F11" alt="Замеры" /></a>
+  <a href="#как-выжать-ещё-больше-toks"><img src="https://img.shields.io/badge/04-%D0%95%D1%89%D1%91%20TPS-8F292F?style=flat-square&labelColor=140F11" alt="Как выжать ещё TPS" /></a>
+  <a href="#заявленное-против-измеренного"><img src="https://img.shields.io/badge/05-%D0%97%D0%B0%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%BE%20vs%20%D0%A4%D0%B0%D0%BA%D1%82-3A262B?style=flat-square&labelColor=140F11" alt="Заявленное vs факт" /></a>
+  <a href="#топология-стенда"><img src="https://img.shields.io/badge/06-%D0%A1%D1%82%D0%B5%D0%BD%D0%B4%20%D0%B8%20P2P-3A262B?style=flat-square&labelColor=140F11" alt="Стенд и P2P" /></a>
+  <a href="#движки-и-веса"><img src="https://img.shields.io/badge/07-%D0%94%D0%B2%D0%B8%D0%B6%D0%BA%D0%B8%20%D0%B8%20%D0%B2%D0%B5%D1%81%D0%B0-3A262B?style=flat-square&labelColor=140F11" alt="Движки и веса" /></a>
+  <a href="#как-воспроизвести"><img src="https://img.shields.io/badge/08-%D0%97%D0%B0%D0%BF%D1%83%D1%81%D0%BA-8F292F?style=flat-square&labelColor=140F11" alt="Запуск" /></a>
+  <a href="#оговорки"><img src="https://img.shields.io/badge/09-%D0%9E%D0%B3%D0%BE%D0%B2%D0%BE%D1%80%D0%BA%D0%B8-3A262B?style=flat-square&labelColor=140F11" alt="Оговорки" /></a>
+  <a href="#документация"><img src="https://img.shields.io/badge/10-%D0%94%D0%BE%D0%BA%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B-3A262B?style=flat-square&labelColor=140F11" alt="Документы" /></a>
 </p>
 
 </div>
