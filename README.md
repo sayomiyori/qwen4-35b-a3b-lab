@@ -59,13 +59,13 @@ On **one RTX 3090** (stock clocks), single-stream short-code decode reaches **69
 | :--- | ---: | :--- |
 | **1× 3090**, short code (262K `int8` / 512K `seal2`) | **691.2** / **680.0 tok/s** (`716.2` OC) | `seppia` `main` `d1d7b4f` (`cu135`), stock `UD-IQ4_XS` + `DFlash2` ([tuning](docs/seppia-512k-tuning.md)) |
 | **1× 3090**, code-edit probe (`--drafter hybrid`) | **807.2 tok/s** (vs `790.8`) | `seppia` `seal2` 512K + `DFlash2` + `37M` suffix corpus (`500.4` B-tree, `639.9` short) |
-| **1× 3090**, short code, uncensored (`0/10` refusals) | **617.0 tok/s** (`seal2` 512K) · **565.0** (`int8`) | `seppia` (`d1d7b4f` / `v0.6.3`), `Unbound v1.1 IQ4_XS` + `DFlash2` (`153/164` HE; `-9.3 %` vs Stock) |
+| **1× 3090**, short code, uncensored (`0/10` refusals) | **652.8 tok/s** `SC117` (`617.0` `v1.1`) | `seppia main` `d1d7b4f`, `SC117 UD-IQ4_XS` (`770.7` edit, **155/164 = 94.5 %** HE @ `775.6`, `-4.0 %` vs Stock) |
 | **1× 3090**, long code (9–11.4K B-tree, compiles) | **541.2** (`int8`) / **500.4 tok/s** (`hybrid` 512K) | `seppia` stock `UD-IQ4_XS` (`507.6` on `Unbound`; `481.7` `dflash2` `seal2`; `470.7` on `QEngine A-KF`) |
 | **1× 3090**, 8 concurrent streams (262K ctx) | **1,134.5 tok/s** `B` (`1,004.1` `A-KF`) | `QEngine` 2.2.0 (`--devices 0`, `522.7` solo `B` stock / `543.5` OC; `1,165.6` `@8` OC) |
 | **2× 3090**, tensor parallel (`TP2` + BAR1 P2P) | **686.0** `A-KF` · **689.5** B-tree `B` · **2,308.1** @16 | `QEngine` 2.2.0 + `DFlash2`, 262K (`B`: `666.5` short / `689.5` B-tree / `2,084.0` @16) |
 | **3× 3090**, tensor parallel (`TP3` + BAR1 P2P) | **734.6** `A-KF` (`737.5` `B`+OC) · **2,704.3** @16 `B` | `QEngine` 2.2.0 + `DFlash2`, 3.1M shared KV (`B` stock: `714.4` short, `586.6` B-tree, `1,933.5` @8) |
 | **3× 3090**, 3-replica fleet (`--replicas 3`, 262K/card) | **4,037.5** @48 (`4,441.0` OC) · **3,703.4** @32 | `QEngine` 2.2.0 `B` (`3,425.6` @32 on `A-KF`), 48 slots, shared 20.8 GB pinned host n-gram |
-| **Public HumanEval** (164 tasks, `python -I` `pass@1`) | **153/164 (93.3 %)** | `seppia` `seal2` Stock (**791.3** dec) &amp; `Unbound v1.1` (**707.8**), `QEngine A-KF TP3` (**813.0**); `B` **151/164 (92.1 %)** |
+| **Public HumanEval** (164 tasks, `python -I` `pass@1`) | **155/164 (94.5 %)** `SC117` · **153/164** | `SC117` (`775.6`) &gt; Stock `seppia` (**791.3**), `A-KF TP3` (**813.0**), `Unbound v1.1` (**707.8**); `B` **151/164** |
 | Single stream, free text (800-word essay, `T=0`) | **297.2** (1× 3090) · **431.0 tok/s** (3× 3090) | `seppia` `main` `cu135` (`244.0` @`temp=0.6`) · `QEngine` TP3 P2P (`422.2` @`temp=0.6`) |
 | Prefill at 100K prompt (1× 3090) | **7,688 tok/s** (`int8`) · **7,069** (`seal2`) | `seppia`, 2/2 needles recalled |
 | Real-text decode at 132K / 484K depth (1× 3090) | **246** / **231 tok/s** | `seppia` `seal2` 512K (`209 / 179 tok/s` on synthetic needle filler) |
@@ -92,6 +92,7 @@ Same short-code (~600 tok LRU cache) and long-code (9–11.4K tok Python B-tree 
 | **seppia** `main` (`d1d7b4f`, cu135) | Stock `UD-IQ4_XS` + `DFlash2` · `int8` 262K | **691.2** | **541.2**¹ | — | **60–80 ms** |
 | **seppia** `main` (`d1d7b4f`, cu135) | Stock `UD-IQ4_XS` + `DFlash2` · `seal2` 512K | **680.0** | **481.7** | — | **60–80 ms** |
 | **seppia** `main` (`--drafter hybrid`) | Stock `UD-IQ4_XS` + `DFlash2+Suffix` · `seal2` 512K | 639.9 (**807.2** edit) | **500.4** | — | 60–80 ms |
+| **seppia** `main` (`d1d7b4f`, cu135) | `SC117 UD-IQ4_XS` (uncensored) + `DFlash2` · `seal2` 512K | **652.8** (**770.7** edit) | 518.6 (`compiles=False`⁴) | — | 60–80 ms |
 | **seppia** `main` (`d1d7b4f`, cu135) | `Unbound v1.1 IQ4_XS` + `DFlash2` · `seal2` 512K | 617.0 (`712.2` edit) | 498.9 (`compiles=False`⁴) | — | 60–80 ms |
 | **seppia** v0.6.3 / v0.6.4 | `Unbound v1.1 IQ4_XS` + `DFlash2` · `int8` 262K | 565.0 | 507.6 | — | 50–66 ms |
 | **QEngine** `2.2.0` (`B`, `ad5e020`) | `INT4-DenseINT4` (`B`) + `DFlash2` · `fp8` 262K | **522.7** | 576.7³ (fail) | **1,134.5** | 50–80 ms |
@@ -102,7 +103,7 @@ Same short-code (~600 tok LRU cache) and long-code (9–11.4K tok Python B-tree 
 | **llama.cpp** (`alesha` uncensored) | `IQ3_XXS` (older MTP head) | — | 139.9 | — | — |
 | **llama.cpp** stock (no speculation) | Stock `UD-IQ4_XS` · `f16` 32K | 110–125 | — | — | 185–315 ms |
 
-<sub>¹ `541.2 tok/s` measured on stock `UD-IQ4_XS` + `int8` 262K (`v0.6.3`); `d1d7b4f` ran `531.2 tok/s`. ² `404.5` / `222.0` are the 14–17 tok `code` check from the 7-check panel. ³ `QEngine B` 1-GPU B-tree (`8,776` tok) printed `compiles=False`; `TP2` (`689.5`) and `TP3` (`586.6`) `B` compiled cleanly (`compiles=True`). ⁴ `Unbound v1.1` hit the `16,384` `max_tokens` cap mid-B-tree (`compiles=False`), while scoring `153/164` (`93.3 %`) on HumanEval (`707.8` dec, `-9.3..10.6 %` vs Stock).</sub>
+<sub>¹ `541.2 tok/s` measured on stock `UD-IQ4_XS` + `int8` 262K (`v0.6.3`); `d1d7b4f` ran `531.2 tok/s`. ² `404.5` / `222.0` are the 14–17 tok `code` check from the 7-check panel. ³ `QEngine B` 1-GPU B-tree (`8,776` tok) printed `compiles=False`; `TP2` (`689.5`) and `TP3` (`586.6`) `B` compiled cleanly (`compiles=True`). ⁴ `SC117` (`10,209` tok) and `Unbound v1.1` (`16,384` cap) printed `compiles=False` mid-B-tree, while passing 164-task HumanEval at **155/164 (`94.5 %`, `775.6` dec)** and `153/164` (`93.3 %`, `707.8` dec).</sub>
 
 ---
 
@@ -257,6 +258,7 @@ All seven actionable `sm_86` levers have now been measured on this server (only 
 | Configuration | Clock mode | HumanEval `pass@1` | Mean decode (HE) | Short code (`T=0`) | Aggregate batch | Log |
 | :--- | :---: | ---: | ---: | ---: | ---: | :--- |
 | `seppia` `main` `UD-IQ4_XS` + `DFlash2` (`seal2` 512K) | Stock (`0 MHz`) | **153 / 164 (93.3 %)** | 791.3 tok/s | 680.0 (`691.2` `int8`) | — | [`humaneval_seppia_seal2.txt`](benchmarks/raw/logs/humaneval_seppia_seal2.txt) |
+| `seppia` `main` `SC117 UD-IQ4_XS` (`seal2` 512K) | Stock (`0 MHz`) | **155 / 164 (94.5 %)** | 775.6 tok/s | 652.8 (`770.7` edit) | — | [`humaneval_sc117_ud.txt`](benchmarks/raw/logs/humaneval_sc117_ud.txt) |
 | `seppia` `main` `Unbound v1.1 IQ4_XS` (`seal2` 512K) | Stock (`0 MHz`) | **153 / 164 (93.3 %)** | 707.8 tok/s | 617.0 (`712.2` edit) | — | [`humaneval_unbound_v11.txt`](benchmarks/raw/logs/humaneval_unbound_v11.txt) |
 | `QEngine` 2.2.0 `A-KF` `TP3` + BAR1 P2P | Stock (`0 MHz`) | **153 / 164 (93.3 %)** | 813.0 tok/s | **734.6** | **2,610.3** (`@16`) | [`humaneval_qe_akf_tp3.txt`](benchmarks/raw/logs/humaneval_qe_akf_tp3.txt) |
 | `QEngine` 2.2.0 `B` (`INT4`) `TP3` + BAR1 P2P | Stock (`0 MHz`) | **151 / 164 (92.1 %)** | **848.2 tok/s** | 714.4 (`689.5` B-tree TP2) | **2,704.3** (`@16`) · **4,037.5** (`@48` rep3) | [`humaneval_qe_b_tp3.txt`](benchmarks/raw/logs/humaneval_qe_b_tp3.txt) |
