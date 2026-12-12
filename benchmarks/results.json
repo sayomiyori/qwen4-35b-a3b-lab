@@ -10,26 +10,28 @@
       "per_stream_tps": "aggregate divided by stream count",
       "ttft_ms": "time to first token, milliseconds; a two-element array is the observed range",
       "vram_gib": "peak GPU memory for the whole run (weights + KV + drafter)",
-      "aggregate": "true when decode_tps is summed over concurrent streams, one wall clock per wave"
+      "aggregate": "true when decode_tps is summed over concurrent streams, one wall clock per wave",
+      "oc_mem_mhz": "real GDDR6X memory clock offset in MHz when testing reversible OC (omitted for stock-clock runs)"
     },
     "fields": {
       "id": "stable identifier, safe to reference",
       "gpu_count": "cards actually used by this run",
-      "workload": "short_code | long_code | free_text | structured | needle | long_context | prefix_cache | batch",
+      "workload": "short_code | long_code | free_text | structured | needle | long_context | prefix_cache | batch | humaneval",
       "runs": "number of repetitions; 1 means a single run",
       "verified": "false when the figure is a claim from another project, not a local measurement",
       "source": "where in this repository the run is documented"
     },
     "not_claimed": [
-      "HumanEval or any other public benchmark suite",
+      "Public benchmark suites beyond 164-task OpenAI HumanEval (SWE-bench, MMLU, GPQA were not run)",
       "1M context on int8 KV (loads on sm_86, crashes in qsa_indexer.cu:1409; verified on seal2 KV at 974K-1,021K)",
       "Vision / image input",
-      "multi-stream batching on seppia (seppia has 1 slot; QEngine 2.2.0 reaches 1,004.1 tok/s @8 streams on 1 card)",
-      "1M context on vLLM (KV capacity is 487,709 tokens at a 262,144 window)"
+      "multi-stream batching on seppia (seppia has 1 slot; QEngine 2.2.0 reaches 1,134.5 tok/s @8 streams on 1 card)",
+      "1M context on vLLM (KV capacity is 487,709 tokens at a 262,144 window)",
+      "HyperQwen NVFP4 runtime (43 GB separate Docker checkpoint skipped; superseded at 262K ctx by 3-card QEngine --replicas 3)"
     ]
   },
   "environment": {
-    "gpus": "3x NVIDIA RTX 3090 24 GiB, sm_86, 350 W stock, no overclock, 32 GiB Resizable BAR",
+    "gpus": "3x NVIDIA RTX 3090 24 GiB, sm_86, 350 W stock, 32 GiB Resizable BAR (all baseline figures at 0 MHz offset; reversible GDDR6X +1000 MHz OC runs labeled explicitly with oc_mem_mhz=1000)",
     "interconnect": "PCIe 4.0 x16 only (no NVLink); GPU0<->GPU1 via PHB, GPU2 via NODE in NUMA 0. Dec 8-10 runs used stock driver without P2P (CNS); Dec 12 runs measured both no-P2P (CNS) and permanent bare-metal BAR1 P2P (OK across all 6 pairs, 26.31-26.37 GB/s via gpu-unlock/2.0.0 + nvidia-open-p2p/580.196.07 DKMS + root-port ACS off)",
     "cpu": "AMD EPYC 7543, 64 threads",
     "ram_gib": 503,
@@ -1212,6 +1214,544 @@
       "verified": true,
       "source": "benchmarks/raw/logs/qe_rep3_dflash2_results.txt",
       "note": "highest aggregate throughput on the 3x 3090 box (2.02x over vLLM PP2 8K, at full 262K ctx; shared 20.8 GB pinned host n-gram table)"
+    },
+    {
+      "id": "single-3090-seppia-main1212-seal2-humaneval-153",
+      "date": "2026-12-12",
+      "gpu_count": 1,
+      "workload": "humaneval",
+      "prompt": "OpenAI HumanEval (164 Python coding tasks, isolated python -I pass@1 execution)",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "main d1d7b4f, cu135, l2_hints ON",
+      "drafter": "DFlash2 (Radix pack)",
+      "kv": "seal2",
+      "context_window": 524288,
+      "decode_tps": 791.3,
+      "aggregate_tps": 580.6,
+      "pass_at_1": 0.933,
+      "passed": 153,
+      "total": 164,
+      "ttft_ms": [
+        64.5,
+        64.5
+      ],
+      "vram_gib": 21.2,
+      "runs": 1,
+      "verified": true,
+      "source": "benchmarks/raw/logs/humaneval_seppia_seal2.txt",
+      "note": "153/164 (93.3%), 33 022 tokens in 56.9 s wall"
+    },
+    {
+      "id": "single-3090-seppia-main1212-hybrid-suffix-edit-807",
+      "date": "2026-12-12",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "code_edit_probe (targeted multi-hunk code refactor, ~1102 tok out)",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "main d1d7b4f, cu135, l2_hints ON",
+      "drafter": "hybrid (DFlash2 + 37M suffix corpus)",
+      "kv": "seal2",
+      "context_window": 524288,
+      "decode_tps": 807.2,
+      "decode_tps_runs": [
+        808.4,
+        807.6,
+        805.6
+      ],
+      "ttft_ms": [
+        13,
+        14
+      ],
+      "vram_gib": 20.9,
+      "runs": 3,
+      "verified": true,
+      "source": "benchmarks/raw/logs/seppia_hybrid_suffix_ab.txt",
+      "note": "+2.1% on edit probe vs dflash2 (790.8) and +3.9% B-tree (500.4, compiles=True), but -5.9% on short_code (639.9 vs 680.0)"
+    },
+    {
+      "id": "three-3090-qengine-220-akf-tp3-p2p-humaneval-153",
+      "date": "2026-12-12",
+      "gpu_count": 3,
+      "workload": "humaneval",
+      "prompt": "OpenAI HumanEval (164 Python coding tasks, isolated python -I pass@1 execution)",
+      "weights": "bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine (A-KF)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), FLASH_PAR=tp (native BAR1 P2P)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 813.0,
+      "aggregate_tps": 605.3,
+      "pass_at_1": 0.933,
+      "passed": 153,
+      "total": 164,
+      "ttft_ms": [
+        67.3,
+        67.3
+      ],
+      "p2p": true,
+      "vram_gib": 21.3,
+      "runs": 1,
+      "verified": true,
+      "source": "benchmarks/raw/logs/humaneval_qe_akf_tp3.txt",
+      "note": "153/164 (93.3%), 34 010 tokens in 56.2 s wall (matches seppia UD-IQ4_XS accuracy)"
+    },
+    {
+      "id": "single-3090-qengine-220-b-int4-dflash2-short-523",
+      "date": "2026-12-12",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "thread-safe LRU cache with TTL, hit metrics, unit tests (~600 tok out)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), single GPU",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 522.7,
+      "decode_tps_runs": [
+        522.5,
+        522.8,
+        522.7
+      ],
+      "vram_gib": 23.5,
+      "runs": 3,
+      "verified": true,
+      "source": "benchmarks/raw/logs/qe_b_1gpu_dflash2_results.txt"
+    },
+    {
+      "id": "single-3090-qengine-220-b-int4-dflash2-btree-577",
+      "date": "2026-12-12",
+      "gpu_count": 1,
+      "workload": "long_code",
+      "prompt": "Python B-tree + ThreadSafeLRUCache + 6 unittest classes (8 776 tok out)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), single GPU",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "output_tokens": 8776,
+      "decode_tps": 576.7,
+      "ttft_ms": [
+        80,
+        80
+      ],
+      "compiles": false,
+      "classes": 10,
+      "vram_gib": 23.5,
+      "runs": 1,
+      "verified": true,
+      "source": "benchmarks/raw/logs/qe_b_1gpu_dflash2_results.txt",
+      "note": "compiles=False on 1-GPU B B-tree run; TP2 and TP3 B runs compiled cleanly (compiles=True)"
+    },
+    {
+      "id": "single-3090-qengine-220-b-int4-dflash2-batch8-1135",
+      "date": "2026-12-12",
+      "gpu_count": 1,
+      "workload": "batch",
+      "prompt": "8 concurrent short-code streams on one GPU (400 tok each)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), single GPU",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 1134.5,
+      "per_stream_tps": 144.1,
+      "streams": 8,
+      "aggregate": true,
+      "ttft_ms": [
+        110,
+        400
+      ],
+      "vram_gib": 23.5,
+      "runs": 1,
+      "verified": true,
+      "source": "benchmarks/raw/logs/qe_b_1gpu_dflash2_results.txt",
+      "note": "1 stream (batch.py) 222.8, 4 streams 816.8, 8 streams 1134.5"
+    },
+    {
+      "id": "single-3090-qengine-220-b-int4-dflash2-club-339",
+      "date": "2026-12-12",
+      "gpu_count": 1,
+      "workload": "free_text",
+      "prompt": "club-3090 800-word narrative essay (970.4 tok mean out)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), single GPU",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 342.6,
+      "wall_tps": 338.7,
+      "runs": 5,
+      "verified": true,
+      "source": "benchmarks/raw/logs/club_probe_qe_b_1gpu.txt",
+      "note": "temp=0.6 code 499.8 wall (510.0 decode); greedy T=0 narrative 333.7 / code 484.5 (503.4 decode)"
+    },
+    {
+      "id": "dual-3090-qengine-220-b-int4-tp2-p2p-short-667",
+      "date": "2026-12-12",
+      "gpu_count": 2,
+      "workload": "short_code",
+      "prompt": "thread-safe LRU cache with TTL, hit metrics, unit tests (~600 tok out)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), D3 pp_prefill + TP2 decode (native BAR1 P2P)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 666.5,
+      "decode_tps_runs": [
+        667.0,
+        666.7,
+        665.9
+      ],
+      "p2p": true,
+      "vram_gib": 23.2,
+      "runs": 3,
+      "verified": true,
+      "source": "benchmarks/raw/logs/qe_b_tp2_p2p_results.txt"
+    },
+    {
+      "id": "dual-3090-qengine-220-b-int4-tp2-p2p-btree-690",
+      "date": "2026-12-12",
+      "gpu_count": 2,
+      "workload": "long_code",
+      "prompt": "Python B-tree + ThreadSafeLRUCache + 6 unittest classes (8 680 tok out)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), D3 pp_prefill + TP2 decode (native BAR1 P2P)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "output_tokens": 8680,
+      "decode_tps": 689.5,
+      "ttft_ms": [
+        70,
+        120
+      ],
+      "compiles": true,
+      "classes": 10,
+      "p2p": true,
+      "vram_gib": 23.2,
+      "runs": 2,
+      "verified": true,
+      "source": "benchmarks/raw/logs/qe_b_tp2_p2p_results.txt"
+    },
+    {
+      "id": "dual-3090-qengine-220-b-int4-tp2-p2p-batch16-2084",
+      "date": "2026-12-12",
+      "gpu_count": 2,
+      "workload": "batch",
+      "prompt": "16 concurrent short-code streams (400 tok each)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), D3 pp_prefill + TP2 decode (native BAR1 P2P)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 2084.0,
+      "per_stream_tps": 135.5,
+      "streams": 16,
+      "aggregate": true,
+      "p2p": true,
+      "ttft_ms": [
+        240,
+        420
+      ],
+      "vram_gib": 23.2,
+      "runs": 1,
+      "verified": true,
+      "source": "benchmarks/raw/logs/qe_b_tp2_p2p_results.txt",
+      "note": "1 stream 532.8, 4 streams 1024.2, 8 streams 1496.4, 16 streams 2084.0; club temp=0.6 code 639.9 wall (654.0 dec)"
+    },
+    {
+      "id": "three-3090-qengine-220-b-int4-tp3-p2p-short-714",
+      "date": "2026-12-12",
+      "gpu_count": 3,
+      "workload": "short_code",
+      "prompt": "thread-safe LRU cache with TTL, hit metrics, unit tests (~600 tok out)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), FLASH_PAR=tp (native BAR1 P2P)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 714.4,
+      "decode_tps_runs": [
+        714.9,
+        714.8,
+        713.4
+      ],
+      "p2p": true,
+      "vram_gib": 22.2,
+      "runs": 3,
+      "verified": true,
+      "source": "benchmarks/raw/logs/qe_b_tp3_p2p_results.txt"
+    },
+    {
+      "id": "three-3090-qengine-220-b-int4-tp3-p2p-btree-587",
+      "date": "2026-12-12",
+      "gpu_count": 3,
+      "workload": "long_code",
+      "prompt": "Python B-tree + ThreadSafeLRUCache + 6 unittest classes (7 730 tok out)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), FLASH_PAR=tp (native BAR1 P2P)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "output_tokens": 7730,
+      "decode_tps": 586.6,
+      "ttft_ms": [
+        80,
+        180
+      ],
+      "compiles": true,
+      "classes": 10,
+      "p2p": true,
+      "vram_gib": 22.2,
+      "runs": 2,
+      "verified": true,
+      "source": "benchmarks/raw/logs/qe_b_tp3_p2p_results.txt"
+    },
+    {
+      "id": "three-3090-qengine-220-b-int4-tp3-p2p-batch16-2704",
+      "date": "2026-12-12",
+      "gpu_count": 3,
+      "workload": "batch",
+      "prompt": "16 concurrent short-code streams (400 tok each)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), FLASH_PAR=tp (native BAR1 P2P)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 2704.3,
+      "per_stream_tps": 170.1,
+      "streams": 16,
+      "aggregate": true,
+      "p2p": true,
+      "ttft_ms": [
+        280,
+        450
+      ],
+      "vram_gib": 22.2,
+      "runs": 1,
+      "verified": true,
+      "source": "benchmarks/raw/logs/qe_b_tp3_p2p_results.txt",
+      "note": "4 streams 1144.7 (warm 1210.0), 8 streams 1933.5, 16 streams 2704.3; club temp=0.6 code 687.7 wall (703.6 dec)"
+    },
+    {
+      "id": "three-3090-qengine-220-b-int4-tp3-p2p-humaneval-151",
+      "date": "2026-12-12",
+      "gpu_count": 3,
+      "workload": "humaneval",
+      "prompt": "OpenAI HumanEval (164 Python coding tasks, isolated python -I pass@1 execution)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), FLASH_PAR=tp (native BAR1 P2P)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 848.2,
+      "aggregate_tps": 634.3,
+      "pass_at_1": 0.921,
+      "passed": 151,
+      "total": 164,
+      "ttft_ms": [
+        63.7,
+        63.7
+      ],
+      "p2p": true,
+      "vram_gib": 22.2,
+      "runs": 1,
+      "verified": true,
+      "source": "benchmarks/raw/logs/humaneval_qe_b_tp3.txt",
+      "note": "151/164 (92.1%), 38 143 tokens in 60.1 s wall (-1.2 pp / -2 tasks vs A-KF and seppia)"
+    },
+    {
+      "id": "three-3090-qengine-220-b-int4-replicas3-batch32-3703",
+      "date": "2026-12-12",
+      "gpu_count": 3,
+      "workload": "batch",
+      "prompt": "32 concurrent short-code streams across 3 independent replicas (262K ctx/card)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), --devices 0,1,2 --replicas 3",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 3703.4,
+      "per_stream_tps": 120.2,
+      "streams": 32,
+      "aggregate": true,
+      "ttft_ms": [
+        60,
+        560
+      ],
+      "vram_gib": 23.5,
+      "runs": 1,
+      "verified": true,
+      "source": "benchmarks/raw/logs/qe_b_rep3_results.txt"
+    },
+    {
+      "id": "three-3090-qengine-220-b-int4-replicas3-batch48-4038",
+      "date": "2026-12-12",
+      "gpu_count": 3,
+      "workload": "batch",
+      "prompt": "48 concurrent short-code streams across 3 independent replicas (262K ctx/card)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), --devices 0,1,2 --replicas 3",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 4037.5,
+      "per_stream_tps": 92.0,
+      "streams": 48,
+      "aggregate": true,
+      "ttft_ms": [
+        110,
+        1280
+      ],
+      "vram_gib": 23.5,
+      "runs": 1,
+      "verified": true,
+      "source": "benchmarks/raw/logs/qe_b_rep3_results.txt",
+      "note": "highest stock-clock aggregate throughput: 1=425.0, 4=1190.8, 8=1793.6, 12=2422.6, 16=2536.3, 24=3362.7, 32=3703.4, 48=4037.5"
+    },
+    {
+      "id": "single-3090-seppia-main1212-int8-oc1000-short-716",
+      "date": "2026-12-12",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "thread-safe LRU cache with TTL, hit metrics, unit tests (~600 tok out)",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "main d1d7b4f, cu135, l2_hints ON",
+      "drafter": "DFlash2 (Radix pack)",
+      "kv": "int8",
+      "context_window": 262144,
+      "oc_mem_mhz": 1000,
+      "decode_tps": 716.2,
+      "decode_tps_runs": [
+        720.1,
+        714.2,
+        714.3
+      ],
+      "vram_gib": 19.3,
+      "runs": 3,
+      "verified": true,
+      "source": "benchmarks/raw/logs/gddr6x_oc_seppia_results.txt",
+      "note": "reversible NVML +2000 (+1000 MHz real GDDR6X -> 10501 MHz, 64C, 348W); +3.6% over stock 691.2 (peak 720.1)"
+    },
+    {
+      "id": "single-3090-seppia-main1212-seal2-oc1000-short-702",
+      "date": "2026-12-12",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "thread-safe LRU cache with TTL, hit metrics, unit tests (~600 tok out)",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "main d1d7b4f, cu135, l2_hints ON",
+      "drafter": "DFlash2 (Radix pack)",
+      "kv": "seal2",
+      "context_window": 524288,
+      "oc_mem_mhz": 1000,
+      "decode_tps": 702.1,
+      "decode_tps_runs": [
+        703.8,
+        701.3,
+        701.2
+      ],
+      "vram_gib": 21.2,
+      "runs": 3,
+      "verified": true,
+      "source": "benchmarks/raw/logs/gddr6x_oc_seppia_results.txt",
+      "note": "reversible +1000 MHz real GDDR6X (72C, 346W); +3.3% short, B-tree 497.0 compiles=True"
+    },
+    {
+      "id": "single-3090-qengine-220-b-int4-oc1000-short-544",
+      "date": "2026-12-12",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "thread-safe LRU cache with TTL, hit metrics, unit tests (~600 tok out)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), single GPU",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "oc_mem_mhz": 1000,
+      "decode_tps": 543.5,
+      "decode_tps_runs": [
+        543.7,
+        543.6,
+        543.2
+      ],
+      "vram_gib": 23.5,
+      "runs": 3,
+      "verified": true,
+      "source": "benchmarks/raw/logs/gddr6x_oc_qe_b_1gpu_results.txt",
+      "note": "reversible +1000 MHz real GDDR6X (75C, 348.7W); +4.0% over stock 522.7; batch@4=841.9, batch@8=1165.6"
+    },
+    {
+      "id": "three-3090-qengine-220-b-int4-tp3-p2p-oc1000-short-738",
+      "date": "2026-12-12",
+      "gpu_count": 3,
+      "workload": "short_code",
+      "prompt": "thread-safe LRU cache with TTL, hit metrics, unit tests (~600 tok out)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), FLASH_PAR=tp (native BAR1 P2P)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "oc_mem_mhz": 1000,
+      "decode_tps": 737.5,
+      "decode_tps_runs": [
+        737.0,
+        737.8,
+        737.6
+      ],
+      "p2p": true,
+      "vram_gib": 22.2,
+      "runs": 3,
+      "verified": true,
+      "source": "benchmarks/raw/logs/gddr6x_oc_qe_b_tp3_results.txt",
+      "note": "reversible +1000 MHz real GDDR6X (72-75C, 348.8W TDP cap); B-tree 599.2 compiles=True; batch@4=1230.0, batch@16=2637.9; club temp=0.6 code 692.6 (707.1 dec)"
+    },
+    {
+      "id": "three-3090-qengine-220-b-int4-replicas3-oc1000-batch48-4441",
+      "date": "2026-12-12",
+      "gpu_count": 3,
+      "workload": "batch",
+      "prompt": "48 concurrent short-code streams across 3 independent replicas (262K ctx/card)",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.2.0 (ad5e020), --devices 0,1,2 --replicas 3",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "oc_mem_mhz": 1000,
+      "decode_tps": 4441.0,
+      "per_stream_tps": 96.4,
+      "streams": 48,
+      "aggregate": true,
+      "ttft_ms": [
+        70,
+        810
+      ],
+      "vram_gib": 23.5,
+      "runs": 1,
+      "verified": true,
+      "source": "benchmarks/raw/logs/gddr6x_oc_qe_b_rep3_results.txt",
+      "note": "reversible +1000 MHz real GDDR6X (67-74C, 349.4W): 12=2532.5, 24=3452.6, 32=3710.0, 48=4441.0 (+10.0% over stock 4037.5)"
     }
   ],
   "claims_reviewed_not_reproduced": [
@@ -1243,18 +1783,18 @@
         613.8,
         398.7
       ],
-      "verdict": "REPRODUCED once DFlash2 + BAR1 P2P enabled (Issue #1): 601.6 wall / 613.8 decode code, 398.7 narrative on TP2; 625.7 / 734.6 on TP3",
+      "verdict": "REPRODUCED with DFlash2 + BAR1 P2P (Issue #1): A-KF TP2 hits 601.6 wall / 613.8 dec code, 398.7 narrative (TP3 625.7 / 734.6); INT4-DenseINT4 (B) hits 639.9 wall / 654.0 dec TP2 (687.7 / 714.4 TP3)",
       "source": "docs/multi-card-3x3090.md, benchmarks/raw/logs/club_probe_qe_tp2_p2p_dflash2.txt"
     },
     {
       "project": "syv-ai/HyperQwen (conc)",
       "claim": "2 820 tok/s over 96 concurrent requests (1x 3090, NVFP4)",
       "measured_here": [
-        1004.1,
-        2610.3,
-        3425.6
+        1134.5,
+        2704.3,
+        4037.5
       ],
-      "verdict": "not run directly; 1 card reaches 1 004.1 @8 on QEngine, 3 cards reach 2 610.3 @16 (TP3) and 3 425.6 @32 (--replicas 3 at 262K ctx)",
+      "verdict": "skipped 43 GB Docker checkpoint; on QEngine Checkpoint B (262K ctx) 1 card reaches 1,134.5 @8 and 3 cards reach 2,704.3 @16 (TP3) and 4,037.5 @48 (--replicas 3 stock; 4,441.0 w/ +1000 MHz mem OC)",
       "source": "docs/repos.md, docs/multi-card-3x3090.md"
     },
     {
@@ -1273,7 +1813,7 @@
   "dashboard": {
     "hero": {
       "title": "qwen4-35b-a3b-lab — Qwen4-35B-A3B benchmarks on 1x, 2x and 3x RTX 3090",
-      "aria": "Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode, 735 tok/s TP3 P2P, 3,426 tok/s 32-stream batch, 1M context on seal2",
+      "aria": "Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode, 735 tok/s TP3 P2P, 4,038 tok/s 48-stream fleet, 93.3% HumanEval pass@1, 1M context on seal2",
       "headline": "Qwen4-35B-A3B Lab",
       "subhead": "Hardware-verified benchmarks across 6 engines on 1×–3× RTX 3090 (sm_86, BAR1 P2P, no NVLink)",
       "meta": "35B MoE · ~3B active · 20B host n-gram · greedy T=0 · thinking off · raw logs + stdlib harness",
@@ -1282,43 +1822,43 @@
           "label": "1× 3090 SOLO PEAK",
           "value": "691",
           "unit": "tok/s",
-          "note": "seppia cu135 · 680 @512K"
+          "note": "seppia cu135 · 716 w/ OC"
         },
         {
           "label": "TP3 BAR1 P2P SOLO",
           "value": "735",
           "unit": "tok/s",
-          "note": "QEngine 2.2 + DFlash2"
+          "note": "A-KF stock · 738 B+OC"
         },
         {
-          "label": "3× 3090 FLEET @32",
-          "value": "3,426",
+          "label": "3× 3090 FLEET @48",
+          "value": "4,038",
           "unit": "tok/s",
-          "note": "--replicas 3 · 262K ctx"
+          "note": "B --replicas 3 · 4,441 OC"
         },
         {
-          "label": "MAX VERIFIED CTX",
-          "value": "1M",
-          "unit": "seal2",
-          "note": "974K–1.02M · 2/2 needles"
+          "label": "HUMANEVAL (164)",
+          "value": "93.3%",
+          "unit": "pass@1",
+          "note": "153 seppia/A-KF · 151 B"
         }
       ],
-      "footer": "Every figure backed by raw logs in benchmarks/raw/ · Dec 8–12, 2026 · Ubuntu 24.04 · Driver 580.196.07 P2P DKMS",
+      "footer": "Every figure backed by raw logs in benchmarks/raw/ · Dec 8–12, 2026 · Driver 580.196.07 P2P DKMS · 1M seal2",
       "cards": [
         {
           "slot": "GPU 0 · RTX 3090 24G",
           "headline": "691 / 680 tok/s",
-          "detail": "seppia main cu135 · UD-IQ4_XS + DFlash2 · 512K–1M"
+          "detail": "seppia cu135 · 807 hybrid · 93.3% HE · 1M seal2"
         },
         {
           "slot": "GPU 1 · RTX 3090 24G",
-          "headline": "686 solo · 2,308 @16",
-          "detail": "QEngine 2.2 TP2 (0+1) · BAR1 P2P · 591.6 B-tree"
+          "headline": "686 / 667 · 2,308 @16",
+          "detail": "QEngine TP2 BAR1 P2P · 689.5 B-tree (B) · 591.6 (A-KF)"
         },
         {
           "slot": "GPU 2 · RTX 3090 24G",
-          "headline": "735 solo · 3,426 @32",
-          "detail": "TP3 P2P (2,610 @16) · Replicas×3 · Strata :8095"
+          "headline": "735 solo · 4,038 @48",
+          "detail": "TP3 (2,704 @16) · Rep×3 (4,441 OC) · Strata :8095"
         }
       ]
     },
@@ -1329,29 +1869,29 @@
         "value": "691",
         "unit": "tok/s",
         "title": "1× RTX 3090 short-code decode",
-        "line1": "seppia main cu135 · 680.0 tok/s @ 512K seal2",
-        "line2": "TP3 BAR1 P2P reaches 734.6 tok/s single stream",
-        "aria": "691 tok/s single-GPU short code decode on seppia cu135 (680 at 512K seal2; 734.6 on 3-card QEngine TP3 P2P)"
+        "line1": "seppia main cu135 · 680 @512K · 807 hybrid edit",
+        "line2": "TP3 P2P: 734.6 (A-KF) · 714.4 (B) · 737.5 B+OC",
+        "aria": "691 tok/s 1-GPU short code on seppia cu135 (807.2 hybrid edit, 734.6 on QEngine A-KF TP3 P2P, 737.5 on B+OC)"
       },
       {
         "filename": "badge-long-code.svg",
         "accent": false,
-        "value": "592",
+        "value": "690",
         "unit": "tok/s",
-        "title": "10.9K B-tree long-code decode",
-        "line1": "QEngine 2.2 TP2 BAR1 P2P · compiles (10 classes)",
-        "line2": "1× 3090: 541.2 int8 / 507.6 Unbound / 481.7 seal2",
-        "aria": "591.6 tok/s B-tree long code on QEngine TP2 P2P; 541.2 int8 and 481.7 seal2 512K on 1x 3090 seppia"
+        "title": "8.7K–10.9K B-tree long-code",
+        "line1": "QEngine B TP2 BAR1 P2P (689.5 · 586.6 TP3, compiles)",
+        "line2": "1× 3090: 541.2 int8 / 500.4 hybrid / 481.7 seal2",
+        "aria": "689.5 tok/s B-tree long code on QEngine B TP2 P2P; 541.2 int8 and 500.4 hybrid 512K on 1x 3090 seppia"
       },
       {
         "filename": "badge-batch-8.svg",
         "accent": true,
-        "value": "3,426",
+        "value": "4,038",
         "unit": "tok/s",
-        "title": "3-GPU aggregate throughput (@32)",
-        "line1": "QEngine 2.2 --replicas 3 + DFlash2 · 262K/card",
-        "line2": "Shared 3.1M pool (TP3 P2P): 1,890 @8 · 2,610 @16",
-        "aria": "3,425.6 tok/s aggregate over 32 streams on QEngine 3 replicas at 262K; 2,610.3 at 16 streams on TP3 P2P"
+        "title": "3-GPU fleet aggregate (@48)",
+        "line1": "QEngine B --replicas 3 · 3,703 @32 · 4,441 OC",
+        "line2": "TP3 P2P: 2,704 @16 (B) · 2,610 @16 (A-KF)",
+        "aria": "4,037.5 tok/s stock aggregate over 48 streams on QEngine B 3 replicas (4,441.0 with +1000 MHz mem OC); 2,704.3 @16 on TP3 P2P"
       },
       {
         "filename": "badge-prefill.svg",
@@ -1387,17 +1927,23 @@
     "single_gpu": [
       {
         "engine": "seppia main (cu135)",
-        "weights": "stock UD-IQ4_XS + DFlash2 · int8 262K",
+        "weights": "stock UD-IQ4_XS + DFlash2 · int8 262K (716 OC)",
         "short": 691.2,
         "btree": 541.2,
         "accent": true
       },
       {
         "engine": "seppia main (cu135)",
-        "weights": "stock UD-IQ4_XS + DFlash2 · seal2 512K",
+        "weights": "stock UD-IQ4_XS + DFlash2 · seal2 512K (93.3% HE)",
         "short": 680.0,
         "btree": 481.7,
         "accent": true
+      },
+      {
+        "engine": "seppia hybrid (512K)",
+        "weights": "UD-IQ4_XS + DFlash2+Suffix (807 edit · B-tree +3.9%)",
+        "short": 639.9,
+        "btree": 500.4
       },
       {
         "engine": "seppia v0.6.3",
@@ -1406,7 +1952,13 @@
         "btree": 507.6
       },
       {
-        "engine": "QEngine 2.2.0",
+        "engine": "QEngine 2.2.0 (B)",
+        "weights": "INT4-DenseINT4 + DFlash2 · fp8 262K (1,135 @8)",
+        "short": 522.7,
+        "btree": null
+      },
+      {
+        "engine": "QEngine 2.2.0 (A-KF)",
         "weights": "KF4-DenseINT8 + DFlash2 · fp8 262K (1,004 @8)",
         "short": 508.6,
         "btree": 470.7
@@ -1493,39 +2045,55 @@
         8,
         16,
         24,
-        32
+        32,
+        48
       ],
       "series": [
         {
-          "label": "QEngine 2.2 --replicas 3 + DFlash2 (3× 3090, 262K/card)",
+          "label": "QEngine 2.2 B (INT4) --replicas 3 (3× 3090, 262K/card; 4,441 OC)",
+          "values": [
+            425.0,
+            1190.8,
+            1793.6,
+            2536.3,
+            3362.7,
+            3703.4,
+            4037.5
+          ],
+          "accent": true
+        },
+        {
+          "label": "QEngine 2.2 A-KF --replicas 3 (3× 3090, 262K/card)",
           "values": [
             439.4,
             1053.2,
             1666.9,
             2320.8,
             3026.8,
-            3425.6
-          ],
-          "accent": true
+            3425.6,
+            null
+          ]
         },
         {
-          "label": "QEngine 2.2 TP3 + DFlash2 + BAR1 P2P (3× 3090, 262K, 3.1M pool)",
+          "label": "QEngine 2.2 B TP3 + BAR1 P2P (3× 3090, 3.1M pool; 92.1% HE)",
+          "values": [
+            714.4,
+            1144.7,
+            1933.5,
+            2704.3,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "label": "QEngine 2.2 A-KF TP3 + BAR1 P2P (3× 3090, 3.1M pool; 93.3% HE)",
           "values": [
             734.6,
             1063.8,
             1889.7,
             2610.3,
             null,
-            null
-          ]
-        },
-        {
-          "label": "QEngine 2.2 TP2 + DFlash2 + BAR1 P2P (2× 3090, 262K)",
-          "values": [
-            686.0,
-            1022.2,
-            1629.0,
-            2308.1,
             null,
             null
           ]
@@ -1538,32 +2106,22 @@
             854.9,
             1423.7,
             1697.4,
+            null,
             null
           ],
           "dashed": true
         },
         {
-          "label": "QEngine 2.2 1× 3090 + DFlash2 (single card, 262K)",
+          "label": "QEngine 2.2 B 1× 3090 + DFlash2 (262K)",
           "values": [
-            508.6,
-            764.2,
-            1004.1,
+            522.7,
+            816.8,
+            1134.5,
+            null,
             null,
             null,
             null
           ]
-        },
-        {
-          "label": "Strata layer split --batch 8 (3× 3090, 32K–262K, MTP)",
-          "values": [
-            173.5,
-            560.6,
-            829.5,
-            null,
-            null,
-            null
-          ],
-          "dashed": true
         }
       ]
     },

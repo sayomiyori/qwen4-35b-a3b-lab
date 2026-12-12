@@ -21,13 +21,14 @@ python bench/batch.py http://127.0.0.1:8095 strata-batch 1 4 8
 # refusal battery: 10 borderline prompts, prints how many were refused
 python bench/refusal.py http://127.0.0.1:8003 qwen4-35b-a3b
 
-# long generation with a tool-call shaped tail (vLLM-friendly)
-python bench/long_gen.py http://127.0.0.1:8017 qwen4-35b-a3b-w4a16
+# public HumanEval (164 tasks, pass@1 + isolated execution + decode/wall TPS)
+python bench/humaneval_probe.py http://127.0.0.1:8003 qwen4-35b-a3b seppia-seal2
 ```
 
 | Script | Measures | Notes |
 | :--- | :--- | :--- |
 | `panel.py` | pass/fail on 7 fixed checks + per-check TTFT and tok/s | standalone **re-implementation**; the archived panels came from the author's board, so count them separately |
+| `humaneval_probe.py` | OpenAI **HumanEval (164 tasks)** `pass@1`, `decode_tps`, `agg_wall_tps` | downloads `HumanEval.jsonl.gz` on first run, executes tests in `python -I` (5 s timeout) |
 | `short_code.py` | decode tok/s on a 600-token LRU-cache task, 3 runs | `--stream` with `include_usage`, thinking off |
 | `btree.py` | long-code decode on a 10–11K-token B-tree, `max_tokens` 16384 | also runs the output through `ast`/compile checks |
 | `needle.py` | prefill tok/s, decode tok/s, needle hit rate at depth | filler is random warehouse vocabulary, so a suffix drafter cannot cheat |
@@ -53,6 +54,7 @@ aggregate     = sum(completion_tokens) / one wall clock for the whole wave
 
 Every prompt is in Russian, on purpose: these are the prompts the measurements were taken with, and translating them would change token counts and drafter acceptance. Keep them as they are if you want comparable numbers; write your own if you want your own workload.
 
-## What is not here
+## Public suite coverage
 
-- **No public-suite scoring.** HumanEval, SWE-bench and MMLU were never run; [`agent_loop.py`](agent_loop.md) covers only the 9 self-contained repository tasks in [`agent_tasks/`](agent_tasks/README.md).
+- **HumanEval (164 tasks):** supported and verified via [`humaneval_probe.py`](humaneval_probe.py) (`python3 bench/humaneval_probe.py --self-test` validates harness behavior).
+- **SWE-bench / MMLU:** still not run; [`agent_loop.py`](agent_loop.md) covers only the 9 self-contained repository tasks in [`agent_tasks/`](agent_tasks/README.md).

@@ -1,0 +1,10 @@
+[qe-b-tp3-p2p] 20/164 passed=20 (100.0%) | last=HumanEval/19 807.3 tok/s
+[qe-b-tp3-p2p] 40/164 passed=40 (100.0%) | last=HumanEval/39 953.5 tok/s
+[qe-b-tp3-p2p] 60/164 passed=60 (100.0%) | last=HumanEval/59 746.1 tok/s
+[qe-b-tp3-p2p] 80/164 passed=80 (100.0%) | last=HumanEval/79 904.8 tok/s
+[qe-b-tp3-p2p] 100/164 passed=96 (96.0%) | last=HumanEval/99 932.4 tok/s
+[qe-b-tp3-p2p] 120/164 passed=115 (95.8%) | last=HumanEval/119 789.4 tok/s
+[qe-b-tp3-p2p] 140/164 passed=130 (92.9%) | last=HumanEval/139 865.4 tok/s
+[qe-b-tp3-p2p] 160/164 passed=148 (92.5%) | last=HumanEval/159 830.5 tok/s
+[qe-b-tp3-p2p] 164/164 passed=151 (92.1%) | last=HumanEval/163 893.5 tok/s
+HUMANEVAL qe-b-tp3-p2p: passed=151/164 (92.1%) | total_tok=38143 | wall=60.1s | mean_decode_tps=848.2 | agg_wall_tps=634.3 | avg_ttft=63.7ms

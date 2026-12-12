@@ -217,15 +217,18 @@ bash scripts/qe_tp2.sh
 # TP3 on GPUs 0,1,2 (FLASH_PAR=tp, 262K ctx, 3.07M KV token pool, DFlash2 enabled)
 bash scripts/qe_tp3.sh
 
-# 3 independent 262K replicas sharing one 20.8 GB pinned host n-gram table (3,425.6 tok/s @32 streams!)
+# 3 independent 262K replicas sharing one 20.8 GB pinned host n-gram table (3,425.6 A-KF @32; 4,037.5 B @48 stock / 4,441.0 OC)
 bash scripts/qe_replicas3.sh
+
+# Switch any multi-GPU launcher to Checkpoint B (INT4-DenseINT4) via QE_MODEL override:
+QE_MODEL=/srv/models/qengine-build/models/Qwen4-35B-A3B-INT4-DenseINT4-QEngine bash scripts/qe_tp3.sh
 ```
 
 ### Permanent bare-metal PCIe BAR1 P2P on 3× RTX 3090 (no NVLink)
 
-Stock NVIDIA drivers disable GPU-to-GPU PCIe peer access on consumer RTX 3090 cards (`nvidia-smi topo -p2p` → `CNS`). On a bare-metal Linux host with 32 GiB Resizable BAR enabled in BIOS (and BMC VGA owning `boot_vga=1`), full 3-way BAR1 P2P (`OK` across all 6 directions `0↔1`, `0↔2`, `1↔2`) stays active across kernel/driver updates with four persistent pieces:
+Stock NVIDIA drivers disable GPU-to-GPU PCIe peer access on consumer RTX 3090 cards (`nvidia-smi topo -p2p` → `CNS`). On a bare-metal Linux host with 32 GiB Resizable BAR enabled in BIOS (and BMC VGA owning `boot_vga=1`), full 3-way BAR1 P2P (`OK` across all 6 directions `0↔1`, `0↔2`, `1↔2`) stays active across kernel/driver updates with four persistent pieces (plus [`scripts/nvidia-p2p-rebuild.sh`](../scripts/nvidia-p2p-rebuild.sh) for future major driver upgrades):
 
 1. **BAR1 hardware unlock (`gpu-unlock` DKMS)** with `gpu_unlock.targets=all iommu=pt` in `/etc/default/grub` and `softdep nvidia pre: gpu_unlock` in `/etc/modprobe.d/nvidia-p2p.conf`.
-2. **Patched open kernel modules (`nvidia-open-p2p/<driver_ver>` DKMS)** built from `NVIDIA/open-gpu-kernel-modules` with `aikitoria`'s `580-p2p` static-BAR1 peer patch (`AUTOINSTALL="yes"`, installed into `/lib/modules/<kver>/updates/dkms/`).
+2. **Patched open kernel modules (`nvidia-open-p2p/<driver_ver>` DKMS)** built from `NVIDIA/open-gpu-kernel-modules` with `aikitoria`'s `580-p2p` static-BAR1 peer patch (`AUTOINSTALL="yes"`, installed into `/lib/modules/<kver>/updates/dkms/`). After a manual major NVIDIA driver upgrade, run `sudo /usr/local/sbin/nvidia-p2p-rebuild.sh --driver <ver> --reload` (or `--check` to verify DKMS + ACS + `topo -p2p`).
 3. **Root-port PCIe ACS disable (`nvidia-p2p-acs.service`)** running `setpci -s <root_port> ECAP_ACS+0x6.w=0000` on each GPU's upstream PCIe root port plus `nvidia-smi -pm 1` at boot.
 4. **`unattended-upgrades` package blacklist** (`/etc/apt/apt.conf.d/99-nvidia-p2p-blacklist`) preventing background apt upgrades from silently replacing the DKMS modules or desyncing userland `libnvidia-compute` from the loaded kernel module.

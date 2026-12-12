@@ -1,0 +1,18 @@
+seppia-dflash2-edit [warm]: 780.4 tok/s (out=1186, wall=1.68s, ttft=163ms)
+seppia-dflash2-edit [run1]: 789.1 tok/s (out=1186, wall=1.52s, ttft=14ms)
+seppia-dflash2-edit [run2]: 791.8 tok/s (out=1186, wall=1.51s, ttft=14ms)
+seppia-dflash2-edit [run3]: 791.5 tok/s (out=1186, wall=1.51s, ttft=14ms)
+SUMMARY seppia-dflash2-edit: mean=790.8 tok/s (min=789.1 max=791.8)
+--- seppia hybrid suffix banner ---
+   : = +####   model      qwen4-35b-a3b | dense=int8 expert=iq4_xs/q4_k | kv seal2
+   : = +####   drafter    DFlash2 + Suffix drafter | parking 20.9 GB
+seppia-hybrid-edit [warm]: 778.8 tok/s (out=1109, wall=1.84s, ttft=416ms)
+seppia-hybrid-edit [run1]: 808.4 tok/s (out=1102, wall=1.38s, ttft=14ms)
+seppia-hybrid-edit [run2]: 807.6 tok/s (out=1102, wall=1.38s, ttft=13ms)
+seppia-hybrid-edit [run3]: 805.6 tok/s (out=1102, wall=1.38s, ttft=14ms)
+SUMMARY seppia-hybrid-edit: mean=807.2 tok/s (min=805.6 max=808.4)
+seppia-hybrid-short прогон 1: 630.8 tok/s (600 ток. за 1.0с)
+seppia-hybrid-short прогон 2: 644.8 tok/s (600 ток. за 0.9с)
+seppia-hybrid-short прогон 3: 644.0 tok/s (600 ток. за 0.9с)
+ИТОГ seppia-hybrid-short: средний декод 639.9 tok/s (мин 630.8 / макс 644.8)
+seppia-hybrid-btree: prompt=184 out=9846 | ttft=0.08с | декод 500.4 tok/s | компилируется=True | классов 10

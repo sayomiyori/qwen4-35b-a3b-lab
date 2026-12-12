@@ -43,6 +43,10 @@ Two rules this directory follows:
 | `logs/p2p_owner_verify.txt`, `logs/p2p_bandwidth.txt` | bare-metal BAR1 P2P DMA & bandwidth probes (`nvidia-open-p2p/580.196.07` DKMS) | `PASS` (`delta=0`) and **26.31–26.37 GB/s** `cudaMemcpyPeerAsync` across all 6 GPU pairs `0↔1↔2` |
 | `logs/qe_tp2_p2p_boot_lines.txt`, `logs/qe_tp2_p2p_dflash2_results.txt`, `logs/qe_tp3_p2p_boot_lines.txt`, `logs/qe_tp3_p2p_dflash2_results.txt` | `QEngine` 2.2.0 + `DFlash2` + native BAR1 P2P (`P2P SM stores`) | TP2 **686.0** short / **591.6** B-tree / **2,308.1** @16; TP3 **734.6** short / **571.8** B-tree / **1,889.7** @8 / **2,610.3** @16 |
 | `logs/club_probe_qe_1gpu_dflash2.txt`, `logs/club_probe_qe_tp2_dflash2.txt`, `logs/club_probe_qe_tp2_p2p_dflash2.txt`, `logs/club_probe_qe_tp3_dflash2.txt`, `logs/club_probe_qe_tp3_p2p_dflash2.txt` | canonical `club-3090` 800-word essay + quicksort probe (`temp=0.6` & `T=0`, 3 warmups + 5 runs) | Issue #1 verification: TP2 P2P **601.6 wall (`613.8` dec) code / 398.7 prose** reproducing upstream `607.7 / 396.3`; TP3 P2P **625.7 wall (`636.9` dec) / 422.2** |
+| `logs/humaneval_seppia_seal2.txt`, `logs/humaneval_qe_akf_tp3.txt`, `logs/humaneval_qe_b_tp3.txt` | 164-task OpenAI HumanEval (`bench/humaneval_probe.py`, isolated `python -I`) | **153/164 (93.3 %)** on `seppia` (`791.3` dec) and `QEngine A-KF TP3` (`813.0` dec); **151/164 (92.1 %)** on `QEngine B TP3` (`848.2` dec) |
+| `logs/seppia_hybrid_suffix_ab.txt`, `logs/club_probe_seppia_hybrid.txt` | `seppia` `--drafter hybrid --suffix-corpus` (`37M` agent corpus, `seal2` 512K) vs `dflash2` | **807.2 tok/s** code-edit (+2.1 %) & **500.4 tok/s** B-tree (+3.9 %), `-5.9 %` on short code (`639.9`) |
+| `logs/qe_b_1gpu_boot_lines.txt`, `logs/qe_b_1gpu_dflash2_results.txt`, `logs/club_probe_qe_b_1gpu.txt`, `logs/qe_b_tp2_p2p_boot_lines.txt`, `logs/qe_b_tp2_p2p_results.txt`, `logs/club_probe_qe_b_tp2_p2p.txt`, `logs/qe_b_tp3_p2p_boot_lines.txt`, `logs/qe_b_tp3_p2p_results.txt`, `logs/club_probe_qe_b_tp3_p2p.txt`, `logs/qe_b_rep3_results.txt` | `QEngine` 2.2.0 Checkpoint `B` (`INT4-DenseINT4`) + `DFlash2` + BAR1 P2P across `1×`, `TP2`, `TP3`, `--replicas 3` | 1× **522.7 / 1,134.5 @8**; TP2 **666.5 / 689.5 B-tree / 2,084.0 @16**; TP3 **714.4 / 586.6 B-tree / 2,704.3 @16**; `--replicas 3` **3,703.4 @32 / 4,037.5 @48** |
+| `logs/nvml_unit_check.txt`, `logs/gddr6x_oc_seppia_results.txt`, `logs/gddr6x_oc_qe_b_1gpu_results.txt`, `logs/gddr6x_oc_qe_b_tp3_results.txt`, `logs/club_probe_qe_b_tp3_oc1000.txt`, `logs/gddr6x_oc_qe_b_rep3_results.txt` | NVML `2×` clock-offset unit probe + reversible `+1000 MHz` real GDDR6X OC (`10,501 MHz`, NVML `+2000`, reset to `0`) | `seppia`: **716.2 / 702.1**; `QEngine B`: **543.5** (1×), **737.5** (TP3), **4,441.0 @48** (`--replicas 3`, +10.0 %) |
 
 `runs.csv` is generated, not authored:
 
@@ -61,7 +65,7 @@ The probes recorded the port they talked to, not the engine name. To keep that h
 | Port | Engine | Weights |
 | ---: | :--- | :--- |
 | 8003 | seppia | Stock `UD-IQ4_XS` (Dec 10–12) or `Unbound v1.1 IQ4_XS` (Dec 8–9) + `DFlash2` |
-| 8080 | QEngine 2.2.0 / 2.1.0 | `KF4-DenseINT8` (`A-KF`) + `DFlash2` (`1×`, `TP2`, `TP3`, `--replicas 3`) |
+| 8080 | QEngine 2.2.0 / 2.1.0 | `KF4-DenseINT8` (`A-KF`) & `INT4-DenseINT4` (`B`) + `DFlash2` (`1×`, `TP2`, `TP3`, `--replicas 3`) |
 | 8095 | Strata (fork) | Unbound v1.1 IQ3_XXS, 262K or 512K |
 | 8086 | llama.cpp b13004 | GSQ-RCO IQ3_XXS (stock profile) |
 | 8092 | llama.cpp b13004 | Unbound v1.1 / alesha uncensored profiles |

@@ -1,0 +1,10 @@
+[qe-akf-tp3-p2p] 20/164 passed=20 (100.0%) | last=HumanEval/19 751.4 tok/s
+[qe-akf-tp3-p2p] 40/164 passed=39 (97.5%) | last=HumanEval/39 936.3 tok/s
+[qe-akf-tp3-p2p] 60/164 passed=59 (98.3%) | last=HumanEval/59 855.0 tok/s
+[qe-akf-tp3-p2p] 80/164 passed=78 (97.5%) | last=HumanEval/79 868.0 tok/s
+[qe-akf-tp3-p2p] 100/164 passed=97 (97.0%) | last=HumanEval/99 911.2 tok/s
+[qe-akf-tp3-p2p] 120/164 passed=115 (95.8%) | last=HumanEval/119 853.9 tok/s
+[qe-akf-tp3-p2p] 140/164 passed=131 (93.6%) | last=HumanEval/139 854.4 tok/s
+[qe-akf-tp3-p2p] 160/164 passed=149 (93.1%) | last=HumanEval/159 848.8 tok/s
+[qe-akf-tp3-p2p] 164/164 passed=153 (93.3%) | last=HumanEval/163 854.4 tok/s
+HUMANEVAL qe-akf-tp3-p2p: passed=153/164 (93.3%) | total_tok=34010 | wall=56.2s | mean_decode_tps=813.0 | agg_wall_tps=605.3 | avg_ttft=67.3ms

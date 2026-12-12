@@ -1,0 +1,30 @@
+==== qengine server start: QEngine 2.2.0, pid 1181270, build ad5e020 (/srv/models/qengine-build/QEngine), log /home/<user>/.cache/qengine/logs/qwen4-35b-a3b-qengine-int4.log
+argv: /srv/models/qengine-build/QEngine/server/app.py --host 127.0.0.1 --port 8080 --devices 0,1,2 --model /srv/models/qengine-build/models/Qwen4-35B-A3B-INT4-DenseINT4-QEngine --max-ctx 262144
+env: CUDA_VISIBLE_DEVICES=0,1,2 FLASH_DFLASH=1 FLASH_DFLASH_MODEL=/srv/models/weights/coding/dflash2-radix/model.safetensors FLASH_PAR=tp QE_COMM_CACHE=refresh
+model qwen4-35b-a3b, engine family qwen38-flash-next (qwen4_moe), tokenizer /srv/models/qengine-build/models/Qwen4-35B-A3B-INT4-DenseINT4-QEngine/tokenizer.json
+[comm] topology: numa -1,-1,-1 (1 node), PCIe x16,x16,x16, P2P rank 0-1:0 0-2:0 1-2:0
+[comm] link GPU0: trained 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe) after 5 ms of copies
+[comm] link GPU1: trained 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe) after 5 ms of copies
+[comm] link GPU2: trained 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe) after 5 ms of copies
+[comm] P2P data check: SM loads, SM stores and copy engine ok on every pair (4 x 16 MB probe rounds + 54 MB of the comm buffers per pair and transport, 115 ms)
+[comm] co-run tax: median of 5 runs (658 ms), spread min-max store/load/ce: 0->1 14.15-15.03/1.39-1.43/1.01-1.03, 0->2 13.12-14.24/1.53-1.64/1.02-1.04, 1->0 16.74-17.37/1.33-1.35/1.01-1.03, 1->2 17.17-17.80/1.53-1.58/1.03-1.05, 2->0 12.56-12.99/1.51-1.57/1.02-1.03, 2->1 12.24-13.02/1.63-1.68/1.03-1.05
+[comm] probe GB/s (SM store / SM load by receiver / copy engine / host-staged; tax = local compute slowdown store/load/ce, median): 0->1 26.1/26.5/26.3/13.2 (tax 14.62/1.39/1.02), 0->2 26.2/14.3/26.3/13.2 (tax 14.10/1.60/1.03), 1->0 26.2/26.5/26.3/12.0 (tax 17.03/1.34/1.02), 1->2 26.2/13.9/26.3/13.2 (tax 17.26/1.55/1.04), 2->0 26.2/14.2/26.2/13.2 (tax 12.76/1.52/1.03), 2->1 26.3/14.2/26.3/13.2 (tax 12.92/1.63/1.04)
+[comm] decode collectives: auto, measured on real decode steps at the end of the start-up (P2P SM stores vs pinned host memory; that measurement picks the path, until then host memory, the rule's guess: the prefill rule leaves P2P: P2P tax severe (any NUMA layout))
+[comm] prefill transfers: copy engine (FLASH_COMM=auto, auto: P2P tax 17.26 (median of 5 runs, 17.17-17.80; cap 1.30, 1 NUMA node cap 1.90 on a narrow link, severe 3.00, 1 NUMA node, narrowest link x16), CE tax 1.04, P2P 26 CE 26 host 12 GB/s: -> copy engine (P2P tax severe (any NUMA layout)))
+[qflash] parallel mode: tp (forced by FLASH_PAR=tp); probe: 3 cards, peer access yes, TP prefill exchanges copy engine, decode collectives timed at the end of the start-up, host link 25.8 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.22 s / B 1.36 s, c=1 TP 2.50 s (400 tok/s) / B 3.71 s (218 tok/s), c=4 TP 2.05 s (614 tok/s) / B 2.36 s (514 tok/s), c=8 TP 1.79 s (900 tok/s) / B 2.00 s (801 tok/s)
+[flash] pinned 20.8 GB of /srv/models/qengine-build/models/Qwen4-35B-A3B-INT4-DenseINT4-QEngine/ngram_int8.safetensors: 0.0 GB from the page cache, the rest read directly
+[flash] dense INT4: prefill expands each matrix to INT8 (7.9 MB scratch; FLASH_W4PF8=0: INT4 GEMM)
+[flash] verify head: INT4 screen (0.09 GB) + exact bf16 rescore of the top 16 from 0.34 GB pinned host rows (FLASH_HEAD4R=0: INT8 head)
+[flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+[flash] GPU1 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2130 periods = 3271680 tokens (context 262144), 13.24 GB
+[flash] GPU2 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2044 periods = 3139584 tokens (context 262144), 12.71 GB
+[flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 21846 rows
+[flash] GPU0 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2053 periods = 3153408 tokens (context 262144), 12.76 GB
+[qflash] 16 sequence slots over a pool of 2044 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[flash] prefill: sequence-parallel HC
+[comm] decode collectives (QE_DECODE_COMM=auto, real decode steps, median of 4 interleaved rounds of 12): single sequence: P2P SM stores (P2P 6.76, host memory 7.95 ms/step, host faster in 0/4); batched (4 sequences): P2P SM stores (P2P 6.55, host memory 7.69 ms/step, host faster in 0/4); calibration 4287 ms
+[qflash] parallel mode tp, decode collectives: single sequence P2P SM stores, batched P2P SM stores
+context: requested 262144 tokens, KV pool 3139584 tokens, served 262144 tokens per conversation
+engine parallel mode: tp (forced by FLASH_PAR=tp)
+monitoring: http://127.0.0.1:9393/  (qetop, /api/stats, /metrics)
+[server] ready: model qwen4-35b-a3b-qengine-int4, context 262144, max seats 16, kv vram, listening on 127.0.0.1:8080

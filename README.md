@@ -8,16 +8,16 @@
   &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="docs/single-rtx-3090-benchmarks.md">1× 3090 Guide</a> ·
   <a href="docs/multi-card-3x3090.md">3× 3090 &amp; BAR1 P2P</a> ·
-  <a href="docs/stages.md">25-stage log</a> ·
+  <a href="docs/stages.md">29-stage log</a> ·
   <a href="docs/setup.md">Setup</a> ·
   <a href="llms.txt"><code>llms.txt</code></a> ·
   <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a>
 </p>
 
 <p>
-  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="691 tok/s: 1x RTX 3090 short-code decode (680 at 512K seal2; 735 on TP3 BAR1 P2P)" width="32%" /></a>
-  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="592 tok/s: 10.9K B-tree long-code decode on TP2 BAR1 P2P (541 / 482 on 1x 3090)" width="32%" /></a>
-  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="3,426 tok/s aggregate across 32 concurrent 262K streams on QEngine --replicas 3 (2,610 @16 on TP3 P2P)" width="32%" /></a>
+  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="691 tok/s: 1x RTX 3090 short-code decode (807 hybrid edit; 735 A-KF TP3 P2P; 738 B+OC)" width="32%" /></a>
+  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="690 tok/s: B-tree long-code decode on QEngine B TP2 BAR1 P2P (541 / 500 / 482 on 1x 3090)" width="32%" /></a>
+  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="4,038 tok/s aggregate across 48 concurrent 262K streams on QEngine B --replicas 3 (4,441 with mem OC; 2,704 @16 on TP3 P2P)" width="32%" /></a>
 </p>
 
 <p>
@@ -44,25 +44,27 @@
 
 Five days of hardware-verified benchmarking of **Qwen4-35B-A3B** (35B MoE, ~3B active parameters per token, 20B n-gram / PLE table on NVMe + host RAM) on a **3× NVIDIA RTX 3090 (72 GiB VRAM, `sm_86`, 32 GiB Resizable BAR, no NVLink)** + **AMD EPYC 7543** + **503 GiB RAM** server across six tested engines (`seppia`, `QEngine`, `Strata`, `llama.cpp`, `Maya`, `vLLM`) and seven weight/drafter sets, with every launch flag, raw output log, and stdlib Python probe committed.
 
-Only own one card? Start with [**Qwen4-35B-A3B on a single RTX 3090**](docs/single-rtx-3090-benchmarks.md) — **691.2 tok/s** decode at 262K (`int8`), **680.0 tok/s** at 512K (`seal2`, `19.6 GiB` VRAM), **1,004.1 tok/s** across 8 streams (`QEngine`), and **1M verified on `seal2` KV** (`22.8 GiB`, 2/2 needles).
+Only own one card? Start with [**Qwen4-35B-A3B on a single RTX 3090**](docs/single-rtx-3090-benchmarks.md) — **691.2 tok/s** decode at 262K (`int8`), **680.0 tok/s** at 512K (`seal2`, **93.3 % HumanEval**), **807.2 tok/s** on `--drafter hybrid` edits, **1,134.5 tok/s** across 8 streams (`QEngine B`), and **1M verified on `seal2` KV** (`22.8 GiB`, 2/2 needles).
 
-Every figure below was measured on this server. Unverified or failing regimes — **1M context on `int8` KV** (crashes in `qsa_indexer.cu:1409`; `seal2` holds 1M cleanly), **1M on `vLLM`** (KV capacity is 487K tokens), **HumanEval**, and third-party **1,039 tok/s** single-card claims that did not reproduce on their own harness — are marked explicitly as limits.
+Every figure below was measured on this server. Unverified or failing regimes — **1M context on `int8` KV** (crashes in `qsa_indexer.cu:1409`; `seal2` holds 1M cleanly), **1M on `vLLM`** (KV capacity is 487K tokens), **suites beyond 164-task HumanEval** (`SWE-bench`/`MMLU` not run), and third-party **1,039 tok/s** single-card claims that did not reproduce on their own harness — are marked explicitly as limits. Stock-clock baselines and reversible **GDDR6X `+1000 MHz` (`10,501 MHz`)** OC runs are kept strictly separate.
 
 ---
 
 ## TL;DR
 
-On **one RTX 3090**, single-stream short-code decode reaches **691.2 tok/s** (`int8` 262K) and **680.0 tok/s** (`seal2` 512K, **481.7 tok/s** on an 11.4K-token B-tree) on `seppia` `main` (`d1d7b4f`, CUDA 13.5, stock `UD-IQ4_XS` + `DFlash2`). Across **two and three PCIe 4.0 ×16 cards without NVLink**, enabling `RadixArk/Qwen4-35B-A3B-Dflash2` in `QEngine 2.2.0` (`ad5e020`) plus permanent bare-metal **BAR1 PCIe P2P** (`26.37 GB/s` peer DMA across all 6 pairs) pushes single-stream decode to **686.0 tok/s** (`591.6` B-tree) on **TP2** and **734.6 tok/s** (`571.8` B-tree, `431.0` prose) on **TP3**, shared-pool 16-stream TP3 batch to **2,610.3 tok/s**, and 3-replica fleet throughput (`--replicas 3`) to **3,425.6 tok/s across 32 concurrent 262K streams**. Full multi-card &amp; P2P breakdown: [`docs/multi-card-3x3090.md`](docs/multi-card-3x3090.md); 512K/1M tuning: [`docs/seppia-512k-tuning.md`](docs/seppia-512k-tuning.md).
+On **one RTX 3090** (stock clocks), single-stream short-code decode reaches **691.2 tok/s** (`int8` 262K) and **680.0 tok/s** (`seal2` 512K, **481.7 tok/s** on an 11.4K B-tree, **153/164 = 93.3 %** on public HumanEval) on `seppia` `main` (`d1d7b4f`, CUDA 13.5); adding `--drafter hybrid --suffix-corpus` pushes code-edit probes to **807.2 tok/s** (+2.1 %) and B-tree to **500.4 tok/s** (+3.9 %). Across **two and three PCIe 4.0 ×16 cards without NVLink**, permanent bare-metal **BAR1 PCIe P2P** (`26.37 GB/s`) + `DFlash2` in `QEngine 2.2.0` (`ad5e020`) yields **686.0 / 734.6 tok/s** solo (`A-KF`, **153/164 HumanEval**), **689.5 tok/s** B-tree on `TP2` (`INT4-DenseINT4` checkpoint `B`), **2,704.3 tok/s** `@16` (`TP3` `B`), and **4,037.5 tok/s across 48 concurrent 262K streams** on `--replicas 3` `B` (**4,441.0 tok/s** with reversible `+1000 MHz` GDDR6X OC; **737.5 tok/s** solo on `TP3` `B` + OC). Full multi-card &amp; P2P breakdown: [`docs/multi-card-3x3090.md`](docs/multi-card-3x3090.md); 512K/1M tuning: [`docs/seppia-512k-tuning.md`](docs/seppia-512k-tuning.md).
 
-| Workload | Best on this box | Engine, weights &amp; layout |
+| Workload | Best on this box (stock unless marked OC) | Engine, weights &amp; layout |
 | :--- | ---: | :--- |
-| **1× 3090**, short code (262K `int8` / 512K `seal2`) | **691.2** / **680.0 tok/s** | `seppia` `main` `d1d7b4f` (`cu135`), stock `UD-IQ4_XS` + `DFlash2` ([tuning](docs/seppia-512k-tuning.md)) |
+| **1× 3090**, short code (262K `int8` / 512K `seal2`) | **691.2** / **680.0 tok/s** (`716.2` OC) | `seppia` `main` `d1d7b4f` (`cu135`), stock `UD-IQ4_XS` + `DFlash2` ([tuning](docs/seppia-512k-tuning.md)) |
+| **1× 3090**, code-edit probe (`--drafter hybrid`) | **807.2 tok/s** (vs `790.8`) | `seppia` `seal2` 512K + `DFlash2` + `37M` suffix corpus (`500.4` B-tree, `639.9` short) |
 | **1× 3090**, short code, uncensored (`0/10` refusals) | **565.0 tok/s** | `seppia`, `Unbound v1.1 IQ4_XS` + `DFlash2`, `int8` 262K |
-| **1× 3090**, long code (9–11.4K B-tree, compiles) | **541.2** (`int8`) / **481.7 tok/s** (`seal2` 512K) | `seppia` stock `UD-IQ4_XS` (`507.6` on `Unbound`; `470.7` on 1-card `QEngine`) |
-| **1× 3090**, 8 concurrent streams (262K ctx) | **1,004.1 tok/s** (~126/agent) | `QEngine` 2.2.0 (`--devices 0`), `KF4-DenseINT8` + `DFlash2` (`764.2` @4) |
-| **2× 3090**, tensor parallel (`TP2` + BAR1 P2P) | **686.0** short · **591.6** B-tree · **2,308.1** @16 | `QEngine` 2.2.0 + `DFlash2`, 262K (`557.6 / 504.4 / 1,514.6` without P2P) |
-| **3× 3090**, tensor parallel (`TP3` + BAR1 P2P) | **734.6** short · **571.8** B-tree · **2,610.3** @16 | `QEngine` 2.2.0 + `DFlash2`, 3.07M shared KV pool (`1,889.7` @8, ~237/agent) |
-| **3× 3090**, 3-replica fleet (`--replicas 3`, 262K/card) | **3,425.6 tok/s** @32 · **3,026.8** @24 | `QEngine` 2.2.0 + `DFlash2`, 48 slots, shared 20.8 GB pinned n-gram (~111/agent @32) |
+| **1× 3090**, long code (9–11.4K B-tree, compiles) | **541.2** (`int8`) / **500.4 tok/s** (`hybrid` 512K) | `seppia` stock `UD-IQ4_XS` (`507.6` on `Unbound`; `481.7` `dflash2` `seal2`; `470.7` on `QEngine A-KF`) |
+| **1× 3090**, 8 concurrent streams (262K ctx) | **1,134.5 tok/s** `B` (`1,004.1` `A-KF`) | `QEngine` 2.2.0 (`--devices 0`, `522.7` solo `B` stock / `543.5` OC; `1,165.6` `@8` OC) |
+| **2× 3090**, tensor parallel (`TP2` + BAR1 P2P) | **686.0** `A-KF` · **689.5** B-tree `B` · **2,308.1** @16 | `QEngine` 2.2.0 + `DFlash2`, 262K (`B`: `666.5` short / `689.5` B-tree / `2,084.0` @16) |
+| **3× 3090**, tensor parallel (`TP3` + BAR1 P2P) | **734.6** `A-KF` (`737.5` `B`+OC) · **2,704.3** @16 `B` | `QEngine` 2.2.0 + `DFlash2`, 3.1M shared KV (`B` stock: `714.4` short, `586.6` B-tree, `1,933.5` @8) |
+| **3× 3090**, 3-replica fleet (`--replicas 3`, 262K/card) | **4,037.5** @48 (`4,441.0` OC) · **3,703.4** @32 | `QEngine` 2.2.0 `B` (`3,425.6` @32 on `A-KF`), 48 slots, shared 20.8 GB pinned host n-gram |
+| **Public HumanEval** (164 tasks, `python -I` `pass@1`) | **153/164 (93.3 %)** | `seppia` `seal2` (`791.3` dec) &amp; `QEngine A-KF TP3` (`813.0` dec); `QEngine B TP3` **151/164 (92.1 %, `848.2`)** |
 | Single stream, free text (800-word essay, `T=0`) | **297.2** (1× 3090) · **431.0 tok/s** (3× 3090) | `seppia` `main` `cu135` (`244.0` @`temp=0.6`) · `QEngine` TP3 P2P (`422.2` @`temp=0.6`) |
 | Prefill at 100K prompt (1× 3090) | **7,688 tok/s** (`int8`) · **7,069** (`seal2`) | `seppia`, 2/2 needles recalled |
 | Real-text decode at 132K / 484K depth (1× 3090) | **246** / **231 tok/s** | `seppia` `seal2` 512K (`209 / 179 tok/s` on synthetic needle filler) |
@@ -79,51 +81,57 @@ On **one RTX 3090**, single-stream short-code decode reaches **691.2 tok/s** (`i
 <sub>Full single-card guide with VRAM math, environment and reproduce steps: [**docs/single-rtx-3090-benchmarks.md**](docs/single-rtx-3090-benchmarks.md)</sub>
 
 <p align="center">
-  <a href="assets/dashboard/chart-engines-single-gpu.svg"><img src="assets/dashboard/chart-engines-single-gpu.svg" alt="Single RTX 3090 decode throughput by engine: seppia cu135 691.2/541.2 (int8 262K) and 680.0/481.7 (seal2 512K), seppia Unbound 565/507.6, QEngine 2.2 508.6/470.7, Strata 397.9/403.1, llama.cpp 213/208, Maya 155/128" width="100%" /></a>
+  <a href="assets/dashboard/chart-engines-single-gpu.svg"><img src="assets/dashboard/chart-engines-single-gpu.svg" alt="Single RTX 3090 decode throughput by engine: seppia cu135 691.2/541.2 (int8 262K), 680.0/481.7 (seal2 512K), seppia hybrid 639.9/500.4 (807.2 edit), QEngine B 522.7 (1,134.5 @8), QEngine A-KF 508.6/470.7, Strata 397.9/403.1, llama.cpp 213/208, Maya 155/128" width="100%" /></a>
 </p>
 
-Same short-code (~600 tok LRU cache) and long-code (9–11.4K tok Python B-tree + 6 `unittest` suites, AST-verified) prompts, greedy `T=0`, thinking off (`enable_thinking=false`):
+Same short-code (~600 tok LRU cache) and long-code (9–11.4K tok Python B-tree + 6 `unittest` suites, AST-verified) prompts, greedy `T=0`, thinking off (`enable_thinking=false`), stock clocks:
 
 | Engine | Weights &amp; KV profile | Short code (~600 tok) | Long code (B-tree, 9–11K) | 1-card Batch `@8` | TTFT |
 | :--- | :--- | ---: | ---: | ---: | ---: |
 | **seppia** `main` (`d1d7b4f`, cu135) | Stock `UD-IQ4_XS` + `DFlash2` · `int8` 262K | **691.2** | **541.2**¹ | — | **60–80 ms** |
 | **seppia** `main` (`d1d7b4f`, cu135) | Stock `UD-IQ4_XS` + `DFlash2` · `seal2` 512K | **680.0** | **481.7** | — | **60–80 ms** |
+| **seppia** `main` (`--drafter hybrid`) | Stock `UD-IQ4_XS` + `DFlash2+Suffix` · `seal2` 512K | 639.9 (**807.2** edit) | **500.4** | — | 60–80 ms |
 | **seppia** v0.6.3 / v0.6.4 | `Unbound v1.1 IQ4_XS` + `DFlash2` · `int8` 262K | 565.0 | 507.6 | — | 50–66 ms |
-| **QEngine** `2.2.0` (`ad5e020`) | `KF4-DenseINT8` (`A-KF`) + `DFlash2` · `fp8` 262K | **508.6** | **470.7** | **1,004.1** | 80 ms |
+| **QEngine** `2.2.0` (`B`, `ad5e020`) | `INT4-DenseINT4` (`B`) + `DFlash2` · `fp8` 262K | **522.7** | 576.7³ (fail) | **1,134.5** | 50–80 ms |
+| **QEngine** `2.2.0` (`A-KF`, `ad5e020`) | `KF4-DenseINT8` (`A-KF`) + `DFlash2` · `fp8` 262K | **508.6** | **470.7** | **1,004.1** | 80 ms |
 | **Strata** (`alesha-pro` fork) | `Unbound v1.1 IQ3_XXS` + `DFlash2` · `int8` 262K | 397.9 (404.5²) | 403.1 | 431.8 (`--batch 4`) | 60 ms |
 | **llama.cpp** `b13004` (`MTP n=4`) | `Unbound v1.1 IQ3_XXS` · `q8_0` 262K | 213.0 (222.0²) | 208.0 | — | ~270 ms |
 | **Maya** `v1.2.8` (`auto` draft) | Stock `UD-IQ4_XS` · `q8_0` 262K | 155.0 | 128.0 | — | — |
 | **llama.cpp** (`alesha` uncensored) | `IQ3_XXS` (older MTP head) | — | 139.9 | — | — |
 | **llama.cpp** stock (no speculation) | Stock `UD-IQ4_XS` · `f16` 32K | 110–125 | — | — | 185–315 ms |
 
-<sub>¹ `541.2 tok/s` measured on stock `UD-IQ4_XS` + `int8` 262K (`v0.6.3`); `d1d7b4f` ran `531.2 tok/s` on the same profile. ² `404.5` (`Strata`) and `222.0` (`llama.cpp`) are the 14–17 token `code` check from the 7-check panel.</sub>
+<sub>¹ `541.2 tok/s` measured on stock `UD-IQ4_XS` + `int8` 262K (`v0.6.3`); `d1d7b4f` ran `531.2 tok/s`. ² `404.5` / `222.0` are the 14–17 tok `code` check from the 7-check panel. ³ `QEngine B` 1-GPU B-tree (`8,776` tok) printed `compiles=False`; `TP2` (`689.5`) and `TP3` (`586.6`) `B` compiled cleanly (`compiles=True`).</sub>
 
 ---
 
-### 2. Multi-card scaling (1 → 32 streams), BAR1 P2P, and 1M context depth
+### 2. Multi-card scaling (1 → 48 streams), BAR1 P2P, and 1M context depth
 
 <sub>Full 2-card / 3-card comparison and BAR1 P2P telemetry: [**docs/multi-card-3x3090.md**](docs/multi-card-3x3090.md)</sub>
 
 <p align="center">
-  <a href="assets/dashboard/chart-scaling-multi-gpu.svg"><img src="assets/dashboard/chart-scaling-multi-gpu.svg" alt="Multi-GPU aggregate throughput across 1, 4, 8, 16, 24 and 32 concurrent streams: QEngine --replicas 3 reaches 3,425.6 tok/s at 32 streams (262K ctx), QEngine TP3 BAR1 P2P reaches 2,610.3 at 16 streams and 734.6 solo" width="100%" /></a>
+  <a href="assets/dashboard/chart-scaling-multi-gpu.svg"><img src="assets/dashboard/chart-scaling-multi-gpu.svg" alt="Multi-GPU aggregate throughput across 1 to 48 concurrent streams: QEngine B --replicas 3 reaches 4,037.5 tok/s at 48 streams stock (4,441.0 w/ mem OC) and 3,703.4 at 32 streams; QEngine B TP3 BAR1 P2P reaches 2,704.3 at 16 streams; A-KF TP3 reaches 734.6 solo" width="100%" /></a>
 </p>
 
 #### Layer split vs tensor parallel vs replicas (all at 262,144 context except `vLLM PP2` 8K)
 
-| Configuration | Cards | P2P | Drafter | 1 stream | 4 streams | 8 streams | 16 streams | 24 / 32 streams |
-| :--- | :---: | :---: | :---: | ---: | ---: | ---: | ---: | ---: |
-| `Strata` `--batch 4` (1-card HBM wall) | 1 | — | `MTP` | 346.3 | 416.5 | 431.8 | — | — |
-| **`QEngine` 2.2.0 (`--devices 0`)** | **1** | — | **`DFlash2`** | **508.6** | **764.2** | **1,004.1** | — | — |
-| `Strata` `--layer-split auto --batch 8` | 3 | `CNS` | `MTP` | 173.5 | 560.6 | 829.5 | — | — |
-| `vLLM` 0.34.0 `PP2` W4A16 (8K ctx, 24 slots) | 2 | `CNS` | `MTP` | 170.2 | 539.7 | 854.9 | 1,423.7 | **1,697.4** (@24) |
-| `QEngine` 2.1.0 `TP3` (pre-Issue #1 baseline) | 3 | `CNS` | `MTP` | 458.7 | 935.1 | 1,313.5 | 1,611.0 | — |
-| `QEngine` 2.2.0 `TP2` (`0,1`, host `D3`) | 2 | `CNS` | `DFlash2` | 557.6 | 846.1 | 1,206.8 | 1,514.6 | — |
-| **`QEngine` 2.2.0 `TP2` (`0,1`, BAR1 P2P)** | **2** | **`OK`** | **`DFlash2`** | **686.0** | **1,022.2** | **1,629.0** | **2,308.1** | — |
-| `QEngine` 2.2.0 `TP3` (`0,1,2`, host collectives) | 3 | `CNS` | `DFlash2` | 588.8 | 847.9 | 1,301.4 | 1,626.3 | — |
-| **`QEngine` 2.2.0 `TP3` (`0,1,2`, BAR1 P2P)** | **3** | **`OK`** | **`DFlash2`** | **734.6** | **1,063.8** | **1,889.7** | **2,610.3** | — |
-| **`QEngine` 2.2.0 `--replicas 3` (48 slots)** | **3** | — | **`DFlash2`** | 439.4¹ | **1,053.2** | **1,666.9** | **2,320.8** | **3,026.8** / **3,425.6** |
+| Configuration | Cards | P2P | Checkpoint / Drafter | 1 stream | 4 streams | 8 streams | 16 streams | 24 / 32 / 48 streams |
+| :--- | :---: | :---: | :--- | ---: | ---: | ---: | ---: | ---: |
+| `Strata` `--batch 4` (1-card HBM wall) | 1 | — | `IQ3_XXS` / `MTP` | 346.3 | 416.5 | 431.8 | — | — |
+| `QEngine` 2.2.0 (`--devices 0`, `A-KF`) | 1 | — | `KF4-INT8` / `DFlash2` | 508.6 | 764.2 | 1,004.1 | — | — |
+| **`QEngine` 2.2.0 (`--devices 0`, `B`)** | **1** | — | **`INT4-INT4` / `DFlash2`** | **522.7** | **816.8** | **1,134.5** | — | — |
+| `Strata` `--layer-split auto --batch 8` | 3 | `CNS` | `IQ3_XXS` / `MTP` | 173.5 | 560.6 | 829.5 | — | — |
+| `vLLM` 0.34.0 `PP2` W4A16 (8K, 24 slots) | 2 | `CNS` | `W4A16` / `MTP` | 170.2 | 539.7 | 854.9 | 1,423.7 | **1,697.4** (@24) |
+| `QEngine` 2.1.0 `TP3` (pre-Issue #1 baseline) | 3 | `CNS` | `KF4-INT8` / `MTP` | 458.7 | 935.1 | 1,313.5 | 1,611.0 | — |
+| `QEngine` 2.2.0 `TP2` (`0,1`, host `D3`, `A-KF`) | 2 | `CNS` | `KF4-INT8` / `DFlash2` | 557.6 | 846.1 | 1,206.8 | 1,514.6 | — |
+| **`QEngine` 2.2.0 `TP2` (`0,1`, BAR1 P2P, `A-KF`)** | **2** | **`OK`** | **`KF4-INT8` / `DFlash2`** | **686.0** | **1,022.2** | **1,629.0** | **2,308.1** | — |
+| **`QEngine` 2.2.0 `TP2` (`0,1`, BAR1 P2P, `B`)** | **2** | **`OK`** | **`INT4-INT4` / `DFlash2`** | **666.5** | **1,024.2** | **1,496.4** | **2,084.0** | — |
+| `QEngine` 2.2.0 `TP3` (`0,1,2`, host `A-KF`) | 3 | `CNS` | `KF4-INT8` / `DFlash2` | 588.8 | 847.9 | 1,301.4 | 1,626.3 | — |
+| **`QEngine` 2.2.0 `TP3` (`0,1,2`, BAR1 P2P, `A-KF`)** | **3** | **`OK`** | **`KF4-INT8` / `DFlash2`** | **734.6** | **1,063.8** | **1,889.7** | **2,610.3** | — |
+| **`QEngine` 2.2.0 `TP3` (`0,1,2`, BAR1 P2P, `B`)** | **3** | **`OK`** | **`INT4-INT4` / `DFlash2`** | **714.4** | **1,144.7** | **1,933.5** | **2,704.3** | — |
+| `QEngine` 2.2.0 `--replicas 3` (`A-KF`, 48 slots) | 3 | — | `KF4-INT8` / `DFlash2` | 439.4¹ | 1,053.2 | 1,666.9 | 2,320.8 | 3,026.8 / 3,425.6 / — |
+| **`QEngine` 2.2.0 `--replicas 3` (`B`, 48 slots)** | **3** | — | **`INT4-INT4` / `DFlash2`** | 425.0¹ | **1,190.8** | **1,793.6** | **2,536.3** | **3,362.7** / **3,703.4** / **4,037.5** |
 
-<sub>¹ `400`-token batch wave at 1 stream; 600-token short-code probe on 1 replica is `508.6 tok/s`.</sub>
+<sub>¹ `400`-token `batch.py` wave at 1 stream; 600-tok solo short-code on 1 card is `508.6` (`A-KF`) / `522.7 tok/s` (`B`). Stock clocks (`0 MHz` offset); reversible `+1000 MHz` GDDR6X pushes `TP3 B` to `737.5` solo and `--replicas 3 B` to **`4,441.0 tok/s` @48**.</sub>
 
 Context window reservation alone costs VRAM, not throughput (`Strata`, 3 cards, `--batch 4`): `32K` (`559.5 tok/s`), `131K` (`558.2 tok/s`), and **`262K`** (**`557.6 tok/s`**, `10.2 / 10.6 / 13.0 GiB` VRAM, TTFT `0.03–0.25 s`) all run within 0.3 % of each other.
 
@@ -229,18 +237,28 @@ On short interactive turns (median ~550 generated tokens), **per-stream decode l
 
 ## How to push TPS even further
 
-What already moved the ceiling during the Dec 10–12 tuning pass — and the four concrete levers still left on the table for `sm_86`:
+All seven actionable `sm_86` levers have now been measured on this server (only `HyperQwen` NVFP4's separate 43 GB Docker image was skipped because 262K 3-card `QEngine` already exceeds its 8K multi-stream ceiling):
 
-| Lever | Status | Measured / expected gain | Trade-off |
+| Lever | Status | Measured result | Trade-off |
 | :--- | :---: | :--- | :--- |
-| **1. Stock `UD-IQ4_XS` + `seppia main` (`cu135` fused kernels `#141/#143/#145/#146`)** | **Applied** | `565 → 644.6 →` **`680.0`** (`seal2` 512K) / **`691.2 tok/s`** (`int8` 262K), `-1.6 GiB` idle VRAM | 1/10 borderline refusals vs 0/10 on `Unbound` |
+| **1. Stock `UD-IQ4_XS` + `seppia main` (`cu135` kernels `#141/#143/#145/#146`)** | **Applied** | `565 → 644.6 →` **`680.0`** (`seal2` 512K) / **`691.2 tok/s`** (`int8` 262K), `-1.6 GiB` VRAM | 1/10 borderline refusals vs 0/10 on `Unbound` |
 | **2. `QEngine 2.2.0` + `RadixArk/Qwen4-35B-A3B-Dflash2` (`FLASH_DFLASH_MODEL`)** | **Applied** | **+28–35 %** solo (`414.2 → 557.6` TP2, `458.7 → 588.8` TP3); **`1,004.1` @8** on 1 card | +0.23–0.27 GB VRAM/card |
-| **3. Permanent bare-metal PCIe BAR1 P2P (`nvidia-open-p2p` DKMS + `gpu-unlock` + ACS off)** | **Applied** | **+23–25 %** more solo (**`686.0` TP2, `734.6` TP3**) &amp; **+52–61 %** 16-stream TP (**`2,610.3`**) | Requires 32 GiB ReBAR + DKMS module |
-| **4. `QEngine --replicas 3` (shared 20.8 GB pinned host n-gram table)** | **Applied** | **`1,697.4 → 3,425.6 tok/s`** (**2.02×**) across 32 streams at full 262K ctx/card | Per-request KV capped to 1 card (262K) instead of TP3's 3.07M pool |
-| **5. `QEngine` Checkpoint `B` (`bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine`)** | Next frontier | **+6–12 %** solo (~`730–760` TP2, ~`780–810` TP3) &amp; **+20–24 %** batch (~`4,000+` @32 replicas) | INT4 dense projections instead of INT8 (slight long-context PPL cost) |
-| **6. GDDR6X memory clock offset (`+800..+1000 MHz` on RTX 3090, `936 → ~1,030 GB/s`)** | Untouched (rig is 100 % stock) | **+7–9 % linear decode TPS** (~`740+` 1-card `seppia`, ~`790+` `TP3`) | MoE + DFlash2 verify is pure HBM-bandwidth bound; test ECC/stability per card |
-| **7. `seppia --drafter hybrid --suffix-corpus` from repo/agent logs** | Untouched on 512K | Lifts code-edit / diff / repetitive JSON prompts where `DFlash2` alone drops to `1.8` accept | Workload-specific (`seppia suffix-build`) |
-| **8. `syv-ai/HyperQwen` NVFP4 + INT8 GDN recurrent state** | Untouched | Targets **64–96 concurrent short-context (`≤8K`) streams on 1 card** (`2,820` claimed) | Narrow context per slot; 3-card `QEngine` already exceeds `3,425 tok/s` at 262K |
+| **3. Permanent bare-metal PCIe BAR1 P2P (`nvidia-open-p2p` DKMS + ACS off)** | **Applied** | **+23–25 %** more solo (**`686.0` TP2, `734.6` TP3**) &amp; **+52–61 %** 16-stream TP (**`2,610.3`**) | Needs 32 GiB ReBAR; use [`scripts/nvidia-p2p-rebuild.sh`](scripts/nvidia-p2p-rebuild.sh) on driver upgrades |
+| **4. `QEngine --replicas 3` (shared 20.8 GB pinned host n-gram table)** | **Applied** | **`3,425.6` @32** (`A-KF`) → **`3,703.4` @32 / `4,037.5 tok/s` @48** (`B` stock) at 262K/card | Per-request KV capped to 1 card (262K) instead of TP3's 3.1M pool |
+| **5. `QEngine` Checkpoint `B` (`bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine`)** | **Measured** | **`522.7` solo / `1,134.5` @8** (1×), **`689.5`** B-tree (TP2), **`714.4` / `2,704.3` @16** (TP3), **`4,037.5` @48** (`--replicas 3`) | HumanEval drops `-1.2 pp` (**`151/164` = 92.1 %** vs `153/164` `A-KF`), 1× B-tree `compiles=False` |
+| **6. Reversible GDDR6X `+1000 MHz` real OC (`NVML +2000` → `10,501 MHz`)** | **Measured (reversible)** | `seppia`: `691.2 →` **`716.2`** (`int8`, `720.1` peak) / `680.0 →` **`702.1`** (`seal2`); `QEngine B`: `714.4 →` **`737.5`** (TP3) &amp; **`4,441.0` @48** (+10.0 %) | Hits `350 W` TDP cap on `TP3 @16` (`2,637.9`); always reset to `0 MHz` after tests |
+| **7. `seppia --drafter hybrid --suffix-corpus` (`37M` agent corpus, 512K)** | **Measured** | `code_edit_probe`: `790.8 →` **`807.2 tok/s`** (+2.1 %); B-tree `481.7 →` **`500.4 tok/s`** (+3.9 %) | Short non-corpus prompts slow down `-5.9 %` (`680.0 → 639.9`) |
+| **8. `syv-ai/HyperQwen` NVFP4 + INT8 GDN recurrent state** | **Skipped** | Superseded at 262K by 3-card `QEngine B --replicas 3` (**`4,037.5–4,441.0 tok/s` @48**) | Would have required a separate 43 GB checkpoint + 11 min container compile for `≤8K` slots |
+
+#### Public HumanEval (`164` tasks, isolated `python -I` `pass@1`) &amp; GDDR6X `+1000 MHz` summary
+
+| Configuration | Clock mode | HumanEval `pass@1` | Mean decode (HE) | Short code (`T=0`) | Aggregate batch | Log |
+| :--- | :---: | ---: | ---: | ---: | ---: | :--- |
+| `seppia` `main` `UD-IQ4_XS` + `DFlash2` (`seal2` 512K) | Stock (`0 MHz`) | **153 / 164 (93.3 %)** | 791.3 tok/s | 680.0 (`691.2` `int8`) | — | [`humaneval_seppia_seal2.txt`](benchmarks/raw/logs/humaneval_seppia_seal2.txt) |
+| `QEngine` 2.2.0 `A-KF` `TP3` + BAR1 P2P | Stock (`0 MHz`) | **153 / 164 (93.3 %)** | 813.0 tok/s | **734.6** | **2,610.3** (`@16`) | [`humaneval_qe_akf_tp3.txt`](benchmarks/raw/logs/humaneval_qe_akf_tp3.txt) |
+| `QEngine` 2.2.0 `B` (`INT4`) `TP3` + BAR1 P2P | Stock (`0 MHz`) | **151 / 164 (92.1 %)** | **848.2 tok/s** | 714.4 (`689.5` B-tree TP2) | **2,704.3** (`@16`) · **4,037.5** (`@48` rep3) | [`humaneval_qe_b_tp3.txt`](benchmarks/raw/logs/humaneval_qe_b_tp3.txt) |
+| `seppia` `int8` 262K / `seal2` 512K | **GDDR6X +1000 MHz** | — | — | **716.2** / **702.1 tok/s** | — | [`gddr6x_oc_seppia_results.txt`](benchmarks/raw/logs/gddr6x_oc_seppia_results.txt) |
+| `QEngine` `B` (`1×` / `TP3` / `--replicas 3`) | **GDDR6X +1000 MHz** | — | — | **543.5** / **737.5 tok/s** | **1,165.6** (`1×@8`) · **4,441.0** (`rep3@48`) | [`gddr6x_oc_qe_b_rep3_results.txt`](benchmarks/raw/logs/gddr6x_oc_qe_b_rep3_results.txt) |
 
 ---
 
@@ -251,10 +269,10 @@ External repositories audited via GitHub API on **9–12 December 2026** (`quant
 | Repository / engine | Published claim (1× 3090 unless noted) | Measured here | Verdict |
 | :--- | ---: | ---: | :--- |
 | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | code `430.5`, prefill `7,976` | **691.2 / 680.0** short, **541.2** B-tree, `7,688` prefill | Higher on decode, parity on prefill |
-| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | **607.7** code / **396.3** prose (2× 3090, `temp=0.6`) | **601.6 wall (`613.8` dec) code / 398.7 prose** (TP2 P2P); **686.0** short / **591.6** B-tree (TP2); **734.6** short (TP3) | **Reproduced** (`DFlash2` + BAR1 P2P, [Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1)) |
+| [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | **607.7** code / **396.3** prose (2× 3090, `temp=0.6`) | `A-KF` TP2: **601.6 wall (`613.8` dec) / 398.7 prose**; `B` TP2: **639.9 (`654.0` dec) / 433.2**; `B` TP3 **687.7 (`703.6` dec)**; **734.6** solo (`A-KF`) | **Reproduced** (`DFlash2` + BAR1 P2P, [Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1)) |
 | [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) | **1,039** solo | 403.1 B-tree / 553.9 (`c1json`) | **Not reproducible** |
-| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `dflash` | prose 208, code 435–452, HumanEval 692 | prose **297.2**, code **541.2–691.2** (1× 3090) | Higher here; HumanEval untested |
-| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `conc` | **2,820 tok/s** over 96 requests (1× 3090) | **1,004.1** @8 (1× 3090 QEngine); **2,610.3** @16 (TP3); **3,425.6** @32 (`--replicas 3`, 262K) | 1-card 96-slot not run; 3-card fleet exceeds 2,820 at 262K |
+| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `dflash` | prose 208, code 435–452, HumanEval 692 | prose **297.2**, code **541.2–691.2**, **HumanEval 791.3 dec** (`93.3 %` on `seppia`) | Higher here on all three |
+| [`syv-ai/HyperQwen`](https://github.com/syv-ai/HyperQwen) `conc` | **2,820 tok/s** over 96 requests (1× 3090) | **1,134.5** @8 (`1×` `QEngine B`); **2,704.3** @16 (`TP3 B`); **4,037.5** @48 (`--replicas 3`, 262K) | 43 GB container skipped; 3-card 262K fleet exceeds 2,820 |
 | [`lulakien/qwen4-35b-a3b-2x3090`](https://github.com/lulakien/qwen4-35b-a3b-2x3090) | 546 code, 1,026 @4 streams, 1M ctx (vLLM) | **226.5** code, **337.8** @4, 1M KV does not fit | **2.4× lower; 1M rejected** |
 | [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | 323–343 (`temp=1`) | 507.6–691.2 | Higher here |
 | Stock `llama.cpp` | 110–134 (158 with MTP) | **213.0** (`MTP n=4`) | 1.6× |
@@ -279,8 +297,8 @@ flowchart LR
     end
 
     subgraph Multi["Multi-card QEngine 2.2.0 + DFlash2 (:8080)"]
-        TP["TP2 / TP3 · BAR1 P2P (26.4 GB/s)\nTP2: 686 solo · 591.6 B-tree · 2,308 @16\nTP3: 734.6 solo · 2,610 @16 · 3.07M KV pool"]
-        REP["--replicas 3 · 48 dynamic slots\n3 × 262K ctx · shared 20.8 GB host n-gram\n3,026.8 @24 · 3,425.6 tok/s @32"]
+        TP["TP2 / TP3 · BAR1 P2P (26.4 GB/s)\nA-KF TP3: 734.6 solo · 2,610 @16 · 93.3% HE\nB INT4: 689.5 B-tree TP2 · 2,704 @16 TP3"]
+        REP["--replicas 3 · 48 dynamic slots\n3 × 262K ctx · shared 20.8 GB host n-gram\nB: 3,703 @32 · 4,038 @48 (4,441 OC)"]
     end
 
     ENGRAM --> G0
@@ -316,7 +334,7 @@ Rig snapshots captured on the host: [`logs/rig/rig-snapshot-2026-12-12-p2p.txt`]
 | Engine | Upstream | Version | Verdict |
 | :--- | :--- | :--- | :--- |
 | **seppia** | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | `main` `d1d7b4f` (`cu135`) | **1-GPU solo &amp; 1M leader** — **691.2 / 680.0 tok/s**, `SealKV` 512K–1M on 24 GiB (`1` slot only) |
-| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | `2.2.0` (`ad5e020`, `cu135`) | **Multi-GPU &amp; batch leader** — `DFlash2` on 1–3 cards: **734.6** solo TP3 P2P, **591.6** B-tree TP2 P2P, **2,610.3** @16 TP3, **3,425.6** @32 (`--replicas 3`), **1,004.1** @8 on 1 card |
+| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | `2.2.0` (`ad5e020`, `cu135`) | **Multi-GPU &amp; batch leader** — `A-KF`: **734.6** solo TP3 P2P (`93.3%` HE); `B` (`INT4`): **689.5** B-tree TP2, **2,704.3** @16 TP3, **4,037.5** @48 `--replicas 3` (`4,441` OC) |
 | **Strata** (fork) | [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) | `ead3842` | Uncensored GGUF 512K (`403.1` B-tree) &amp; 3-card layer split (`829.5` @8; `DFlash2` drops to `MTP` under split) |
 | **Strata** (upstream) | [`Niko1221/Strata`](https://github.com/Niko1221/Strata) | `0.2.28` | Base of the fork above |
 | **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) | `0.34.0` (`cu130`) | 2 cards required (TP1 OOM) — `226.5` solo TP2, **1,697.4 tok/s** over 24 slots PP2 @8K ctx |
@@ -331,6 +349,7 @@ Reviewed, not run: [`kaiLLM`](https://github.com/the-kaitchup/kaiLLM), [`NInfer-
 | :--- | :--- | :--- | ---: |
 | 1-GPU speed default | **Stock `UD-IQ4_XS`** | [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) | 19.0 GiB (+ 11.5 GiB host engram) |
 | QEngine native (`A-KF`) | **`KF4-DenseINT8`** | [`bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine`](https://huggingface.co/bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine) | ~18.9 GiB GPU + 20.8 GB host n-gram |
+| QEngine high-TPS (`B`) | **`INT4-DenseINT4`** | [`bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine`](https://huggingface.co/bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine) | ~22.2–23.5 GiB GPU + 20.8 GB host n-gram |
 | Uncensored (`0/10` refusals) | **Unbound v1.1** | [`nokeepai/Qwen4-35B-A3B-Unbound-GGUF`](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF) | 14.8 GiB (`IQ3_XXS`) / 19.3 GiB (`IQ4_XS`) |
 | vLLM 2-card W4A16 | **`W4A16-FP8PLE`** | [`Tech2wild/Qwen4-35B-A3B-W4A16-FP8PLE`](https://huggingface.co/Tech2wild/Qwen4-35B-A3B-W4A16-FP8PLE) | 42.58 GiB (23.6 GiB GPU + 19 GiB PLE) |
 | Low-VRAM GGUF | `GSQ-RCO IQ3_XXS` | [`ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF) | 14.03 GiB |
@@ -373,7 +392,8 @@ Three non-obvious traps that cost real debugging time:
 | Different quants | `seppia` runs `UD-IQ4_XS` (`19.0 GiB`) or `Unbound IQ4_XS` (`19.3 GiB`), `QEngine` runs `KF4-DenseINT8` (`A-KF`), `Strata`/`llama.cpp` run `IQ3_XXS` (`14.8 GiB`), `vLLM` runs `W4A16-FP8PLE` |
 | `TP3` vs `--replicas 3` | `TP3` pools 3.07M KV tokens across all 3 cards and hits `734.6 tok/s` solo (`2,610.3` @16); `--replicas 3` runs three independent 262K instances (`508.6` solo, `3,425.6` @32) |
 | Stock vs BAR1 P2P | Both no-P2P (`CNS`) and BAR1 P2P (`OK`) multi-GPU numbers are preserved in `docs/multi-card-3x3090.md` and `benchmarks/results.json` |
-| Excluded | `HumanEval`, `Vision`, and **1M on `int8` KV or `vLLM`** are not claimed; **1M is claimed on `seppia` + `seal2` KV only** |
+| Stock vs GDDR6X OC | All baseline tables use `0 MHz` stock clocks; `+1000 MHz` GDDR6X (`10,501 MHz`, NVML `+2000`) runs are separated and reset on exit |
+| Excluded | Public suites beyond 164-task `HumanEval` (`SWE-bench`/`MMLU`), `Vision`, `HyperQwen` 43 GB Docker container, and **1M on `int8` KV or `vLLM`** |
 
 ---
 
@@ -385,7 +405,7 @@ Three non-obvious traps that cost real debugging time:
 | [`docs/multi-card-3x3090.md`](docs/multi-card-3x3090.md) | 2× &amp; 3× 3090: layer split vs TP2/TP3 vs `--replicas 3`, `DFlash2` vs `MTP`, no-P2P vs BAR1 P2P (`26.37 GB/s`) |
 | [`docs/seppia-512k-tuning.md`](docs/seppia-512k-tuning.md) | What moved `seppia` at 512K/1M: stock vs Unbound A/B, real-text vs needle depth, `cu134`/`cu135` builds |
 | [`docs/faq.md`](docs/faq.md) | Short answers: 24 GB fit, fastest engine, DFlash2 vs MTP, BAR1 P2P without NVLink, 8–32 agents, quant choice |
-| [`docs/stages.md`](docs/stages.md) | Chronological 25-stage engineering log with every run, dead end, fix, and caveat |
+| [`docs/stages.md`](docs/stages.md) | Chronological 29-stage engineering log with every run, dead end, fix, and caveat |
 | [`docs/engines.md`](docs/engines.md) | 6 tested engines + 5 reviewed projects: exact versions, flags, and limits |
 | [`docs/weights.md`](docs/weights.md) | Weight sets, `DFlash2` packs, disk/VRAM footprints, and format quirks |
 | [`docs/repos.md`](docs/repos.md) | Audit of 13 third-party repos, published claims vs local measurements, 404 check |

@@ -1,0 +1,10 @@
+Baseline clocks (idle):
+index, clocks.current.memory [MHz], clocks.max.memory [MHz], temperature.gpu, power.limit [W]
+0, 9501 MHz, 9751 MHz, 46, 350.00 W
+GPU0 MEM P0 offset rc=0: cur=0 min=-2000 max=6000 MHz
+Testing nvmlDeviceSetClockOffsets(gpu=0, mhz=1000) under CUDA load...
+GPU0 set MEM P0=1000 MHz rc=0 -> readback=1000 (rc=0)
+index, clocks.current.memory [MHz], clocks.max.memory [MHz], clocks.current.graphics [MHz], temperature.gpu, power.draw [W]
+0, 10251 MHz, 10251 MHz, 1950 MHz, 50, 147.95 W
+Detected NVML MEM offset scale = 2x
+GPU0 set MEM P0=2000 MHz rc=0 -> readback=2000 (rc=0)

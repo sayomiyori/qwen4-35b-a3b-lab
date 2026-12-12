@@ -14,20 +14,32 @@ Single-card GGUF numbers (`seppia` `680.0–691.2 tok/s`, 512K–1M `seal2`) liv
 
 ## Headline comparison (all at 262,144 context unless noted)
 
-| Configuration | Cards | P2P | Drafter | 1 stream (short) | B-tree (9–11K) | 4 streams | 8 streams | 16 streams | 24–32 streams |
-| :--- | :---: | :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `Strata` `--layer-split auto --batch 8` | 3 | `CNS` | `MTP`¹ | 173.5 | — | 560.6 | 829.5 | — | — |
-| `vLLM` 0.34.0 `PP2` W4A16 (8K ctx, 24 slots) | 2 | `CNS` | `MTP` | 170.2 | 227.2² | 539.7 | 854.9 | 1,423.7 | **1,697.4** (@24) |
-| `QEngine` 2.2.0 single card (`--devices 0`) | 1 | — | `DFlash2` | 508.6 | 470.7 | 764.2 | **1,004.1** | — | — |
-| `QEngine` 2.1.0 `TP2` (`0,1`) | 2 | `CNS` | `MTP`³ | 414.2 | 380.5 | — | 1,222.0 | 1,549.0 | — |
-| `QEngine` 2.2.0 `TP2` (`0,1`, host `D3`) | 2 | `CNS` | `DFlash2` | 557.6 | 504.4 | 846.1 | 1,206.8 | 1,514.6 | — |
-| **`QEngine` 2.2.0 `TP2` (`0,1`, BAR1 P2P)** | **2** | **`OK`** | **`DFlash2`** | **686.0** | **591.6** | **1,022.2** | **1,629.0** | **2,308.1** | — |
-| `QEngine` 2.1.0 `TP3` (`0,1,2`) | 3 | `CNS` | `MTP`³ | 458.7 | 400.0 | 935.1 | 1,313.5 | 1,611.0 | — |
-| `QEngine` 2.2.0 `TP3` (`0,1,2`) | 3 | `CNS` | `DFlash2` | 588.8 | 497.3 | 847.9 | 1,301.4 | 1,626.3 | — |
-| **`QEngine` 2.2.0 `TP3` (`0,1,2`, BAR1 P2P)** | **3** | **`OK`** | **`DFlash2`** | **734.6** | **571.8** | **1,063.8** | **1,889.7** | **2,610.3** | — |
-| **`QEngine` 2.2.0 `--replicas 3` (48 slots)** | **3** | — | **`DFlash2`** | 439.4⁴ | — | **1,053.2** | **1,666.9** | **2,320.8** | **3,026.8** (@24) · **3,425.6** (@32) |
+| Configuration | Cards | P2P | Checkpoint / Drafter | 1 stream (short) | B-tree (9–11K) | 4 streams | 8 streams | 16 streams | 24 / 32 / 48 streams |
+| :--- | :---: | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Strata` `--layer-split auto --batch 8` | 3 | `CNS` | `IQ3_XXS` / `MTP`¹ | 173.5 | — | 560.6 | 829.5 | — | — |
+| `vLLM` 0.34.0 `PP2` W4A16 (8K ctx, 24 slots) | 2 | `CNS` | `W4A16` / `MTP` | 170.2 | 227.2² | 539.7 | 854.9 | 1,423.7 | **1,697.4** (@24) |
+| `QEngine` 2.2.0 (`--devices 0`, `A-KF`) | 1 | — | `KF4-INT8` / `DFlash2` | 508.6 | 470.7 | 764.2 | 1,004.1 | — | — |
+| **`QEngine` 2.2.0 (`--devices 0`, `B`)** | **1** | — | **`INT4-INT4` / `DFlash2`** | **522.7** | 576.7⁵ (fail) | **816.8** | **1,134.5** | — | — |
+| `QEngine` 2.1.0 `TP2` (`0,1`, `A-KF`) | 2 | `CNS` | `KF4-INT8` / `MTP`³ | 414.2 | 380.5 | — | 1,222.0 | 1,549.0 | — |
+| `QEngine` 2.2.0 `TP2` (`0,1`, host `D3`, `A-KF`) | 2 | `CNS` | `KF4-INT8` / `DFlash2` | 557.6 | 504.4 | 846.1 | 1,206.8 | 1,514.6 | — |
+| **`QEngine` 2.2.0 `TP2` (`0,1`, BAR1 P2P, `A-KF`)** | **2** | **`OK`** | **`KF4-INT8` / `DFlash2`** | **686.0** | 591.6 | 1,022.2 | **1,629.0** | **2,308.1** | — |
+| **`QEngine` 2.2.0 `TP2` (`0,1`, BAR1 P2P, `B`)** | **2** | **`OK`** | **`INT4-INT4` / `DFlash2`** | **666.5** | **689.5** | **1,024.2** | 1,496.4 | 2,084.0 | — |
+| `QEngine` 2.1.0 `TP3` (`0,1,2`, `A-KF`) | 3 | `CNS` | `KF4-INT8` / `MTP`³ | 458.7 | 400.0 | 935.1 | 1,313.5 | 1,611.0 | — |
+| `QEngine` 2.2.0 `TP3` (`0,1,2`, `A-KF`) | 3 | `CNS` | `KF4-INT8` / `DFlash2` | 588.8 | 497.3 | 847.9 | 1,301.4 | 1,626.3 | — |
+| **`QEngine` 2.2.0 `TP3` (`0,1,2`, BAR1 P2P, `A-KF`)** | **3** | **`OK`** | **`KF4-INT8` / `DFlash2`** | **734.6** | 571.8 | 1,063.8 | 1,889.7 | 2,610.3 | — |
+| **`QEngine` 2.2.0 `TP3` (`0,1,2`, BAR1 P2P, `B`)** | **3** | **`OK`** | **`INT4-INT4` / `DFlash2`** | **714.4** | **586.6** | **1,144.7** | **1,933.5** | **2,704.3** | — |
+| `QEngine` 2.2.0 `--replicas 3` (`A-KF`, 48 slots) | 3 | — | `KF4-INT8` / `DFlash2` | 439.4⁴ | — | 1,053.2 | 1,666.9 | 2,320.8 | 3,026.8 (@24) · 3,425.6 (@32) |
+| **`QEngine` 2.2.0 `--replicas 3` (`B`, 48 slots)** | **3** | — | **`INT4-INT4` / `DFlash2`** | 425.0⁴ | — | **1,190.8** | **1,793.6** | **2,536.3** | **3,362.7** (@24) · **3,703.4** (@32) · **4,037.5** (@48) |
 
-<sub>¹ `Strata` silently falls back from `DFlash2` to `MTP` under `--layer-split`. ² `vLLM` B-tree (`227.2 tok/s`) was measured on `TP2` at 262K ctx. ³ Dec 10 `QEngine` runs omitted `FLASH_DFLASH_MODEL`, falling back to `MTP` drafts ([Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1)). ⁴ `400`-token batch probe single-stream wave; 1-card 600-token short-code probe is `508.6 tok/s`.</sub>
+<sub>¹ `Strata` silently falls back from `DFlash2` to `MTP` under `--layer-split`. ² `vLLM` B-tree (`227.2 tok/s`) was measured on `TP2` at 262K ctx. ³ Dec 10 `QEngine` runs omitted `FLASH_DFLASH_MODEL`, falling back to `MTP` drafts ([Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1)). ⁴ `400`-token batch probe single-stream wave; 1-card 600-token short-code probe is `508.6` (`A-KF`) / `522.7 tok/s` (`B`). ⁵ On 1-GPU `B` only, B-tree printed `compiles=False`; `TP2 B` (`689.5`) and `TP3 B` (`586.6`) compiled cleanly (`compiles=True`).</sub>
+
+### Checkpoint `A-KF` (`KF4-DenseINT8`) vs Checkpoint `B` (`INT4-DenseINT4`) + Public HumanEval + GDDR6X OC
+
+- **Quality vs throughput (`HumanEval` 164 tasks, isolated `python -I`):** `A-KF TP3 BAR1 P2P` passes **`153 / 164` (`93.3 %`)** at `813.0 tok/s` mean decode (`67.3 ms` TTFT) — matching `seppia` `seal2` `512K` (`153 / 164 = 93.3 %`, `791.3 tok/s`) — while `Checkpoint B TP3 BAR1 P2P` passes **`151 / 164` (`92.1 %`)** at `848.2 tok/s` mean decode (`-1.2 pp`, `-2` tasks).
+- **Reversible GDDR6X `+1000 MHz` OC (`NVML +2000` → `10,501 MHz`, reset to `0 MHz` on exit):**
+  - `Checkpoint B` `1× 3090`: short `522.7 →` **`543.5 tok/s`** (+4.0 %), `batch@4` `816.8 →` **`841.9`**, `batch@8` `1,134.5 →` **`1,165.6 tok/s`** (`75 °C`, `348.7 W`).
+  - `Checkpoint B` `TP3 BAR1 P2P`: short `714.4 →` **`737.5 tok/s`** (`740.3` warm peak, +3.2 %), B-tree `586.6 →` **`599.2 tok/s`**, `batch@4` `1,144.7 →` **`1,230.0 tok/s`**, `club` `temp=0.6` code `687.7 →` **`692.6 wall / 707.1 dec`** (`batch@16` hits `348.8 W` TDP limit at `2,637.9` vs `2,704.3`).
+  - `Checkpoint B` `--replicas 3`: `batch@12` `2,422.6 →` **`2,532.5`**, `batch@24` `3,362.7 →` **`3,452.6`**, `batch@32` **`3,710.0`**, `batch@48` `4,037.5 →` **`4,441.0 tok/s`** (+10.0 %, `67–74 °C`, `349.4 W`, 0 errors).
 
 ---
 
@@ -53,9 +65,12 @@ To compare directly against `@bpx03`'s published `QEngine` numbers (`607.7 tok/s
 | `QEngine` 2.2.0 + `DFlash2`, 262K | 1 | — | 293.5 / 296.1 | 436.5 / 443.2 | 294.4 / 296.7 | 452.7 / 459.7 |
 | `QEngine` 2.1.0 (`MTP` only), 262K | 3 | `CNS` | 372.7 / — | 433.6 / — | 378.7 / — | 427.5 / — |
 | `QEngine` 2.2.0 `TP2` + `DFlash2` | 2 | `CNS` | 332.0 / 335.6 | 472.7 / 483.0 | 337.7 / 341.4 | 488.2 / 497.9 |
-| **`QEngine` 2.2.0 `TP2` + `DFlash2`** | **2** | **`OK`** | **398.7 / 402.8** | **601.6 / 613.8** | **402.0 / 406.1** | **598.8 / 610.3** |
-| `QEngine` 2.2.0 `TP3` + `DFlash2` | 3 | `CNS` | 362.5 / 366.2 | 522.1 / 531.6 | 363.7 / 367.3 | 505.4 / 514.1 |
-| **`QEngine` 2.2.0 `TP3` + `DFlash2`** | **3** | **`OK`** | **422.2 / 426.1** | **625.7 / 636.9** | **431.0 / 435.0** | **626.0 / 636.7** |
+| **`QEngine` 2.2.0 `TP2` + `DFlash2` (`A-KF`)** | **2** | **`OK`** | **398.7 / 402.8** | **601.6 / 613.8** | **402.0 / 406.1** | **598.8 / 610.3** |
+| `QEngine` 2.2.0 `TP2` + `DFlash2` (`B` `INT4`) | 2 | `OK` | 433.2 / 438.4 | 639.9 / 654.0 | 443.3 / 448.5 | 657.2 / 671.6 |
+| `QEngine` 2.2.0 `TP3` + `DFlash2` (`A-KF`) | 3 | `CNS` | 362.5 / 366.2 | 522.1 / 531.6 | 363.7 / 367.3 | 505.4 / 514.1 |
+| **`QEngine` 2.2.0 `TP3` + `DFlash2` (`A-KF`)** | **3** | **`OK`** | **422.2 / 426.1** | **625.7 / 636.9** | **431.0 / 435.0** | **626.0 / 636.7** |
+| `QEngine` 2.2.0 `TP3` + `DFlash2` (`B` `INT4`) | 3 | `OK` | **453.6 / 458.6** | **687.7 / 703.6** | **467.7 / 472.6** | **664.7 / 677.6** |
+| `QEngine` 2.2.0 `TP3` + `B` (+1000 MHz OC) | 3 | `OK` | 472.9 / 478.0 | 692.6 / 707.1 | 480.9 / 486.0 | 679.8 / 692.8 |
 
 **Verdict on `@bpx03`'s published `396.3 / 607.7` TP2 claim:** **100 % reproduced** once `DFlash2` and BAR1 P2P are active (`398.7` wall / `402.8` decode on narrative, `601.6` wall / `613.8` decode on code — within 1 % of upstream on wall clock and slightly higher on pure decode; TP3 pushes further to `422.2 / 625.7` wall and `426.1 / 636.9` decode). Our earlier `414.2 / 458.7` figures were caused entirely by missing `<model_dir>/dflash2` (`MTP` fallback) plus stock `CNS` non-P2P driver modules.
 
@@ -99,8 +114,12 @@ python3 bench/club_probe.py http://127.0.0.1:8080 qwen4-35b-a3b-qengine
 bash scripts/restore-standard.sh
 ```
 
+- **3-card replicas sharing 20.8 GB host n-gram table (`--replicas 3`):** pass `QE_MODEL=.../Qwen4-35B-A3B-INT4-DenseINT4-QEngine` to [`scripts/qe_replicas3.sh`](../scripts/qe_replicas3.sh) for **`3,703.4 @32` / `4,037.5 tok/s @48`** stock (`4,441.0 @48` w/ `+1000 MHz` mem OC).
+- **Maintenance across driver updates (`99-nvidia-p2p-blacklist`):** use [`scripts/nvidia-p2p-rebuild.sh`](../scripts/nvidia-p2p-rebuild.sh) (`--check`, or `--driver <ver> --reload`) to rebuild `nvidia-open-p2p` for future driver major versions so BAR1 P2P never falls back to `CNS`.
+
 Raw artifacts:
 - BAR1 P2P & topology: [`logs/rig/rig-snapshot-2026-12-12-p2p.txt`](../logs/rig/rig-snapshot-2026-12-12-p2p.txt), [`p2p_owner_verify.txt`](../benchmarks/raw/logs/p2p_owner_verify.txt), [`p2p_bandwidth.txt`](../benchmarks/raw/logs/p2p_bandwidth.txt)
-- QEngine + DFlash2 (P2P): [`qe_tp2_p2p_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp2_p2p_dflash2_results.txt), [`qe_tp2_p2p_boot_lines.txt`](../benchmarks/raw/logs/qe_tp2_p2p_boot_lines.txt), [`club_probe_qe_tp2_p2p_dflash2.txt`](../benchmarks/raw/logs/club_probe_qe_tp2_p2p_dflash2.txt), [`qe_tp3_p2p_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp3_p2p_dflash2_results.txt), [`qe_tp3_p2p_boot_lines.txt`](../benchmarks/raw/logs/qe_tp3_p2p_boot_lines.txt), [`club_probe_qe_tp3_p2p_dflash2.txt`](../benchmarks/raw/logs/club_probe_qe_tp3_p2p_dflash2.txt)
+- QEngine + DFlash2 (`A-KF`, P2P): [`qe_tp2_p2p_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp2_p2p_dflash2_results.txt), [`qe_tp2_p2p_boot_lines.txt`](../benchmarks/raw/logs/qe_tp2_p2p_boot_lines.txt), [`club_probe_qe_tp2_p2p_dflash2.txt`](../benchmarks/raw/logs/club_probe_qe_tp2_p2p_dflash2.txt), [`qe_tp3_p2p_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp3_p2p_dflash2_results.txt), [`qe_tp3_p2p_boot_lines.txt`](../benchmarks/raw/logs/qe_tp3_p2p_boot_lines.txt), [`club_probe_qe_tp3_p2p_dflash2.txt`](../benchmarks/raw/logs/club_probe_qe_tp3_p2p_dflash2.txt), [`humaneval_qe_akf_tp3.txt`](../benchmarks/raw/logs/humaneval_qe_akf_tp3.txt)
+- QEngine + DFlash2 (`B INT4`, stock & OC): [`qe_b_1gpu_dflash2_results.txt`](../benchmarks/raw/logs/qe_b_1gpu_dflash2_results.txt), [`qe_b_tp2_p2p_results.txt`](../benchmarks/raw/logs/qe_b_tp2_p2p_results.txt), [`qe_b_tp3_p2p_results.txt`](../benchmarks/raw/logs/qe_b_tp3_p2p_results.txt), [`qe_b_rep3_results.txt`](../benchmarks/raw/logs/qe_b_rep3_results.txt), [`humaneval_qe_b_tp3.txt`](../benchmarks/raw/logs/humaneval_qe_b_tp3.txt), [`gddr6x_oc_qe_b_tp3_results.txt`](../benchmarks/raw/logs/gddr6x_oc_qe_b_tp3_results.txt), [`gddr6x_oc_qe_b_rep3_results.txt`](../benchmarks/raw/logs/gddr6x_oc_qe_b_rep3_results.txt)
 - QEngine + DFlash2 (1-card, no-P2P, replicas): [`qe_1gpu_dflash2_results.txt`](../benchmarks/raw/logs/qe_1gpu_dflash2_results.txt), [`qe_tp2_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp2_dflash2_results.txt), [`qe_tp3_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp3_dflash2_results.txt), [`qe_rep3_dflash2_results.txt`](../benchmarks/raw/logs/qe_rep3_dflash2_results.txt)
 - Earlier Dec 10 MTP-only baseline: [`qe_tp3.txt`](../benchmarks/raw/logs/qe_tp3.txt), [`qe_tp3_startup.log`](../benchmarks/raw/logs/qe_tp3_startup.log)

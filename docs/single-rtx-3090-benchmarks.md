@@ -85,16 +85,27 @@ Same Python B-tree prompt, greedy, thinking off, same host. Where the loaders al
 | :--- | :--- | ---: | ---: | ---: | ---: |
 | **seppia** `main` (`d1d7b4f`, cu135) | stock `UD-IQ4_XS` + `DFlash2`, `int8` 262K | **691.2** | **541.2**¹ | — | **66–80 ms** |
 | **seppia** `main` (`d1d7b4f`, cu135) | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | **680.0** | **481.7** | — | **70–80 ms** |
+| **seppia** `main` (`--drafter hybrid`) | stock `UD-IQ4_XS` + `DFlash2+Suffix`, `seal2` 512K | 639.9 (**807.2** edit) | **500.4** | — | 60–80 ms |
 | **seppia** `main` (`2582038`, cu134) | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | 644.6 | 477.5 | — | 70 ms |
 | **seppia** v0.6.3 / v0.6.4 | `Unbound v1.1 IQ4_XS` + `DFlash2`, `int8` 262K | 565.0 | 507.6 | — | 50–66 ms |
-| **QEngine** 2.2.0 (`ad5e020`) | `KF4-DenseINT8` (`A-KF`) + `DFlash2`, `fp8` 262K | **508.6** | **470.7** | **1 004.1** | 80 ms |
+| **QEngine** 2.2.0 (`B`, `ad5e020`) | `INT4-DenseINT4` (`B`) + `DFlash2`, `fp8` 262K | **522.7** | 576.7³ (`compiles=False`) | **1,134.5** | 50–80 ms |
+| **QEngine** 2.2.0 (`ad5e020`) | `KF4-DenseINT8` (`A-KF`) + `DFlash2`, `fp8` 262K | **508.6** | **470.7** | **1,004.1** | 80 ms |
 | **Strata** (`alesha-pro` fork) | `Unbound v1.1 IQ3_XXS` + `DFlash2`, `int8` 262K | 397.9 (404.5²) | 403.1 | 431.8 (`--batch 4`) | 60 ms |
 | **llama.cpp** `b13004`, `MTP n=4` | `Unbound v1.1 IQ3_XXS`, `q8_0` 262K | 213.0 (222.0²) | 208.0 | — | ~270 ms |
 | **Maya** `v1.2.8`, `auto` drafting | stock `UD-IQ4_XS`, `q8_0` 262K | 155.0 | 128.0 | — | — |
 | **llama.cpp**, `alesha` uncensored | `IQ3_XXS`, older MTP head | — | 139.9 | — | — |
 | **llama.cpp**, stock (no MTP) | stock `UD-IQ4_XS`, `f16` 32K | 110–125 | — | — | 185–315 ms |
 
-<sub>¹ `541.2 tok/s` measured on stock `UD-IQ4_XS` + `int8` 262K (v0.6.3); `d1d7b4f` ran `531.2 tok/s` on the same profile. ² `404.5` (Strata) and `222.0` (llama.cpp) are the 14–17 token `code` check from the 7-check panel, previously mislabelled as "Long code".</sub>
+<sub>¹ `541.2 tok/s` measured on stock `UD-IQ4_XS` + `int8` 262K (v0.6.3); `d1d7b4f` ran `531.2 tok/s` on the same profile. ² `404.5` (Strata) and `222.0` (llama.cpp) are the 14–17 token `code` check from the 7-check panel, previously mislabelled as "Long code". ³ 1-GPU `QEngine B` B-tree (`8,776` tok) printed `compiles=False` (`club_probe` greedy code `484.5 wall / 503.4 dec`); multi-GPU `B` `TP2` (`689.5`) and `TP3` (`586.6`) compiled cleanly (`compiles=True`).</sub>
+
+### 1× RTX 3090: reversible GDDR6X `+1000 MHz` OC (`10,501 MHz`, NVML `+2000`) &amp; HumanEval
+
+| Config | Clocks | Short code | B-tree | Batch `@4` / `@8` | Public HumanEval (`164`) | Log |
+| :--- | :---: | ---: | ---: | ---: | ---: | :--- |
+| `seppia main` `UD-IQ4_XS` (`seal2` 512K) | Stock (`0`) | 680.0 | 481.7 | — | **153 / 164 (93.3 %)** (`791.3` dec) | [`humaneval_seppia_seal2.txt`](../benchmarks/raw/logs/humaneval_seppia_seal2.txt) |
+| `seppia main` `int8` 262K | **+1000 MHz** | **716.2** (`720.1` peak) | — | — | — | [`gddr6x_oc_seppia_results.txt`](../benchmarks/raw/logs/gddr6x_oc_seppia_results.txt) |
+| `seppia main` `seal2` 512K | **+1000 MHz** | **702.1** (`703.8` peak) | **497.0** (`compiles=True`) | — | — | [`gddr6x_oc_seppia_results.txt`](../benchmarks/raw/logs/gddr6x_oc_seppia_results.txt) |
+| `QEngine 2.2 B` (`--devices 0`) | **+1000 MHz** | **543.5** | 595.4 (`compiles=False`) | **841.9 / 1,165.6** | — | [`gddr6x_oc_qe_b_1gpu_results.txt`](../benchmarks/raw/logs/gddr6x_oc_qe_b_1gpu_results.txt) |
 
 Two honest notes on this table:
 
@@ -144,9 +155,9 @@ Three things that cost an evening each:
 | Limit | Detail |
 | :--- | :--- |
 | 1M context | **Verified on `seal2` KV**: `974 063` tokens on stock `UD-IQ4_XS` (`3 828` prefill, `136 tok/s` decode, 2/2 needles, `23 366 MiB = 22.8 GiB`) and `1 021 463` tokens on `Unbound IQ4_XS` (`3 834` prefill, `166 tok/s` decode, 2/2 needles, `20.2 GiB`). **Fails on `int8` KV** (`qsa_indexer.cu:1409`) |
-| HumanEval and other public suites | never run here — no number is implied |
+| Public benchmarks | **OpenAI HumanEval (164 tasks, isolated `python -I`) passes `153/164` (`93.3 %`)** on `seppia` `seal2` 512K at `791.3 tok/s` mean decode (`64.5 ms` TTFT); suites beyond HumanEval (`SWE-bench`, `MMLU`) were not run |
 | Vision | the model accepts images; that path was not tested |
-| Multi-stream on `seppia` | `seppia` has no batch slots (concurrent requests serialise); for single-card concurrency, **`QEngine 2.2.0` + `DFlash2`** reaches **`764.2 tok/s` @4 and `1 004.1 tok/s` @8 streams** at 262K ctx on one 3090 |
+| Multi-stream on `seppia` | `seppia` has no batch slots (concurrent requests serialise); for single-card concurrency, **`QEngine 2.2.0` + `DFlash2`** reaches **`1,004.1` (`A-KF`) / `1,134.5 tok/s` (`B`) @8 streams** (`1,165.6` OC) at 262K ctx on one 3090 |
 | Third-party `1 039 tok/s` claim | does not reproduce on this card, even on the claimant's own harness ([stage 20](stages.md)) |
 | Run count | short-code and `club_probe` cells are 3–5 runs; long B-tree and needle depth cells are 1–2 runs (±2–3 % noise) |
 
@@ -155,7 +166,7 @@ Three things that cost an evening each:
 ## Related
 
 - [Main README](../README.md) — 3-card batch scaling, 8-agent runs, claims vs measured
-- [`stages.md`](stages.md) — all 21 stages, including the runs that failed
+- [`stages.md`](stages.md) — all 29 stages, including the runs that failed
 - [`engines.md`](engines.md) — flags and per-engine limits
 - [`weights.md`](weights.md) — quants, drafters, disk sizes
 - [`methodology.md`](methodology.md) — hardware, prompts, counting rules, measurement traps

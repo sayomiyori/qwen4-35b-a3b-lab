@@ -57,7 +57,7 @@ bash scripts/qe_replicas3.sh
 bash scripts/qe_tp3.sh
 ```
 
-Even on a **single** RTX 3090, `QEngine 2.2.0 + DFlash2` delivers **764.2 tok/s** @4 and **1,004.1 tok/s** @8 streams at 262K context (`seppia` has 1 slot only). Day-to-day on this rig, GPU 0 serves `seppia` (`680.0 tok/s` @ 512K `seal2`) and GPU 2 serves uncensored `Strata` 512K (`:8095`); commands in [`setup.md`](setup.md).
+Even on a **single** RTX 3090, `QEngine 2.2.0 + DFlash2` delivers **764.2 tok/s** @4 and **1,004.1 tok/s** @8 (`A-KF`) or **1,134.5 tok/s** @8 (`Checkpoint B`) at 262K context (`seppia` has 1 slot only). Day-to-day on this rig, GPU 0 serves `seppia` (`680.0 tok/s` @ 512K `seal2`, `93.3 %` HumanEval) and GPU 2 serves uncensored `Strata` 512K (`:8095`); commands in [`setup.md`](setup.md).
 
 ### Why does the third-party 1 039 tok/s claim not reproduce?
 
@@ -85,7 +85,7 @@ On `seppia`:
 
 Every engine tested produced a compiling Python B-tree with all ten classes, and the fixed 7-check panel (smoke, Russian list, arithmetic, strict JSON, code + `ast.parse`, tool call, "the row is missing so the stock is unknown") passed **7/7** on Unbound v1.1. Refusals on 10 borderline prompts: **0/10** for Unbound v1.1, 1/10 for the stock and `alesha` uncensored builds.
 
-What is *not* verified: public suites (HumanEval and friends) were never run, so no score is claimed. See [methodology § Quality checks](methodology.md#quality-checks).
+Public HumanEval (164 tasks, isolated `python -I` execution via [`bench/humaneval_probe.py`](../bench/humaneval_probe.py)): **`seppia` `seal2` 512K passes `153/164` (`93.3 %`)** (`791.3 tok/s` mean decode), **`QEngine A-KF TP3` passes `153/164` (`93.3 %`)** (`813.0 tok/s`), and **`QEngine B (INT4) TP3` passes `151/164` (`92.1 %`)** (`848.2 tok/s`). Suites beyond HumanEval (`SWE-bench`, `MMLU`) were not run. See [methodology § Quality checks](methodology.md#quality-checks).
 
 ### How long does the server take to start?
 

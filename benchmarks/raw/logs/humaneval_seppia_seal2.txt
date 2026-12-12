@@ -1,0 +1,10 @@
+[seppia-main-seal2-512k] 20/164 passed=20 (100.0%) | last=HumanEval/19 816.4 tok/s
+[seppia-main-seal2-512k] 40/164 passed=40 (100.0%) | last=HumanEval/39 854.0 tok/s
+[seppia-main-seal2-512k] 60/164 passed=60 (100.0%) | last=HumanEval/59 753.1 tok/s
+[seppia-main-seal2-512k] 80/164 passed=79 (98.8%) | last=HumanEval/79 850.1 tok/s
+[seppia-main-seal2-512k] 100/164 passed=96 (96.0%) | last=HumanEval/99 779.7 tok/s
+[seppia-main-seal2-512k] 120/164 passed=114 (95.0%) | last=HumanEval/119 774.0 tok/s
+[seppia-main-seal2-512k] 140/164 passed=130 (92.9%) | last=HumanEval/139 840.3 tok/s
+[seppia-main-seal2-512k] 160/164 passed=149 (93.1%) | last=HumanEval/159 791.6 tok/s
+[seppia-main-seal2-512k] 164/164 passed=153 (93.3%) | last=HumanEval/163 612.6 tok/s
+HUMANEVAL seppia-main-seal2-512k: passed=153/164 (93.3%) | total_tok=33022 | wall=56.9s | mean_decode_tps=791.3 | agg_wall_tps=580.6 | avg_ttft=64.5ms

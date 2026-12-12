@@ -26,6 +26,7 @@ echo "все три карты свободны"
 
 echo "--- QEngine TP3 на 0,1,2 (с DFlash2) ---"
 DFLASH_MODEL="${FLASH_DFLASH_MODEL:-/srv/models/weights/coding/dflash2-radix/model.safetensors}"
+QE_MODEL="${QE_MODEL:-/srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine}"
 LD_LIBRARY_PATH=/srv/models/qengine-build/cuda13/lib \
 CUDA_VISIBLE_DEVICES=0,1,2 \
 FLASH_PAR=tp \
@@ -34,7 +35,7 @@ FLASH_DFLASH_MODEL="$DFLASH_MODEL" \
 nohup /srv/models/qengine-build/venv/bin/python \
   /srv/models/qengine-build/QEngine/server/app.py \
   --host 127.0.0.1 --port 8080 --devices 0,1,2 \
-  --model /srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine \
+  --model "$QE_MODEL" \
   --max-ctx 262144 > "$LOG" 2>&1 &
 
 echo "pid $!, лог $LOG"

@@ -157,8 +157,8 @@ Unlike our initial Dec 10 run (which omitted `<model_dir>/dflash2` and fell back
 <sub>¹ 400-token batch wave at 1 stream.</sub>
 
 - **Upstream `607.7 code / 396.3 narrative` TP2 claim reproduces cleanly** once `DFlash2` and BAR1 P2P (`26.37 GB/s`) are active: **601.6 tok/s wall (613.8 decode)** on `club-3090` `temp=0.6` code and **398.7 wall (402.8 decode)** on narrative.
-- **Fastest single-stream AND fastest fleet engine on 2–3 cards**: TP3 + BAR1 P2P reaches **734.6 tok/s** single-stream short code (`571.8` B-tree, `2,610.3` @16 over a 3.07M-token shared KV pool), TP2 + BAR1 P2P reaches **591.6 tok/s** on the 10.9K B-tree, and `--replicas 3` reaches **3,425.6 tok/s** over 32 concurrent 262K streams while sharing one 20.8 GB pinned host n-gram table.
-- **Even on 1× 3090**, QEngine reaches **1,004.1 tok/s** over 8 concurrent 262K streams, beating 3-card `Strata` layer split (`829.5`).
+- **Fastest single-stream AND fastest fleet engine on 2–3 cards**: `A-KF` TP3 + BAR1 P2P reaches **734.6 tok/s** solo (`93.3 %` HumanEval, `2,610.3` @16), while `Checkpoint B` (`INT4-DenseINT4`) reaches **689.5 tok/s** B-tree on TP2, **2,704.3 tok/s** @16 on TP3 (`714.4` solo stock / **737.5** w/ `+1000 MHz` mem OC; `92.1 %` HumanEval), and **4,037.5 tok/s** @48 on `--replicas 3` stock (**4,441.0 tok/s** OC). Note that 1× `B` B-tree printed `compiles=False` (`576.7`), whereas `TP2` and `TP3` `B` compiled cleanly (`compiles=True`).
+- **Even on 1× 3090**, QEngine reaches **1,004.1` (`A-KF`) / `1,134.5 tok/s` (`B`, `1,165.6` OC)** over 8 concurrent 262K streams (`508.6` / `522.7` solo), beating 3-card `Strata` layer split (`829.5`).
 - Full breakdown: [`multi-card-3x3090.md`](multi-card-3x3090.md).
 
 ---
@@ -170,5 +170,5 @@ Unlike our initial Dec 10 run (which omitted `<model_dir>/dflash2` and fell back
 | NInfer-3090 | [ashalliants/ninfer-3090](https://github.com/ashalliants/ninfer-3090) | INT8 mixers, register gate/up kernels, MTP + DFlash2 |
 | NInfer (16 GB) | [Ryan-gsq/ninfer-…](https://github.com/Ryan-gsq/ninfer-16g-5070ti-5080-5090-qwen3.8-27b-gsq-rco) | upstream is 5070 Ti / 5080 / 5090 only |
 | llamAmpere | [JakeATX/llamAmpere](https://github.com/JakeATX/llamAmpere) | llama.cpp fork tuned for Ampere, DFlash2 auto-detect |
-| HyperQwen | [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) | the only one claiming 96-way concurrency |
+| HyperQwen | [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) | skipped separate 43 GB NVFP4 Docker image (~11 min kernel compile for `≤8K` slots); superseded at 262K by `QEngine B --replicas 3` (**4,037.5–4,441.0 tok/s** @48) |
 | Mooncake | [kvcache-ai/Mooncake](https://github.com/kvcache-ai/Mooncake) | KV pool / disaggregated serving, conceptual only |

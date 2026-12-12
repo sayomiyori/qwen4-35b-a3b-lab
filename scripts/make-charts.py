@@ -438,9 +438,10 @@ def chart_scaling(spec: dict) -> None:
             if i == last_idx:
                 right_callouts[i].append((cy + 3.5, s_idx, fmt_num(v), TEXT if lead else col, lead))
 
-    # Render top-envelope pill badges (above markers, zero line overlap)
+    # Render top-envelope pill badges (above markers, zero line overlap, clear of left Y-axis ticks)
     for bx, by, txt, col, lead in top_badges:
         pw = len(txt) * 6.8 + 10.0
+        bx = max(bx, x0 + pw / 2 + 8.0)
         out.append(
             f'  <rect x="{bx - pw / 2:.1f}" y="{by - 10.5:.1f}" width="{pw:.1f}" height="14" rx="3" fill="{BG}" fill-opacity="0.92" stroke="{STROKE}" stroke-width="0.8"/>'
         )

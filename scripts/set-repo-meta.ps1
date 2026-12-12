@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 $repo = "sayomiyori/qwen4-35b-a3b-lab"
 
 $description = @"
-Qwen4-35B-A3B on 1x-3x RTX 3090 (no NVLink, BAR1 P2P): 691 tok/s 1-GPU & 735 tok/s TP3 single-stream decode, 3,426 tok/s @32 streams (262K ctx), 1M context on seal2 KV. Benchmarked across seppia, QEngine, Strata, llama.cpp, Maya & vLLM with raw logs and stdlib harness.
+Qwen4-35B-A3B on 1x-3x RTX 3090 (no NVLink, BAR1 P2P): 691 tok/s 1-GPU & 735 tok/s TP3 single-stream decode, 4,038 tok/s @48 streams (262K, 4,441 w/ mem OC), 93.3% HumanEval, 1M seal2 KV. Benchmarked across seppia, QEngine (A-KF & B), Strata, llama.cpp, Maya & vLLM.
 "@
 $description = ($description -replace "\s+", " ").Trim()
 

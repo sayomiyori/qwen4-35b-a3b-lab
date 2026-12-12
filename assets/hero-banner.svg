@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode, 735 tok/s TP3 P2P, 3,426 tok/s 32-stream batch, 1M context on seal2">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode, 735 tok/s TP3 P2P, 4,038 tok/s 48-stream fleet, 93.3% HumanEval pass@1, 1M context on seal2">
   <title>qwen4-35b-a3b-lab — Qwen4-35B-A3B benchmarks on 1x, 2x and 3x RTX 3090</title>
-  <desc>Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode, 735 tok/s TP3 P2P, 3,426 tok/s 32-stream batch, 1M context on seal2</desc>
+  <desc>Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode, 735 tok/s TP3 P2P, 4,038 tok/s 48-stream fleet, 93.3% HumanEval pass@1, 1M context on seal2</desc>
   <style>
     .s { font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
     .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
@@ -32,20 +32,20 @@
   <rect x="48" y="204" width="162" height="2" rx="1" fill="#DC2626"/>
   <text x="62" y="228" class="m" font-size="10.5" font-weight="500" fill="#8E7D81">1× 3090 SOLO PEAK</text>
   <text x="62" y="258" class="m" font-size="23" font-weight="600" fill="#F4EEEC">691<tspan font-size="11.5" font-weight="400" dx="5" fill="#8E7D81">tok/s</tspan></text>
-  <text x="62" y="278" class="m" font-size="10" fill="#68585C">seppia cu135 · 680 @512K</text>
+  <text x="62" y="278" class="m" font-size="10" fill="#68585C">seppia cu135 · 716 w/ OC</text>
   <rect x="218" y="204" width="162" height="88" rx="6" fill="#140F11" stroke="#2C1F23" stroke-width="1"/>
   <text x="232" y="228" class="m" font-size="10.5" font-weight="500" fill="#8E7D81">TP3 BAR1 P2P SOLO</text>
   <text x="232" y="258" class="m" font-size="23" font-weight="600" fill="#F4EEEC">735<tspan font-size="11.5" font-weight="400" dx="5" fill="#8E7D81">tok/s</tspan></text>
-  <text x="232" y="278" class="m" font-size="10" fill="#68585C">QEngine 2.2 + DFlash2</text>
+  <text x="232" y="278" class="m" font-size="10" fill="#68585C">A-KF stock · 738 B+OC</text>
   <rect x="388" y="204" width="162" height="88" rx="6" fill="#140F11" stroke="#2C1F23" stroke-width="1"/>
-  <text x="402" y="228" class="m" font-size="10.5" font-weight="500" fill="#8E7D81">3× 3090 FLEET @32</text>
-  <text x="402" y="258" class="m" font-size="23" font-weight="600" fill="#F4EEEC">3,426<tspan font-size="11.5" font-weight="400" dx="5" fill="#8E7D81">tok/s</tspan></text>
-  <text x="402" y="278" class="m" font-size="10" fill="#68585C">--replicas 3 · 262K ctx</text>
+  <text x="402" y="228" class="m" font-size="10.5" font-weight="500" fill="#8E7D81">3× 3090 FLEET @48</text>
+  <text x="402" y="258" class="m" font-size="23" font-weight="600" fill="#F4EEEC">4,038<tspan font-size="11.5" font-weight="400" dx="5" fill="#8E7D81">tok/s</tspan></text>
+  <text x="402" y="278" class="m" font-size="10" fill="#68585C">B --replicas 3 · 4,441 OC</text>
   <rect x="558" y="204" width="162" height="88" rx="6" fill="#140F11" stroke="#2C1F23" stroke-width="1"/>
-  <text x="572" y="228" class="m" font-size="10.5" font-weight="500" fill="#8E7D81">MAX VERIFIED CTX</text>
-  <text x="572" y="258" class="m" font-size="23" font-weight="600" fill="#F4EEEC">1M<tspan font-size="11.5" font-weight="400" dx="5" fill="#8E7D81">seal2</tspan></text>
-  <text x="572" y="278" class="m" font-size="10" fill="#68585C">974K–1.02M · 2/2 needles</text>
-  <text x="48" y="316" class="m" font-size="11" fill="#68585C">Every figure backed by raw logs in benchmarks/raw/ · Dec 8–12, 2026 · Ubuntu 24.04 · Driver 580.196.07 P2P DKMS</text>
+  <text x="572" y="228" class="m" font-size="10.5" font-weight="500" fill="#8E7D81">HUMANEVAL (164)</text>
+  <text x="572" y="258" class="m" font-size="23" font-weight="600" fill="#F4EEEC">93.3%<tspan font-size="11.5" font-weight="400" dx="5" fill="#8E7D81">pass@1</tspan></text>
+  <text x="572" y="278" class="m" font-size="10" fill="#68585C">153 seppia/A-KF · 151 B</text>
+  <text x="48" y="316" class="m" font-size="11" fill="#68585C">Every figure backed by raw logs in benchmarks/raw/ · Dec 8–12, 2026 · Driver 580.196.07 P2P DKMS · 1M seal2</text>
   <g transform="translate(776, 36)">
     <text x="0" y="14" class="m" font-size="10.2" font-weight="500" fill="#8E7D81">PCIe 4.0 ×16 · BAR1 P2P 26.4 GB/s · EPYC 7543</text>
     <rect x="292" y="2" width="92" height="18" rx="4" fill="#1F1114" stroke="#462329" stroke-width="1"/>
@@ -59,21 +59,21 @@
     <circle cx="48" cy="52" r="3.5" fill="#EF4444"/>
     <text x="60" y="56" class="m" font-size="12" font-weight="600" fill="#F4EEEC">GPU 0 · RTX 3090 24G</text>
     <text x="370" y="56" text-anchor="end" class="m" font-size="11" font-weight="500" fill="#C6B8BB">691 / 680 tok/s</text>
-    <text x="48" y="76" class="m" font-size="10.2" fill="#8E7D81">seppia main cu135 · UD-IQ4_XS + DFlash2 · 512K–1M</text>
+    <text x="48" y="76" class="m" font-size="10.2" fill="#8E7D81">seppia cu135 · 807 hybrid · 93.3% HE · 1M seal2</text>
     <line x1="14" y1="134" x2="32" y2="134" stroke="#991B1B" stroke-width="1.5"/>
     <circle cx="14" cy="134" r="3" fill="#DC2626"/>
     <rect x="32" y="106" width="352" height="58" rx="6" fill="#130E10" stroke="#991B1B" stroke-width="1.2"/>
     <circle cx="48" cy="126" r="3.5" fill="#DC2626"/>
     <text x="60" y="130" class="m" font-size="12" font-weight="600" fill="#F4EEEC">GPU 1 · RTX 3090 24G</text>
-    <text x="370" y="130" text-anchor="end" class="m" font-size="11" font-weight="500" fill="#C6B8BB">686 solo · 2,308 @16</text>
-    <text x="48" y="150" class="m" font-size="10.2" fill="#8E7D81">QEngine 2.2 TP2 (0+1) · BAR1 P2P · 591.6 B-tree</text>
+    <text x="370" y="130" text-anchor="end" class="m" font-size="11" font-weight="500" fill="#C6B8BB">686 / 667 · 2,308 @16</text>
+    <text x="48" y="150" class="m" font-size="10.2" fill="#8E7D81">QEngine TP2 BAR1 P2P · 689.5 B-tree (B) · 591.6 (A-KF)</text>
     <line x1="14" y1="208" x2="32" y2="208" stroke="#5C282D" stroke-width="1.5"/>
     <circle cx="14" cy="208" r="3" fill="#9E474F"/>
     <rect x="32" y="180" width="352" height="58" rx="6" fill="#130E10" stroke="#5C282D" stroke-width="1.2"/>
     <circle cx="48" cy="200" r="3.5" fill="#9E474F"/>
     <text x="60" y="204" class="m" font-size="12" font-weight="600" fill="#F4EEEC">GPU 2 · RTX 3090 24G</text>
-    <text x="370" y="204" text-anchor="end" class="m" font-size="11" font-weight="500" fill="#C6B8BB">735 solo · 3,426 @32</text>
-    <text x="48" y="224" class="m" font-size="10.2" fill="#8E7D81">TP3 P2P (2,610 @16) · Replicas×3 · Strata :8095</text>
+    <text x="370" y="204" text-anchor="end" class="m" font-size="11" font-weight="500" fill="#C6B8BB">735 solo · 4,038 @48</text>
+    <text x="48" y="224" class="m" font-size="10.2" fill="#8E7D81">TP3 (2,704 @16) · Rep×3 (4,441 OC) · Strata :8095</text>
     <rect x="32" y="254" width="352" height="28" rx="5" fill="#120E10" stroke="#2C1F23" stroke-width="1" stroke-dasharray="4 3"/>
     <text x="208" y="272" text-anchor="middle" class="m" font-size="10" fill="#8E7D81">20B PLE / n-gram table in host RAM · 0 GiB VRAM</text>
   </g>

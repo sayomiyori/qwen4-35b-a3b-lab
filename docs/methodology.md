@@ -137,7 +137,8 @@ Both states are published rather than just the good one: [`benchmarks/raw/panels
 
 ## What is deliberately missing
 
-- **HumanEval and other public suites** — never run here; no number is implied.
+- **Public suites beyond 164-task OpenAI HumanEval** — `SWE-bench`, `MMLU`, and `GPQA` were not run here; **OpenAI HumanEval (`164` tasks, isolated `python -I` `pass@1`) IS verified** via [`bench/humaneval_probe.py`](../bench/humaneval_probe.py) (`seppia seal2` `153/164 = 93.3 %`, `QEngine A-KF TP3` `153/164 = 93.3 %`, `QEngine B TP3` `151/164 = 92.1 %`).
+- **NVML memory clock offset units (RTX 3090, driver `580.196.07`)** — `nvmlDeviceSetClockOffsets` expects **2× effective MT/s** units on GDDR6X (`+2000` NVML = `+1000 MHz` real clock, raising P2/compute memory clock from `9,501 MHz` to `10,501 MHz`). All OC benchmarks explicitly reset offsets back to `0 MHz` on exit and stay strictly separated from stock results.
 - **1M context on `int8` KV** — loads and then crashes in generation on `sm_86` (`qsa_indexer.cu:1409`); **1M context on `seal2` KV IS verified** (`974 063` tok stock at `136 tok/s`, `1 021 463` tok Unbound at `166 tok/s`, 2/2 needles).
 - **Vision** — the model supports images, I did not test them.
 - **Multi-hour repository agent traces** — the 9-task tool-calling suite ([`bench/agent_loop.md`](../bench/agent_loop.md)) tests short multi-step coding/repair tasks (median ~550 generated tokens), while the 4–32 stream tables test synthetic parallel throughput rather than multi-hour monorepo sessions.

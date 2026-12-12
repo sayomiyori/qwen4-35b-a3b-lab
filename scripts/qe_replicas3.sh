@@ -3,6 +3,7 @@
 set -uo pipefail
 LOG=/tmp/qe_rep3.log
 DFLASH_MODEL="${FLASH_DFLASH_MODEL:-/srv/models/weights/coding/dflash2-radix/model.safetensors}"
+QE_MODEL="${QE_MODEL:-/srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine}"
 
 echo "--- освобождаю все три карты ---"
 pkill -f 'QEngine/server/app[.]py' 2>/dev/null || true
@@ -28,7 +29,7 @@ FLASH_DFLASH_MODEL="$DFLASH_MODEL" \
 nohup /srv/models/qengine-build/venv/bin/python \
   /srv/models/qengine-build/QEngine/server/app.py \
   --host 127.0.0.1 --port 8080 --devices 0,1,2 --replicas 3 \
-  --model /srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine \
+  --model "$QE_MODEL" \
   --max-ctx 262144 > "$LOG" 2>&1 &
 
 for i in $(seq 1 120); do

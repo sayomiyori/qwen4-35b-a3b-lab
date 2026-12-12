@@ -1,0 +1,27 @@
+--- seppia int8 262K @ +1000 MHz mem ---
+UP on :8003 in 16s
+index, clocks.current.memory [MHz], temperature.gpu, power.draw [W]
+0, 10501 MHz, 51, 130.00 W
+seppia-int8-oc1000-warm прогон 1: 673.0 tok/s (600 ток. за 1.2с)
+seppia-int8-oc1000-warm прогон 2: 715.6 tok/s (600 ток. за 0.8с)
+seppia-int8-oc1000-warm прогон 3: 715.8 tok/s (600 ток. за 0.8с)
+ИТОГ seppia-int8-oc1000-warm: средний декод 701.5 tok/s (мин 673.0 / макс 715.8)
+seppia-int8-oc1000 прогон 1: 720.1 tok/s (600 ток. за 0.9с)
+seppia-int8-oc1000 прогон 2: 714.2 tok/s (600 ток. за 0.8с)
+seppia-int8-oc1000 прогон 3: 714.3 tok/s (600 ток. за 0.8с)
+ИТОГ seppia-int8-oc1000: средний декод 716.2 tok/s (мин 714.2 / макс 720.1)
+index, clocks.current.memory [MHz], temperature.gpu, power.draw [W]
+0, 10501 MHz, 64, 348.03 W
+--- seppia seal2 512K @ +1000 MHz mem ---
+UP on :8003 in 16s
+seppia-seal2-oc1000-warm прогон 1: 656.0 tok/s (600 ток. за 1.2с)
+seppia-seal2-oc1000-warm прогон 2: 702.6 tok/s (600 ток. за 0.9с)
+seppia-seal2-oc1000-warm прогон 3: 702.1 tok/s (600 ток. за 0.9с)
+ИТОГ seppia-seal2-oc1000-warm: средний декод 686.9 tok/s (мин 656.0 / макс 702.6)
+seppia-seal2-oc1000 прогон 1: 703.8 tok/s (600 ток. за 0.9с)
+seppia-seal2-oc1000 прогон 2: 701.3 tok/s (600 ток. за 0.9с)
+seppia-seal2-oc1000 прогон 3: 701.2 tok/s (600 ток. за 0.9с)
+ИТОГ seppia-seal2-oc1000: средний декод 702.1 tok/s (мин 701.2 / макс 703.8)
+seppia-seal2-oc1000-btree: prompt=184 out=11450 | ttft=0.08с | декод 497.0 tok/s | компилируется=True | классов 10
+index, clocks.current.memory [MHz], temperature.gpu, power.draw [W]
+0, 10501 MHz, 72, 346.39 W

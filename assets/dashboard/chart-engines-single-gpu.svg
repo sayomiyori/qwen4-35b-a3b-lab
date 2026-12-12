@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="640" viewBox="0 0 1060 640" role="img" aria-label="Decode tokens per second on one RTX 3090 across short code and long B-tree code, greedy T=0">
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="760" viewBox="0 0 1060 760" role="img" aria-label="Decode tokens per second on one RTX 3090 across short code and long B-tree code, greedy T=0">
   <title>Single RTX 3090: decode throughput by engine</title>
   <desc>Decode tokens per second on one RTX 3090 across short code and long B-tree code, greedy T=0</desc>
   <style>
     .s { font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
     .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
   </style>
-  <rect width="1060" height="640" rx="8" fill="#0D0A0B"/>
-  <rect x="0.5" y="0.5" width="1059" height="639" rx="7.5" fill="none" stroke="#2C1F23" stroke-width="1"/>
+  <rect width="1060" height="760" rx="8" fill="#0D0A0B"/>
+  <rect x="0.5" y="0.5" width="1059" height="759" rx="7.5" fill="none" stroke="#2C1F23" stroke-width="1"/>
   <rect x="40" y="0" width="160" height="2" fill="#DC2626"/>
   <text x="40" y="42" class="s" font-size="20" font-weight="600" fill="#F4EEEC">Single RTX 3090: decode throughput by engine</text>
   <text x="40" y="64" class="m" font-size="11.5" fill="#8E7D81">tok/s · greedy T=0 · thinking off · HTTP end-to-end (TTFT excluded) · fastest config in crimson</text>
@@ -16,70 +16,80 @@
   <text x="606" y="88" class="m" font-size="11" fill="#C6B8BB">Long code (9–11K tok B-tree + tests)</text>
   <rect x="872" y="78" width="12" height="12" rx="2" fill="#8C7B7F"/>
   <text x="890" y="88" class="m" font-size="11" fill="#8E7D81">Other configs</text>
-  <line x1="336.0" y1="102" x2="336.0" y2="588" stroke="#21181B" stroke-width="1"/>
-  <text x="336.0" y="610" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">0</text>
-  <line x1="417.5" y1="102" x2="417.5" y2="588" stroke="#21181B" stroke-width="1"/>
-  <text x="417.5" y="610" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">100</text>
-  <line x1="499.0" y1="102" x2="499.0" y2="588" stroke="#21181B" stroke-width="1"/>
-  <text x="499.0" y="610" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">200</text>
-  <line x1="580.5" y1="102" x2="580.5" y2="588" stroke="#21181B" stroke-width="1"/>
-  <text x="580.5" y="610" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">300</text>
-  <line x1="662.0" y1="102" x2="662.0" y2="588" stroke="#21181B" stroke-width="1"/>
-  <text x="662.0" y="610" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">400</text>
-  <line x1="743.5" y1="102" x2="743.5" y2="588" stroke="#21181B" stroke-width="1"/>
-  <text x="743.5" y="610" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">500</text>
-  <line x1="825.0" y1="102" x2="825.0" y2="588" stroke="#21181B" stroke-width="1"/>
-  <text x="825.0" y="610" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">600</text>
-  <line x1="906.5" y1="102" x2="906.5" y2="588" stroke="#21181B" stroke-width="1"/>
-  <text x="906.5" y="610" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">700</text>
-  <line x1="988.0" y1="102" x2="988.0" y2="588" stroke="#21181B" stroke-width="1"/>
-  <text x="988.0" y="610" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">800</text>
+  <line x1="336.0" y1="102" x2="336.0" y2="708" stroke="#21181B" stroke-width="1"/>
+  <text x="336.0" y="730" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">0</text>
+  <line x1="417.5" y1="102" x2="417.5" y2="708" stroke="#21181B" stroke-width="1"/>
+  <text x="417.5" y="730" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">100</text>
+  <line x1="499.0" y1="102" x2="499.0" y2="708" stroke="#21181B" stroke-width="1"/>
+  <text x="499.0" y="730" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">200</text>
+  <line x1="580.5" y1="102" x2="580.5" y2="708" stroke="#21181B" stroke-width="1"/>
+  <text x="580.5" y="730" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">300</text>
+  <line x1="662.0" y1="102" x2="662.0" y2="708" stroke="#21181B" stroke-width="1"/>
+  <text x="662.0" y="730" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">400</text>
+  <line x1="743.5" y1="102" x2="743.5" y2="708" stroke="#21181B" stroke-width="1"/>
+  <text x="743.5" y="730" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">500</text>
+  <line x1="825.0" y1="102" x2="825.0" y2="708" stroke="#21181B" stroke-width="1"/>
+  <text x="825.0" y="730" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">600</text>
+  <line x1="906.5" y1="102" x2="906.5" y2="708" stroke="#21181B" stroke-width="1"/>
+  <text x="906.5" y="730" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">700</text>
+  <line x1="988.0" y1="102" x2="988.0" y2="708" stroke="#21181B" stroke-width="1"/>
+  <text x="988.0" y="730" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">800</text>
   <rect x="24" y="106" width="1012" height="54" rx="6" fill="#140F11" stroke="#462329" stroke-width="1"/>
   <text x="320" y="127" text-anchor="end" class="s" font-size="13" font-weight="600" fill="#F4EEEC">seppia main (cu135)</text>
-  <text x="320" y="144" text-anchor="end" class="m" font-size="10" fill="#8E7D81">stock UD-IQ4_XS + DFlash2 · int8 262K</text>
+  <text x="320" y="144" text-anchor="end" class="m" font-size="10" fill="#8E7D81">stock UD-IQ4_XS + DFlash2 · int8 262K (716 OC)</text>
   <rect x="336" y="114" width="563.3" height="15" rx="3" fill="#DC2626"/>
   <text x="907.3" y="126" class="m" font-size="11.5" font-weight="600" fill="#F4EEEC">691.2</text>
   <rect x="336" y="133" width="441.1" height="15" rx="3" fill="#8F292F"/>
   <text x="785.1" y="145" class="m" font-size="11" fill="#C6B8BB">541.2</text>
   <rect x="24" y="166" width="1012" height="54" rx="6" fill="#140F11" stroke="#462329" stroke-width="1"/>
   <text x="320" y="187" text-anchor="end" class="s" font-size="13" font-weight="600" fill="#F4EEEC">seppia main (cu135)</text>
-  <text x="320" y="204" text-anchor="end" class="m" font-size="10" fill="#8E7D81">stock UD-IQ4_XS + DFlash2 · seal2 512K</text>
+  <text x="320" y="204" text-anchor="end" class="m" font-size="10" fill="#8E7D81">stock UD-IQ4_XS + DFlash2 · seal2 512K (93.3% HE)</text>
   <rect x="336" y="174" width="554.2" height="15" rx="3" fill="#DC2626"/>
   <text x="898.2" y="186" class="m" font-size="11.5" font-weight="600" fill="#F4EEEC">680</text>
   <rect x="336" y="193" width="392.6" height="15" rx="3" fill="#8F292F"/>
   <text x="736.6" y="205" class="m" font-size="11" fill="#C6B8BB">481.7</text>
-  <text x="320" y="247" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">seppia v0.6.3</text>
-  <text x="320" y="264" text-anchor="end" class="m" font-size="10" fill="#68585C">Unbound v1.1 IQ4_XS + DFlash2 · int8 262K</text>
-  <rect x="336" y="234" width="460.5" height="15" rx="3" fill="#8C7B7F"/>
-  <text x="804.5" y="246" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">565</text>
-  <rect x="336" y="253" width="413.7" height="15" rx="3" fill="#4A3D40"/>
-  <text x="757.7" y="265" class="m" font-size="11" fill="#8E7D81">507.6</text>
-  <text x="320" y="307" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">QEngine 2.2.0</text>
-  <text x="320" y="324" text-anchor="end" class="m" font-size="10" fill="#68585C">KF4-DenseINT8 + DFlash2 · fp8 262K (1,004 @8)</text>
-  <rect x="336" y="294" width="414.5" height="15" rx="3" fill="#8C7B7F"/>
-  <text x="758.5" y="306" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">508.6</text>
-  <rect x="336" y="313" width="383.6" height="15" rx="3" fill="#4A3D40"/>
-  <text x="727.6" y="325" class="m" font-size="11" fill="#8E7D81">470.7</text>
-  <text x="320" y="367" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">Strata (alesha fork)</text>
-  <text x="320" y="384" text-anchor="end" class="m" font-size="10" fill="#68585C">Unbound v1.1 IQ3_XXS + DFlash2 · int8 262K</text>
-  <rect x="336" y="354" width="324.3" height="15" rx="3" fill="#8C7B7F"/>
-  <text x="668.3" y="366" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">397.9</text>
-  <rect x="336" y="373" width="328.5" height="15" rx="3" fill="#4A3D40"/>
-  <text x="672.5" y="385" class="m" font-size="11" fill="#8E7D81">403.1</text>
-  <text x="320" y="427" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">llama.cpp b13004</text>
-  <text x="320" y="444" text-anchor="end" class="m" font-size="10" fill="#68585C">Unbound v1.1 IQ3_XXS · MTP n=4 · q8_0 262K</text>
-  <rect x="336" y="414" width="173.6" height="15" rx="3" fill="#8C7B7F"/>
-  <text x="517.6" y="426" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">213</text>
-  <rect x="336" y="433" width="169.5" height="15" rx="3" fill="#4A3D40"/>
-  <text x="513.5" y="445" class="m" font-size="11" fill="#8E7D81">208</text>
-  <text x="320" y="487" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">Maya v1.2.8</text>
-  <text x="320" y="504" text-anchor="end" class="m" font-size="10" fill="#68585C">stock UD-IQ4_XS · auto draft · q8_0 262K</text>
-  <rect x="336" y="474" width="126.3" height="15" rx="3" fill="#8C7B7F"/>
-  <text x="470.3" y="486" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">155</text>
-  <rect x="336" y="493" width="104.3" height="15" rx="3" fill="#4A3D40"/>
-  <text x="448.3" y="505" class="m" font-size="11" fill="#8E7D81">128</text>
-  <text x="320" y="547" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">llama.cpp stock</text>
-  <text x="320" y="564" text-anchor="end" class="m" font-size="10" fill="#68585C">stock UD-IQ4_XS · no speculation · f16 32K</text>
-  <rect x="336" y="534" width="99.4" height="15" rx="3" fill="#8C7B7F"/>
-  <text x="443.4" y="546" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">122</text>
+  <text x="320" y="247" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">seppia hybrid (512K)</text>
+  <text x="320" y="264" text-anchor="end" class="m" font-size="10" fill="#68585C">UD-IQ4_XS + DFlash2+Suffix (807 edit · B-tree +3.9%)</text>
+  <rect x="336" y="234" width="521.5" height="15" rx="3" fill="#8C7B7F"/>
+  <text x="865.5" y="246" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">639.9</text>
+  <rect x="336" y="253" width="407.8" height="15" rx="3" fill="#4A3D40"/>
+  <text x="751.8" y="265" class="m" font-size="11" fill="#8E7D81">500.4</text>
+  <text x="320" y="307" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">seppia v0.6.3</text>
+  <text x="320" y="324" text-anchor="end" class="m" font-size="10" fill="#68585C">Unbound v1.1 IQ4_XS + DFlash2 · int8 262K</text>
+  <rect x="336" y="294" width="460.5" height="15" rx="3" fill="#8C7B7F"/>
+  <text x="804.5" y="306" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">565</text>
+  <rect x="336" y="313" width="413.7" height="15" rx="3" fill="#4A3D40"/>
+  <text x="757.7" y="325" class="m" font-size="11" fill="#8E7D81">507.6</text>
+  <text x="320" y="367" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">QEngine 2.2.0 (B)</text>
+  <text x="320" y="384" text-anchor="end" class="m" font-size="10" fill="#68585C">INT4-DenseINT4 + DFlash2 · fp8 262K (1,135 @8)</text>
+  <rect x="336" y="354" width="426.0" height="15" rx="3" fill="#8C7B7F"/>
+  <text x="770.0" y="366" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">522.7</text>
+  <text x="320" y="427" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">QEngine 2.2.0 (A-KF)</text>
+  <text x="320" y="444" text-anchor="end" class="m" font-size="10" fill="#68585C">KF4-DenseINT8 + DFlash2 · fp8 262K (1,004 @8)</text>
+  <rect x="336" y="414" width="414.5" height="15" rx="3" fill="#8C7B7F"/>
+  <text x="758.5" y="426" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">508.6</text>
+  <rect x="336" y="433" width="383.6" height="15" rx="3" fill="#4A3D40"/>
+  <text x="727.6" y="445" class="m" font-size="11" fill="#8E7D81">470.7</text>
+  <text x="320" y="487" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">Strata (alesha fork)</text>
+  <text x="320" y="504" text-anchor="end" class="m" font-size="10" fill="#68585C">Unbound v1.1 IQ3_XXS + DFlash2 · int8 262K</text>
+  <rect x="336" y="474" width="324.3" height="15" rx="3" fill="#8C7B7F"/>
+  <text x="668.3" y="486" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">397.9</text>
+  <rect x="336" y="493" width="328.5" height="15" rx="3" fill="#4A3D40"/>
+  <text x="672.5" y="505" class="m" font-size="11" fill="#8E7D81">403.1</text>
+  <text x="320" y="547" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">llama.cpp b13004</text>
+  <text x="320" y="564" text-anchor="end" class="m" font-size="10" fill="#68585C">Unbound v1.1 IQ3_XXS · MTP n=4 · q8_0 262K</text>
+  <rect x="336" y="534" width="173.6" height="15" rx="3" fill="#8C7B7F"/>
+  <text x="517.6" y="546" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">213</text>
+  <rect x="336" y="553" width="169.5" height="15" rx="3" fill="#4A3D40"/>
+  <text x="513.5" y="565" class="m" font-size="11" fill="#8E7D81">208</text>
+  <text x="320" y="607" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">Maya v1.2.8</text>
+  <text x="320" y="624" text-anchor="end" class="m" font-size="10" fill="#68585C">stock UD-IQ4_XS · auto draft · q8_0 262K</text>
+  <rect x="336" y="594" width="126.3" height="15" rx="3" fill="#8C7B7F"/>
+  <text x="470.3" y="606" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">155</text>
+  <rect x="336" y="613" width="104.3" height="15" rx="3" fill="#4A3D40"/>
+  <text x="448.3" y="625" class="m" font-size="11" fill="#8E7D81">128</text>
+  <text x="320" y="667" text-anchor="end" class="s" font-size="13" font-weight="500" fill="#F4EEEC">llama.cpp stock</text>
+  <text x="320" y="684" text-anchor="end" class="m" font-size="10" fill="#68585C">stock UD-IQ4_XS · no speculation · f16 32K</text>
+  <rect x="336" y="654" width="99.4" height="15" rx="3" fill="#8C7B7F"/>
+  <text x="443.4" y="666" class="m" font-size="11.5" font-weight="500" fill="#C6B8BB">122</text>
 </svg>
