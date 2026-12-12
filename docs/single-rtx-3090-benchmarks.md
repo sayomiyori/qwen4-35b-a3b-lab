@@ -10,22 +10,22 @@ The multi-card numbers live in the [main README](../README.md#benchmarks); the c
 
 | Metric | Result | Conditions |
 | :--- | ---: | :--- |
-| **Peak decode, short code** | **644.6 tok/s** | `seppia` main `cu134`, stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K |
-| **Decode, long code (B-tree, 8 946 tok out)** | **477.5 tok/s** | `seppia` main `cu134`, stock weights, TTFT 70 ms |
-| Decode, long code, uncensored set | **507.6 tok/s** | `seppia`, `Unbound IQ4_XS` + `DFlash2`, `int8` 262K |
-| Decode, free text | **251.3 tok/s** | 800-word essay, stock weights; drafter misses on non-copyable prose |
-| Prefill at 100K prompt | **7 688 tok/s** | `int8` KV, 2 needles found |
-| Decode at 100K depth | **185 tok/s** | TTFT excluded from the count |
-| Prefill at 487K prompt | **5 129 tok/s** | 512 000-token window, `int8` KV |
-| Decode at 487K depth | **177 tok/s** | 2/2 needles, 20.6 GiB VRAM |
-| Deepest verified context | **512K** | 487 131 tokens prefilled, both needles recalled |
+| **Peak decode, short code (262K `int8`)** | **691.2 tok/s** (692.1 peak) | `seppia` `main` (`d1d7b4f`, CUDA 13.5), stock `UD-IQ4_XS` + `DFlash2`, `int8` 262K |
+| **Peak decode, short code (512K `seal2`)** | **680.0 tok/s** | `seppia` `main` (`d1d7b4f`, CUDA 13.5), stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K |
+| **Decode, long code (B-tree, 11 450 tok out)** | **481.7 tok/s** | `seppia` `main` (`d1d7b4f`), stock `UD-IQ4_XS`, `seal2` 512K, TTFT 80 ms (`541.2` on `int8` 262K) |
+| Decode, long code, uncensored set | **507.6 tok/s** | `seppia` v0.6.3, `Unbound IQ4_XS` + `DFlash2`, `int8` 262K (565 short code) |
+| **Single-card multi-stream (`@8` streams)** | **1 004.1 tok/s** | `QEngine` 2.2.0 (`ad5e020`), `KF4-DenseINT8` + `DFlash2`, 262K (`764.2` @4, `508.6` solo) |
+| Decode, free text (800-word essay) | **297.2 tok/s** (`244.0` @`temp=0.6`) | `seppia` `main` (`d1d7b4f`) greedy (`QEngine` 1-card: `294.4` greedy / `293.5` @`temp=0.6`) |
+| Prefill at 100K prompt | **7 688 tok/s** | `int8` KV (`7 069` on `seal2` 512K), 2/2 needles found |
+| Decode at 132K / 484K real text | **246 / 231 tok/s** | `seal2` 512K (`209 / 179 tok/s` on synthetic needle filler, 2/2 needles) |
+| Deepest verified context | **1M** (`seal2`) · **512K** (`int8`) | `seal2`: 974 063 tok stock (`136 tok/s`, 22.8 GiB) & 1 021 463 tok Unbound (`166 tok/s`, 20.2 GiB), 2/2 needles |
 | Prefix-cache hit (5 098 tokens re-sent) | **TTFT 0.00 s** | 0.61 s → 0.00 s, 255× |
-| VRAM at 512K | **20.6 / 24 GiB** | weights + `int8` KV + drafter |
-| TTFT, short prompt | **50–66 ms** | greedy, thinking off |
+| VRAM at 512K | **19.6–21.2 / 24 GiB** | `20 073–21 742 MiB` (`seal2` 512K); `20.6 GiB` (`int8` 512K) |
+| TTFT, short prompt | **50–80 ms** | greedy, thinking off |
 | Refusals, 10 borderline prompts | **0 / 10** | Unbound v1.1 |
-| Code compiles (B-tree + 6 unittest classes) | **pass** | seppia, Strata, llama.cpp, Maya |
+| Code compiles (B-tree + 6 unittest classes) | **pass** | seppia, QEngine, Strata, llama.cpp, Maya |
 
-Short version: **a single 3090 is not the bottleneck for a 35B MoE**. 644.6 tok/s on code generation is roughly 4–5× what a stock `llama.cpp` build gives on the same card, and the 512K window fits with 3.4 GiB to spare.
+Short version: **a single 3090 is not the bottleneck for a 35B MoE**. 680–691 tok/s on single-stream code generation is over 5× what a stock `llama.cpp` build gives on the same card, 512K–1M context fits on `seal2` KV inside 24 GiB, and even single-card batching now crosses **1,004 tok/s** over 8 concurrent streams on `QEngine 2.2.0 + DFlash2`.
 
 ---
 
@@ -36,18 +36,18 @@ Nothing here is a tuned or overclocked result. One cell = one run unless the row
 | Item | Value |
 | :--- | :--- |
 | Model | `Qwen/Qwen4-35B-A3B` — 35B MoE, ~3B active per token, 20B n-gram (engram) table on NVMe/RAM, 0 GiB VRAM for the table |
-| Weights (default) | `nokeepai/Qwen4-35B-A3B-Unbound-GGUF` **v1.1**, `IQ4_XS`, 19.3 GiB, two shards (second shard = engram table) |
-| Weights (stock reference) | `unsloth/Qwen4-35B-A3B-GGUF` **`UD-IQ4_XS`**, 19.0 GiB |
-| Weights (low-VRAM) | `IQ3_XXS`, 14.8 GiB — used for Strata and llama.cpp rows |
-| Drafter | `RadixArk/Qwen4-35B-A3B-Dflash2` (`DFlash2`), 754 MB Radix pack / 213 MiB `q4_0-sel4` |
-| Engine | `seppia` **v0.6.3**, `sm_86` build ([sfumato-ai/seppia](https://github.com/sfumato-ai/seppia)) |
-| Engine (comparison rows) | `Strata` fork **`ead3842`**, `llama.cpp` **`b13004`**, `Maya` **v1.2.8** |
-| KV cache | `int8` (`--quant kv=int8`); `seal2` (2-bit) only for the 1M attempt |
-| Context window | 262 144 for the throughput rows, 524 288 for the depth rows |
+| Weights (stock speed leader) | `unsloth/Qwen4-35B-A3B-GGUF` **`UD-IQ4_XS`**, 19.0 GiB (+18.7 % short code over Unbound) |
+| Weights (uncensored GGUF) | `nokeepai/Qwen4-35B-A3B-Unbound-GGUF` **v1.1**, `IQ4_XS` (19.3 GiB, two shards; second shard = engram table) & `IQ3_XXS` (14.8 GiB) |
+| Weights (QEngine native) | `bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine` (`A-KF`: KF4 experts + INT8 dense + host n-gram table) |
+| Drafter | `RadixArk/Qwen4-35B-A3B-Dflash2` (`DFlash2`), 754 MB Radix safetensors/pack · 213 MiB `q4_0-sel4` pack |
+| Engine (single-stream leader) | `seppia` **`main` `d1d7b4f`** (CUDA 13.5 `sm_86`, `l2_hints: true`), plus `2582038` / `v0.6.4` / `v0.6.3` baselines ([sfumato-ai/seppia](https://github.com/sfumato-ai/seppia)) |
+| Engine (comparison rows) | `QEngine` **2.2.0** (`ad5e020`), `Strata` fork **`ead3842`**, `llama.cpp` **`b13004`**, `Maya` **v1.2.8** |
+| KV cache | `seal2` (2-bit SealKV, stable at 512K and 1M) or `int8` (`--quant kv=int8`, fastest at 262K, stable up to 512K; crashes at 1M) |
+| Context window | 262 144 (`int8` / `QEngine`), 524 288 (`seal2` daily profile), 1 048 576 (`seal2` 1M needle runs) |
 | GPU | 1× NVIDIA RTX 3090, 24 GiB, `sm_86`, 350 W stock limit, no overclock |
 | Host | AMD EPYC 7543, 503 GiB RAM, NVMe 915 GiB (engram table served from page cache) |
-| OS / CUDA | Linux, CUDA 12.8+ |
-| GPU driver | **580.178.04** (identical on all three cards, `nvidia-smi` stock, no MIG, no persistence-mode tuning) |
+| OS / CUDA | Ubuntu 24.04.5, kernel 6.8.0-151, CUDA 12.8–13.5 |
+| GPU driver | **580.178.04** (Dec 8–10 runs) → **580.196.07** (Dec 12 runs, persistence mode enabled) |
 | Sampling | greedy `T=0` unless the row says otherwise |
 | Thinking | off everywhere (`chat_template_kwargs.enable_thinking=false`) |
 | Load flag | `--embed-host` (n-gram table stays out of VRAM) |
@@ -81,16 +81,20 @@ prefill tok/s = prompt_tokens / TTFT
 
 Same Python B-tree prompt, greedy, thinking off, same host. Where the loaders allow it, the same weights.
 
-| Engine | Weights | Short code | Long code | B-tree | TTFT |
+| Engine | Weights &amp; KV | Short code (~600 tok) | Long code (B-tree, 9–11K tok) | Batch `@8` (1 card) | TTFT |
 | :--- | :--- | ---: | ---: | ---: | ---: |
-| **seppia** main `cu134` | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | **644.6** | **477.5** | - | **70 ms** |
-| **seppia** v0.6.4 | `Unbound v1.1 IQ4_XS` + `DFlash2`, `int8` 262K | 565 | 507.6 | - | 50-66 ms |
-| **seppia** v0.6.4 | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | 640.9 | 475.4 | - | 60 ms |
-| **Strata** (`alesha-pro` fork) | `Unbound v1.1 IQ3_XXS` + `DFlash2` | 398 | 404.5 | 403.1 | 60 ms |
-| **llama.cpp** `b13004`, `MTP n=4` | `Unbound v1.1 IQ3_XXS` | 213 | 222 | 208 | ~270 ms |
-| **llama.cpp**, stock (no MTP) | `UD-IQ4_XS` | 110–125 | — | — | 185–315 ms |
-| **Maya** `v1.2.8`, `auto` drafting | stock `UD-IQ4_XS` | 155 | — | 128 | — |
-| **llama.cpp**, `alesha` uncensored | `IQ3_XXS`, older MTP head | — | — | 139.9 | — |
+| **seppia** `main` (`d1d7b4f`, cu135) | stock `UD-IQ4_XS` + `DFlash2`, `int8` 262K | **691.2** | **541.2**¹ | — | **66–80 ms** |
+| **seppia** `main` (`d1d7b4f`, cu135) | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | **680.0** | **481.7** | — | **70–80 ms** |
+| **seppia** `main` (`2582038`, cu134) | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | 644.6 | 477.5 | — | 70 ms |
+| **seppia** v0.6.3 / v0.6.4 | `Unbound v1.1 IQ4_XS` + `DFlash2`, `int8` 262K | 565.0 | 507.6 | — | 50–66 ms |
+| **QEngine** 2.2.0 (`ad5e020`) | `KF4-DenseINT8` (`A-KF`) + `DFlash2`, `fp8` 262K | **508.6** | **470.7** | **1 004.1** | 80 ms |
+| **Strata** (`alesha-pro` fork) | `Unbound v1.1 IQ3_XXS` + `DFlash2`, `int8` 262K | 397.9 (404.5²) | 403.1 | 431.8 (`--batch 4`) | 60 ms |
+| **llama.cpp** `b13004`, `MTP n=4` | `Unbound v1.1 IQ3_XXS`, `q8_0` 262K | 213.0 (222.0²) | 208.0 | — | ~270 ms |
+| **Maya** `v1.2.8`, `auto` drafting | stock `UD-IQ4_XS`, `q8_0` 262K | 155.0 | 128.0 | — | — |
+| **llama.cpp**, `alesha` uncensored | `IQ3_XXS`, older MTP head | — | 139.9 | — | — |
+| **llama.cpp**, stock (no MTP) | stock `UD-IQ4_XS`, `f16` 32K | 110–125 | — | — | 185–315 ms |
+
+<sub>¹ `541.2 tok/s` measured on stock `UD-IQ4_XS` + `int8` 262K (v0.6.3); `d1d7b4f` ran `531.2 tok/s` on the same profile. ² `404.5` (Strata) and `222.0` (llama.cpp) are the 14–17 token `code` check from the 7-check panel, previously mislabelled as "Long code".</sub>
 
 Two honest notes on this table:
 
@@ -131,7 +135,7 @@ Three things that cost an evening each:
 
 - **The second shard is the engram table.** `…-00001-of-00002.gguf` must sit beside `…-00002-of-00002.gguf` (a symlink is enough) or the loader writes a confusing error about a missing tensor.
 - **`--embed-host` is not optional.** Without it the table is pushed into VRAM and 262K no longer fits beside the weights.
-- **`seal2` KV is a 1M feature, not a 512K feature.** On `sm_86` the 1M attempt loads and then dies in generation with `cudaErrorIllegalAddress`; recovery is `nvidia-smi -r -i <gpu>`. 512K on `int8` is stable.
+- **`int8` KV crashes at 1M; `seal2` KV holds both 512K and 1M.** On `sm_86`, `--quant kv=int8` at `--ctx 1048576` loads and then dies during generation (`cudaErrorIllegalAddress` in `qsa_indexer.cu:1409`; recovery is `nvidia-smi -r -i <gpu>`). Switching to `--quant kv=seal2` is stable at both 512K (`19.6–21.2 GiB`) and 1M (`20.2–22.8 GiB`, 2/2 needles recalled).
 
 ---
 
@@ -139,12 +143,12 @@ Three things that cost an evening each:
 
 | Limit | Detail |
 | :--- | :--- |
-| 1M context | available with `seal2`: 1 021 463 tokens prefilled, prefill 3 834 tok/s, decode 166, needles 2/2, VRAM 20.2 GiB. On `int8` the same load crashes during generation (`qsa_indexer.cu:1409`, `qwen4.cpp:871`) - that is an `int8`-KV defect, not the model's |
+| 1M context | **Verified on `seal2` KV**: `974 063` tokens on stock `UD-IQ4_XS` (`3 828` prefill, `136 tok/s` decode, 2/2 needles, `23 366 MiB = 22.8 GiB`) and `1 021 463` tokens on `Unbound IQ4_XS` (`3 834` prefill, `166 tok/s` decode, 2/2 needles, `20.2 GiB`). **Fails on `int8` KV** (`qsa_indexer.cu:1409`) |
 | HumanEval and other public suites | never run here — no number is implied |
 | Vision | the model accepts images; that path was not tested |
-| 256K+ throughput | seppia has no batch slots, so concurrent requests serialise; one card = one stream |
+| Multi-stream on `seppia` | `seppia` has no batch slots (concurrent requests serialise); for single-card concurrency, **`QEngine 2.2.0` + `DFlash2`** reaches **`764.2 tok/s` @4 and `1 004.1 tok/s` @8 streams** at 262K ctx on one 3090 |
 | Third-party `1 039 tok/s` claim | does not reproduce on this card, even on the claimant's own harness ([stage 20](stages.md)) |
-| Run count | most cells are 1 run; treat ±3 % as noise, not as a projection |
+| Run count | short-code and `club_probe` cells are 3–5 runs; long B-tree and needle depth cells are 1–2 runs (±2–3 % noise) |
 
 ---
 
@@ -160,11 +164,11 @@ Three things that cost an evening each:
 
 ## Citing this page
 
-> sayomiyori. *Qwen4-35B-A3B on a single RTX 3090: 644.6 tok/s decode, 512K context.* qwen4-35b-a3b-lab, December 2026. https://github.com/sayomiyori/qwen4-35b-a3b-lab/blob/main/docs/single-rtx-3090-benchmarks.md
+> sayomiyori. *Qwen4-35B-A3B on a single RTX 3090: 680–691 tok/s single-stream decode, 1,004 tok/s 8-stream batch, 512K–1M context.* qwen4-35b-a3b-lab, December 2026. https://github.com/sayomiyori/qwen4-35b-a3b-lab/blob/main/docs/single-rtx-3090-benchmarks.md
 
 If you re-measure any of this, say so plainly — a contradicting number with the flags and prompt attached is more useful to everyone than an agreeing one without them.
 
 
 ---
 
-**Update (10 Dec 2026):** the numbers above are now the stock-weight, `cu134`-build configuration. What moved them, and what did not, is in [`seppia-512k-tuning.md`](seppia-512k-tuning.md): the weight set was worth +18.7 %, the build +1.6 %, and the flags nothing. 1M context is verified on stock weights too (974 063-token prompt, needles 2/2, 136 tok/s decode, 23.4 GiB VRAM).
+**Update (12 Dec 2026):** rebuilding `seppia` `main` (`d1d7b4f`, Dec 12 fused `qwen4` RMSNorm/QKV/router/engram kernels, CUDA 13.5 `l2_hints=ON`) moved the 512K `seal2` short-code steady state from **644.6 → 680.0 tok/s** (B-tree **477.5 → 481.7**, greedy narrative **251.3 → 297.2**) and `int8` 262K to **691.2 tok/s** (`692.1` peak), while cutting idle/short 512K VRAM from `21,742 MiB` (`21.2 GiB`) to `20,073 MiB` (`19.6 GiB`). On the same single 3090, `QEngine 2.2.0` (`ad5e020`) with `RadixArk/Qwen4-35B-A3B-Dflash2` enabled reaches **508.6 tok/s** short code, **470.7 tok/s** B-tree, and **1,004.1 tok/s** aggregate over 8 concurrent streams at 262K context. 1M context on stock weights + `seal2` is verified at **974 063** tokens (`136 tok/s` decode, 2/2 needles, `23 366 MiB = 22.8 GiB`).

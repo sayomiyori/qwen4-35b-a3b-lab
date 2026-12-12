@@ -3,6 +3,7 @@
 # Использование: bash /tmp/seppia-ideal.sh <путь к бинарям> [доп. флаги...]
 # Прод (8003/8095) не трогается: работаем на GPU1, порт 8013.
 set -uo pipefail
+BENCH="$(cd "$(dirname "${BASH_SOURCE[0]}")/../bench" && pwd)"
 BIN=${1:?путь к бинарю seppia}; shift || true
 GGUF=${GGUF:-/srv/models/weights/coding/Qwen4-35B-A3B-UD-IQ4_XS/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf}
 DRAFT=/srv/models/weights/coding/dflash2-radix
@@ -28,18 +29,18 @@ curl -s -m 3 "$EP/v1/models" | grep -q '"id"' || { echo "НЕ ПОДНЯЛСЯ";
 
 echo "=== 1. короткий код, 5 прогонов ===" | tee -a "$OUT"
 for r in 1 2 3 4 5; do
-  /usr/bin/python3 /tmp/short_probe.py "$EP" "$MODEL" "ideal-$r" 2>&1 | tail -1 | tee -a "$OUT"
+  /usr/bin/python3 "$BENCH/short_code.py" "$EP" "$MODEL" "ideal-$r" 2>&1 | tail -1 | tee -a "$OUT"
 done
 
 echo "=== 2. B-tree, 10.8K выхода, дважды ===" | tee -a "$OUT"
-/usr/bin/python3 /tmp/btree_probe.py "$EP" "$MODEL" 2>&1 | tail -1 | tee -a "$OUT"
-/usr/bin/python3 /tmp/btree_probe.py "$EP" "$MODEL" 2>&1 | tail -1 | tee -a "$OUT"
+/usr/bin/python3 "$BENCH/btree.py" "$EP" "$MODEL" 2>&1 | tail -1 | tee -a "$OUT"
+/usr/bin/python3 "$BENCH/btree.py" "$EP" "$MODEL" 2>&1 | tail -1 | tee -a "$OUT"
 
 echo "=== 3. глубина 100K ===" | tee -a "$OUT"
-/usr/bin/python3 /tmp/needle_any.py "$EP" "$MODEL" 100000 2>&1 | tail -3 | tee -a "$OUT"
+/usr/bin/python3 "$BENCH/needle.py" "$EP" "$MODEL" 100000 2>&1 | tail -3 | tee -a "$OUT"
 
 echo "=== 4. граница 487K (дорого, один раз) ===" | tee -a "$OUT"
-/usr/bin/python3 /tmp/needle_any.py "$EP" "$MODEL" 487000 2>&1 | tail -3 | tee -a "$OUT"
+/usr/bin/python3 "$BENCH/needle.py" "$EP" "$MODEL" 487000 2>&1 | tail -3 | tee -a "$OUT"
 
 echo "=== 5. VRAM ===" | tee -a "$OUT"
 nvidia-smi --query-gpu=index,memory.used --format=csv,noheader | tee -a "$OUT"

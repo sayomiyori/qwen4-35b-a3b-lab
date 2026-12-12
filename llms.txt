@@ -1,48 +1,55 @@
-# Qwen4-35B-A3B Lab (1× and 3× RTX 3090)
+# Qwen4-35B-A3B Lab (1×, 2×, and 3× RTX 3090)
 
-> Hardware-verified 21-stage benchmark log and reproducible setup guide for running Qwen4-35B-A3B on 1× or 3× NVIDIA RTX 3090 (24 GiB each, sm_86, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM. Six engines were measured on this box (seppia, Strata fork and upstream, llama.cpp, Maya, vLLM W4A16 in TP2 and PP2, QEngine in TP3); five weight/drafter sets, raw run artifacts and the probe harness live in the repo, not just tables.
+> Hardware-verified 25-stage benchmark log and reproducible setup guide for running Qwen4-35B-A3B on 1×, 2×, or 3× NVIDIA RTX 3090 (24 GiB each, sm_86, 32 GiB Resizable BAR, PCIe 4.0 x16 BAR1 P2P at 26.37 GB/s, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM. Six engines were measured on this box (seppia, QEngine, Strata fork and upstream, llama.cpp, Maya, vLLM W4A16 in TP2 and PP2); seven weight/drafter sets, raw run artifacts, and a stdlib Python probe + 9-task agent harness live in the repo.
 
 Repository: https://github.com/sayomiyori/qwen4-35b-a3b-lab
 Parent Rig Archive: https://github.com/sayomiyori/3x3090-ai-lab
 Author & Maintainer: sayomiyori (https://github.com/sayomiyori)
 License: MIT
 
-## Headline Verified Numbers (Dec 8–9, 2026)
+## Headline Verified Numbers (Dec 8–12, 2026)
 
-- **Single stream, 1× RTX 3090 (short code)**: **565 tok/s** (`seppia` + `Unbound v1.1 IQ4_XS` + `DFlash2`, TTFT 50–66 ms).
-- **Single stream, 1× RTX 3090 (long B-tree, 10,852 tokens out)**: **507.6 tok/s** (`seppia` Unbound IQ4_XS), **541.2 tok/s** (`seppia` stock UD-IQ4_XS), **404.5 tok/s** (`Strata` fork IQ3_XXS), **208–213 tok/s** (`llama.cpp` b13004 MTP n=4), **155 tok/s** (`Maya` v1.2.8 auto).
-- **Multi-agent batching, 3× RTX 3090 (PCIe layer split, no NVLink)**: **559.5 tok/s** aggregate over 4 streams (**557.6 tok/s** at 262K ctx, ~140 tok/s per agent, TTFT < 250 ms) and **829.5 tok/s** aggregate over 8 streams (`Strata --layer-split auto --batch 8`, ×2.04 vs 1 card; DFlash2 silently falls back to MTP under split, single-stream drops to 173.5 tok/s).
-- **vLLM W4A16 on 2× RTX 3090 (TP2/PP2)**: **226.5 tok/s** solo (TP2, 3 runs), **227.2 tok/s** on the B-tree, **745.2 tok/s** over 8 streams, and **1,697.4 tok/s** aggregate over 24 slots (PP2, 8K ctx); plateau ~1,700 — 48 slots give 1,687.9. TP1 is impossible (23.08 GiB of weights on a 23.56 GiB card) and 1M context does not fit (KV capacity 487,709 tokens at 262K).
-- **Long-context needle depth (1× RTX 3090, int8 KV)**: `seppia` **7,688 tok/s** prefill / **185 tok/s** decode at 100K (2/2 needles), **5,129 tok/s** prefill / **177 tok/s** decode at 487K (2/2 needles, 20.6 GiB); `Strata` **3,265 tok/s** prefill / **133 tok/s** decode at 487K (2/2 needles, 22.3 GiB). 1M context on `sm_86` (`seal2`) crashes during generation and is not claimed.
-- **VRAM on one card**: 19.3 GiB of 4-bit weights + int8 KV + drafter = **20.6 GiB at 262K and at 512K**; the 20B engram table stays on NVMe/RAM with `--embed-host` (0 GiB VRAM).
+- **Single stream, 1× RTX 3090 (short code)**: **691.2 tok/s** (`692.1` peak, `seppia` `main` `d1d7b4f` cu135 + stock `UD-IQ4_XS` + `DFlash2`, `int8` 262K), **680.0 tok/s** (`seal2` 512K, `19.6 GiB` idle VRAM), **565.0 tok/s** (`Unbound v1.1 IQ4_XS`, `int8` 262K), **508.6 tok/s** (`QEngine 2.2.0` `KF4-DenseINT8` + `DFlash2`, `fp8` 262K).
+- **Single stream, 1× RTX 3090 (long B-tree, 9–11.4K tokens out, compiles)**: **541.2 tok/s** (`seppia` stock `UD-IQ4_XS`, `int8` 262K), **507.6 tok/s** (`seppia` `Unbound IQ4_XS`, `int8` 262K), **481.7 tok/s** (`seppia` stock `UD-IQ4_XS`, `seal2` 512K), **470.7 tok/s** (`QEngine 2.2.0` + `DFlash2`), **403.1 tok/s** (`Strata` fork `IQ3_XXS`), **208.0 tok/s** (`llama.cpp` b13004 `MTP n=4`), **128.0 tok/s** (`Maya` v1.2.8 `auto`).
+- **Single stream, 2× & 3× RTX 3090 (`QEngine 2.2.0` + `DFlash2` + PCIe BAR1 P2P, no NVLink)**:
+  - **TP2 (`0,1`, PHB)**: **686.0 tok/s** short code (`557.6` without P2P; `414.2` MTP-only), **591.6 tok/s** 10.9K B-tree (`504.4` without P2P), and **601.6 tok/s wall / 613.8 decode** code + **398.7 wall / 402.8 decode** narrative on `club-3090` (`temp=0.6`) — **reproducing `@bpx03`'s published `607.7 / 396.3` claim**.
+  - **TP3 (`0,1,2`, PHB + NODE)**: **734.6 tok/s** short code (`735.7` peak; `588.8` without P2P; `458.7` MTP-only), **571.8 tok/s** B-tree, **431.0 tok/s** greedy 800-word essay (`422.2` @`temp=0.6`), and **625.7 wall / 636.9 decode** on `club-3090` `temp=0.6` code.
+- **Multi-agent batching (1×, 2×, and 3× RTX 3090)**:
+  - **3× 3090 replicas (`QEngine 2.2.0 --replicas 3` + `DFlash2`, 262K ctx/card, shared 20.8 GB pinned n-gram)**: **1,666.9 tok/s** @8, **2,320.8** @16, **3,026.8** @24, and **3,425.6 tok/s** @32 streams (~111 tok/s per agent, 0 errors).
+  - **3× 3090 shared 3.07M-token KV pool (`QEngine 2.2.0 TP3` + `DFlash2` + BAR1 P2P, 262K ctx)**: **1,063.8 tok/s** @4, **1,889.7 tok/s** @8 (~236.7/agent), **2,610.3 tok/s** @16 (~163.8/agent).
+  - **2× 3090 (`QEngine 2.2.0 TP2` + `DFlash2` + BAR1 P2P, 262K ctx)**: **1,022.2** @4, **1,629.0** @8, **2,308.1 tok/s** @16 (vs `vLLM 0.34.0 PP2` **1,697.4 tok/s** @24 at 8K ctx).
+  - **1× 3090 (`QEngine 2.2.0` + `DFlash2`, 262K ctx)**: **764.2** @4, **1,004.1 tok/s** @8 streams (beating 3-card `Strata` layer split `829.5` @8!).
+- **Long-context depth (1× RTX 3090, `seppia` + `seal2` KV)**: **7,688 tok/s** peak prefill @100K (`int8` KV; `7,069` on `seal2`), **246 tok/s** decode @132K real text, **231 tok/s** @484K real text (`179` on synthetic needle, 2/2), and **1M verified on `seal2` KV** (**974,063** tokens on stock `UD-IQ4_XS` at `3,828` prefill / **136 tok/s** decode, `22.8 GiB` VRAM, 2/2 needles; **1,021,463** tokens on `Unbound IQ4_XS` at **166 tok/s**, `20.2 GiB`, 2/2 needles). `int8` KV crashes at 1M (`qsa_indexer.cu:1409`).
 - **Prefix cache (5,098-token repeated prompt)**: `seppia` TTFT `0.61 s → 0.00 s` (255×), `Strata` TTFT `1.22 s → 0.06 s`.
-- **Third-party `c1json` harness verification**: Claimed `1,039 tok/s` did not reproduce on this box (`553.9 tok/s` max on copy-heavy `count`, `205–217 tok/s` on `toolcall`/`free`).
+- **9-task tool-calling agent loop (`bench/agent_loop.md`)**: 1-card `seppia` passes **9/9 in 19.1 s** serial (**17.4 s** @4 in flight), beating 2-card `vLLM PP2` (`39.5 s` / `28.5 s`) and 3-card `Strata` (`54.0 s` / `58.0 s`) on short multi-turn tasks.
+- **Third-party `c1json` harness verification**: Claimed `1,039 tok/s` on `alesha-pro/Strata` did not reproduce on its own harness (`553.9 tok/s` max on copy-heavy `count`, `205–217 tok/s` on `toolcall`/`free`).
 - **Uncensored weights (`Unbound v1.1`)**: **0/10** refusals across all tested engines, **7/7** control panel, B-tree code compiles.
 
 ## Quick answers
 
-- Can Qwen4-35B-A3B run on a single 24 GB GPU? Yes: 4-bit `IQ4_XS` (19.3 GiB) plus host-side engram table, measured 20.6 GiB at a 262K window, 512K stable with int8 KV.
-- Fastest engine on RTX 3090? `seppia` (507.6–565 tok/s, 512K stable). `Strata` fork wins only for concurrent agents (829.5 tok/s over 8 streams on 3 cards).
-- DFlash2 vs MTP? DFlash2 565/507.6 vs MTP n=4 213/222 on one card. DFlash2 does not start under `Strata --layer-split`, so multi-card batch runs MTP.
-- Multi-GPU without NVLink? Yes — PCIe layer split, no tensor parallel; 3 cards reach 829.5 tok/s aggregate.
-- Sampling used? Greedy T=0 unless stated; thinking disabled; decode tok/s = completion tokens ÷ (wall − TTFT).
-- Not claimed: HumanEval or other public suites, 1M context, vision. Driver 580.178.04, CUDA 12.8+, Linux.
+- Can Qwen4-35B-A3B run on a single 24 GB GPU? Yes: 4-bit `UD-IQ4_XS` (19.0 GiB) + host engram (`--embed-host`, 0 GiB VRAM) runs at **680.0 tok/s** in **19.6 GiB** at 512K `seal2`, holds **1M** (`974K` needle 2/2) in **22.8 GiB**, and `QEngine 2.2.0` reaches **1,004.1 tok/s** @8 streams on one card.
+- Fastest engine? Single card solo & 1M context: `seppia` (`680–691 tok/s`). Multi-card solo & fleet concurrency: `QEngine 2.2.0 + DFlash2` (`734.6` solo TP3 P2P, `2,610.3` @16 TP3 P2P, `3,425.6` @32 `--replicas 3`).
+- Multi-GPU without NVLink? Yes: permanent bare-metal PCIe 4.0 ×16 BAR1 P2P (`gpu-unlock` + `nvidia-open-p2p/580.196.07` DKMS + root-port ACS off) delivers **26.37 GB/s** peer DMA across all 3 cards (`OK` 6/6 pairs).
+- Not claimed: HumanEval or other public suites, 1M context on `int8` KV or `vLLM`, vision.
 
 ## Documentation Map
 
 - [English Overview](README.md)
 - [Russian Overview](README.ru.md)
 - [Single RTX 3090 Benchmarks](docs/single-rtx-3090-benchmarks.md)
+- [Three RTX 3090s: Layer Split vs Tensor Parallel vs Replicas & BAR1 P2P](docs/multi-card-3x3090.md)
+- [seppia 512K & 1M Tuning](docs/seppia-512k-tuning.md)
 - [FAQ](docs/faq.md)
-- [20-Stage Benchmark Log](docs/stages.md)
+- [25-Stage Benchmark Log](docs/stages.md)
 - [Inference Engines & Flags](docs/engines.md)
 - [Weight Sets & Drafters](docs/weights.md)
 - [Third-Party Repositories Reviewed](docs/repos.md)
 - [Hardware & Measurement Methodology](docs/methodology.md)
 - [Exact Launch Commands & Profiles](docs/setup.md)
+- [Agent Loop Benchmark (9 tasks)](bench/agent_loop.md)
 - [Machine-readable results (JSON)](benchmarks/results.json)
 - [Raw run artifacts (panel JSONs, c1json runs, logs, runs.csv)](benchmarks/raw/README.md)
 - [Probe harness (stdlib Python)](bench/README.md)
 - [Launcher scripts](scripts)
-- [Engine startup logs and rig snapshot](logs/README.md)
+- [Engine startup logs and rig snapshots](logs/README.md)
 - [License (MIT)](LICENSE)

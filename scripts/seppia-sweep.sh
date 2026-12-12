@@ -8,6 +8,7 @@
 # Первая пара — A/B сборок на одинаковых весах и флагах: cu128 (штатный v0.6.3,
 # l2_hints:false) против cu134 (v0.6.4, l2_hints:true). Драйвер 13.0, так что cu134 валиден.
 set -uo pipefail
+BENCH="$(cd "$(dirname "${BASH_SOURCE[0]}")/../bench" && pwd)"
 NEW=/tmp/seppia134/bin/seppia
 OLD=/srv/models/weights/seppia/bin/seppia
 GGUF=/srv/models/weights/coding/Qwen4-35B-A3B-UD-IQ4_XS/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
@@ -42,8 +43,8 @@ start_server() {
 
 probe() {
   local label=$1
-  /usr/bin/python3 /tmp/short_probe.py "$EP" "$MODEL" "sweep-$label" 2>&1 | tail -1 | tee -a "$OUT"
-  /usr/bin/python3 /tmp/needle_any.py "$EP" "$MODEL" 100000 2>&1 | tail -2 | tee -a "$OUT"
+  /usr/bin/python3 "$BENCH/short_code.py" "$EP" "$MODEL" "sweep-$label" 2>&1 | tail -1 | tee -a "$OUT"
+  /usr/bin/python3 "$BENCH/needle.py" "$EP" "$MODEL" 100000 2>&1 | tail -2 | tee -a "$OUT"
 }
 
 # 0. контроль: старый бинарь cu128 на тех же стоковых весах

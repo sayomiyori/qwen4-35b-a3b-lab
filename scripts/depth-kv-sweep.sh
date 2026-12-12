@@ -5,6 +5,8 @@
 # Проверка: тот же профиль 512K, разные форматы KV, замер accept и декода на 100K,
 # затем победитель на 487K.
 set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BENCH="$ROOT/bench"
 BIN=/srv/models/seppia134/bin/seppia
 export LD_LIBRARY_PATH=/srv/models/seppia134/lib:${LD_LIBRARY_PATH:-}
 GGUF=/srv/models/weights/coding/Qwen4-35B-A3B-UD-IQ4_XS/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
@@ -42,9 +44,9 @@ run() {  # run <label> <kv> <depth> [доп флаги]
   local label=$1 kv=$2 depth=$3; shift 3
   if start "$label" "$kv" "$@"; then
     printf '%-22s kv=%-6s depth=%-6s' "$label" "$kv" "$depth" | tee -a "$OUT"
-    /usr/bin/python3 /tmp/needle_any.py "$EP" "$MODEL" "$depth" > "/tmp/dn_$label.txt" 2>&1
+    /usr/bin/python3 "$BENCH/needle.py" "$EP" "$MODEL" "$depth" > "/tmp/dn_$label.txt" 2>&1
     local tps
-    tps=$(grep -oE 'декод [0-9]+' "/tmp/dn_$label.txt" | head -1 | grep -oE '[0-9]+')
+    tps=$(grep -oE 'декод:? [0-9]+' "/tmp/dn_$label.txt" | head -1 | grep -oE '[0-9]+')
     local ok
     ok=$(grep -c 'OK' "/tmp/dn_$label.txt")
     echo " decode=${tps} tok/s needles=${ok}" | tee -a "$OUT"

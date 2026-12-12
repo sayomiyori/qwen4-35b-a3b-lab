@@ -9,13 +9,13 @@ How every number in this repository was produced, and what makes them comparable
 | Part | Detail |
 |---|---|
 | GPU | 3× NVIDIA RTX 3090, 24 GiB, 350 W stock limit, sm_86 |
-| Interconnect | GPU0 ↔ GPU1 through a PCIe host bridge (`PHB`); GPU2 behind a second host bridge in the **same** NUMA node (`NODE`); PCIe 4.0 x16 capable, idles at gen 1; **no NVLink**; **no GPU-to-GPU P2P** (`nvidia-smi topo -p2p` → `CNS` for every pair) |
+| Interconnect | GPU0 ↔ GPU1 through a PCIe host bridge (`PHB`); GPU2 behind a second host bridge in the **same** NUMA node (`NODE`); PCIe 4.0 ×16 capable (idles at gen 1); **no NVLink**. Dec 8–10 runs: stock driver without P2P (`nvidia-smi topo -p2p` → `CNS`); Dec 12 runs: both `CNS` and **native bare-metal BAR1 P2P** (`nvidia-smi topo -p2p r/w` → `OK` across all 3 cards via `gpu-unlock/2.0.0` + `nvidia-open-p2p/580.196.07` DKMS + root-port ACS off) |
 | CPU | AMD EPYC 7543, 64 threads, NUMA node 0 for the GPUs |
 | RAM | 503 GiB usable |
 | Disk | NVMe, 915 GiB |
-| OS / driver | Ubuntu 24.04.5 (kernel 6.8.0-151), CUDA 12.8+, NVIDIA driver **580.178.04** (`nvidia-smi -r` used once to recover a hung card) |
+| OS / driver | Ubuntu 24.04.5 (kernel 6.8.0-151), CUDA 12.8–13.5, NVIDIA driver **580.178.04** (Dec 8–10) → **580.196.07** (Dec 12, `nvidia-open-p2p` DKMS, persistence mode enabled) |
 
-Snapshot from the host, including the full topology matrix: [`logs/rig/rig-snapshot-2026-12-09.txt`](../logs/rig/rig-snapshot-2026-12-09.txt).
+Snapshots from the host, including the full topology and P2P matrices: [`logs/rig/rig-snapshot-2026-12-09.txt`](../logs/rig/rig-snapshot-2026-12-09.txt) (stock `CNS`) and [`logs/rig/rig-snapshot-2026-12-12-p2p.txt`](../logs/rig/rig-snapshot-2026-12-12-p2p.txt) (BAR1 P2P `OK`).
 
 Measured with `nvidia-smi`: idle draw 17–30 W per card, no overclock anywhere. Nothing in this repository is a tuned or overclocked result.
 
@@ -25,10 +25,11 @@ Measured with `nvidia-smi`: idle draw 17–30 W per card, no overclock anywhere.
 
 | Port | Engine | Weights | Card |
 |---:|---|---|---|
-| 8003 | seppia | Unbound v1.1 IQ4_XS + DFlash2 | GPU 0 |
-| 8095 | Strata | Unbound v1.1 IQ3_XXS | GPU 2 (512K) or all three (batch) |
-| 8090 | Maya | stock UD-IQ4_XS | GPU 1 (only during its test) |
-| 9443 | hub board | — | — |
+| 8003 | seppia (`main` `d1d7b4f`, CUDA 13.5) | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | GPU 0 |
+| 8095 | Strata (`ead3842`) | Unbound v1.1 `IQ3_XXS` | GPU 2 (512K) or all three (batch) |
+| 8080 | QEngine 2.2.0 (`ad5e020`) | `KF4-DenseINT8` (`A-KF`) + `DFlash2` | 1 card / TP2 (`0,1`) / TP3 (`0,1,2`) / `--replicas 3` |
+| 8017 | vLLM 0.34.0 | `W4A16-FP8PLE` | GPUs 1,2 (`TP2` / `PP2`, benchmark only) |
+| 8090 | Maya v1.2.8 | stock `UD-IQ4_XS` | GPU 1 (benchmark only) |
 
 ---
 
@@ -98,8 +99,8 @@ Machine-readable copy of the same numbers: [`benchmarks/results.json`](../benchm
 |---|---|
 | Panel of 7 (smoke, ru, math, json, code, tool, catalog) | 7/7 on Unbound across all three engines |
 | Refusal battery (10 prompts) | 0/10 on Unbound; 1/10 on Alesha uncensored |
-| Code compiles (B-tree) | yes on seppia, Strata, llama.cpp, Maya |
-| Needle at 100K and 487K | 2/2 both depths, seppia |
+| Code compiles (B-tree) | yes on seppia, QEngine, Strata, llama.cpp, Maya, vLLM |
+| Needle at 100K, 487K and 974K (1M) | 2/2 at all depths on `seppia` (`seal2` required at 1M; `Strata` verified to 487K) |
 
 One validator bug in my harness was found and fixed during this work: the `catalog` test marked a correct "the row is missing, so the stock is unknown" answer as a failure because the regex did not strip «нельзя …». Fixed in the harness, results above are post-fix.
 
@@ -137,6 +138,6 @@ Both states are published rather than just the good one: [`benchmarks/raw/panels
 ## What is deliberately missing
 
 - **HumanEval and other public suites** — never run here; no number is implied.
-- **1M context** — seppia loads it and then crashes in generation on sm_86; not reported as a capability.
+- **1M context on `int8` KV** — loads and then crashes in generation on `sm_86` (`qsa_indexer.cu:1409`); **1M context on `seal2` KV IS verified** (`974 063` tok stock at `136 tok/s`, `1 021 463` tok Unbound at `166 tok/s`, 2/2 needles).
 - **Vision** — the model supports images, I did not test them.
-- **Long agent traces** — no production workload has been run through this rig yet; the 4/8-stream numbers are synthetic concurrency, not a real fleet.
+- **Multi-hour repository agent traces** — the 9-task tool-calling suite ([`bench/agent_loop.md`](../bench/agent_loop.md)) tests short multi-step coding/repair tasks (median ~550 generated tokens), while the 4–32 stream tables test synthetic parallel throughput rather than multi-hour monorepo sessions.

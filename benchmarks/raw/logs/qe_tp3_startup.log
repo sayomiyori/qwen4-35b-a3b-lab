@@ -1,4 +1,4 @@
-==== qengine server start: QEngine 2.1.0, pid 555306, build 7793da1 (/srv/models/qengine-build/QEngine), log /home/hp_local_llm/.cache/qengine/logs/qwen4-35b-a3b-qengine.log
+==== qengine server start: QEngine 2.1.0, pid 555306, build 7793da1 (/srv/models/qengine-build/QEngine), log /home/user/.cache/qengine/logs/qwen4-35b-a3b-qengine.log
 argv: /srv/models/qengine-build/QEngine/server/app.py --host 127.0.0.1 --port 8080 --devices 0,1,2 --model /srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine --max-ctx 262144
 env: CUDA_VISIBLE_DEVICES=0,1,2 FLASH_PAR=tp
 QEngine 2.1.0 (build 7793da1)

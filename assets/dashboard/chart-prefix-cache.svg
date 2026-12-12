@@ -1,33 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="320" viewBox="0 0 1060 320" role="img" aria-label="Time to first token, cold versus cached, same 5098-token prompt sent twice">
-  <title>Prefix cache: time to first token on a repeated prompt</title>
-  <desc>Time to first token, cold versus cached, same 5098-token prompt sent twice</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="316" viewBox="0 0 1060 316" role="img" aria-label="Cold versus cached time to first token on a repeated 5,098-token prompt across seppia and Strata">
+  <title>Prefix cache: time to first token on a repeated 5,098-token prompt</title>
+  <desc>Cold versus cached time to first token on a repeated 5,098-token prompt across seppia and Strata</desc>
   <style>
-    .s { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .s { font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
     .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
   </style>
-  <rect width="1060" height="320" rx="16" fill="#121417" stroke="#262A30" stroke-width="1"/>
-  <text x="40" y="46" class="s" font-size="21" font-weight="600" fill="#F4F6F8">Prefix cache: TTFT on a repeated 5,098-token prompt</text>
-  <text x="40" y="70" class="m" font-size="11.5" fill="#9AA1AB">seconds to first token · cold then cached · seppia 255x, Strata 19.8x</text>
-  <line x1="90.0" y1="110" x2="90.0" y2="230" stroke="#1B1E22" stroke-width="1"/>
-  <text x="90.0" y="252" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">0.00s</text>
-  <line x1="315.0" y1="110" x2="315.0" y2="230" stroke="#1B1E22" stroke-width="1"/>
-  <text x="315.0" y="252" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">0.35s</text>
-  <line x1="540.0" y1="110" x2="540.0" y2="230" stroke="#1B1E22" stroke-width="1"/>
-  <text x="540.0" y="252" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">0.70s</text>
-  <line x1="765.0" y1="110" x2="765.0" y2="230" stroke="#1B1E22" stroke-width="1"/>
-  <text x="765.0" y="252" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">1.05s</text>
-  <line x1="990.0" y1="110" x2="990.0" y2="230" stroke="#1B1E22" stroke-width="1"/>
-  <text x="990.0" y="252" text-anchor="middle" class="m" font-size="10.5" fill="#6B7280">1.40s</text>
-  <text x="76" y="132" text-anchor="end" class="s" font-size="13" font-weight="600" fill="#F4F6F8">seppia</text>
-  <text x="76" y="148" text-anchor="end" class="m" font-size="9.8" fill="#6B7280">5098 tok reused</text>
-  <rect x="90" y="116" width="392.1" height="16" rx="4" fill="#4A5058"/>
-  <text x="490.1" y="129" class="m" font-size="11.5" fill="#F4F6F8">0.61s</text>
-  <rect x="90" y="138" width="2.0" height="16" rx="4" fill="#D6403A"/>
-  <text x="102" y="151" class="m" font-size="11.5" font-weight="600" fill="#F4F6F8">0.00s</text>
-  <text x="76" y="194" text-anchor="end" class="s" font-size="13" font-weight="600" fill="#F4F6F8">Strata</text>
-  <text x="76" y="210" text-anchor="end" class="m" font-size="9.8" fill="#6B7280">5093 tok reused</text>
-  <rect x="90" y="178" width="784.3" height="16" rx="4" fill="#4A5058"/>
-  <text x="882.3" y="191" class="m" font-size="11.5" fill="#F4F6F8">1.22s</text>
-  <rect x="90" y="200" width="38.6" height="16" rx="4" fill="#D6403A"/>
-  <text x="102" y="213" class="m" font-size="11.5" font-weight="600" fill="#F4F6F8">0.06s</text>
+  <rect width="1060" height="316" rx="8" fill="#0D0A0B"/>
+  <rect x="0.5" y="0.5" width="1059" height="315" rx="7.5" fill="none" stroke="#2C1F23" stroke-width="1"/>
+  <rect x="40" y="0" width="160" height="2" fill="#DC2626"/>
+  <text x="40" y="42" class="s" font-size="20" font-weight="600" fill="#F4EEEC">Prefix cache: TTFT on a repeated 5,098-token prompt</text>
+  <text x="40" y="64" class="m" font-size="11.5" fill="#8E7D81">seconds to first token (lower is better) · gray = cold request, crimson = cached hit</text>
+  <line x1="156.0" y1="102" x2="156.0" y2="240" stroke="#21181B" stroke-width="1"/>
+  <text x="156.0" y="262" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">0.00 s</text>
+  <line x1="362.0" y1="102" x2="362.0" y2="240" stroke="#21181B" stroke-width="1"/>
+  <text x="362.0" y="262" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">0.35 s</text>
+  <line x1="568.0" y1="102" x2="568.0" y2="240" stroke="#21181B" stroke-width="1"/>
+  <text x="568.0" y="262" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">0.70 s</text>
+  <line x1="774.0" y1="102" x2="774.0" y2="240" stroke="#21181B" stroke-width="1"/>
+  <text x="774.0" y="262" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">1.05 s</text>
+  <line x1="980.0" y1="102" x2="980.0" y2="240" stroke="#21181B" stroke-width="1"/>
+  <text x="980.0" y="262" text-anchor="middle" class="m" font-size="10.5" fill="#68585C">1.40 s</text>
+  <text x="140" y="128" text-anchor="end" class="s" font-size="13.5" font-weight="600" fill="#F4EEEC">seppia</text>
+  <text x="140" y="145" text-anchor="end" class="m" font-size="10" fill="#68585C">5,098 tok cached</text>
+  <rect x="156" y="114" width="359.0" height="15" rx="3" fill="#4A3D40"/>
+  <text x="523.0" y="126" class="m" font-size="11" fill="#C6B8BB">0.61 s cold</text>
+  <rect x="156" y="134" width="4.0" height="15" rx="3" fill="#DC2626"/>
+  <text x="168.0" y="146" class="m" font-size="11.5" font-weight="600" fill="#F4EEEC">0.00 s cached (255×)</text>
+  <text x="140" y="196" text-anchor="end" class="s" font-size="13.5" font-weight="600" fill="#F4EEEC">Strata</text>
+  <text x="140" y="213" text-anchor="end" class="m" font-size="10" fill="#68585C">5,093 tok cached</text>
+  <rect x="156" y="182" width="718.1" height="15" rx="3" fill="#4A3D40"/>
+  <text x="882.1" y="194" class="m" font-size="11" fill="#C6B8BB">1.22 s cold</text>
+  <rect x="156" y="202" width="35.3" height="15" rx="3" fill="#DC2626"/>
+  <text x="199.3" y="214" class="m" font-size="11.5" font-weight="600" fill="#F4EEEC">0.06 s cached (20×)</text>
 </svg>

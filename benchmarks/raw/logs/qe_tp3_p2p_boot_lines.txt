@@ -1,0 +1,23 @@
+env: CUDA_VISIBLE_DEVICES=0,1,2 FLASH_DFLASH=1 FLASH_DFLASH_MODEL=/srv/models/weights/coding/dflash2-radix/model.safetensors FLASH_PAR=tp QE_COMM_CACHE=refresh
+[comm] topology: numa -1,-1,-1 (1 node), PCIe x16,x16,x16, P2P rank 0-1:0 0-2:0 1-2:0
+[comm] link GPU0: trained 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe) after 5 ms of copies
+[comm] link GPU1: trained 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe) after 5 ms of copies
+[comm] link GPU2: trained 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe) after 5 ms of copies
+[comm] P2P data check: SM loads, SM stores and copy engine ok on every pair (4 x 16 MB probe rounds + 54 MB of the comm buffers per pair and transport, 115 ms)
+[comm] co-run tax: median of 5 runs (635 ms), spread min-max store/load/ce: 0->1 13.82-14.44/1.36-1.39/1.01-1.02, 0->2 13.76-14.42/1.51-1.56/1.03-1.05, 1->0 13.62-14.20/1.35-1.39/1.01-1.03, 1->2 14.23-14.79/1.48-1.58/1.02-1.04, 2->0 12.08-14.43/1.51-1.59/1.03-1.04, 2->1 13.86-14.42/1.55-1.65/1.03-1.04
+[comm] probe GB/s (SM store / SM load by receiver / copy engine / host-staged; tax = local compute slowdown store/load/ce, median): 0->1 26.3/26.5/26.3/13.2 (tax 14.03/1.37/1.02), 0->2 26.2/14.3/26.3/13.2 (tax 14.22/1.54/1.04), 1->0 26.2/26.5/26.3/13.2 (tax 13.96/1.37/1.03), 1->2 26.2/14.0/26.3/13.2 (tax 14.57/1.56/1.03), 2->0 26.2/14.2/26.3/13.2 (tax 13.18/1.56/1.04), 2->1 26.2/14.2/26.3/13.2 (tax 14.33/1.57/1.04)
+[comm] decode collectives: auto, measured on real decode steps at the end of the start-up (P2P SM stores vs pinned host memory; that measurement picks the path, until then host memory, the rule's guess: the prefill rule leaves P2P: P2P tax severe (any NUMA layout))
+[comm] prefill transfers: copy engine (FLASH_COMM=auto, auto: P2P tax 14.57 (median of 5 runs, 14.23-14.79; cap 1.30, 1 NUMA node cap 1.90 on a narrow link, severe 3.00, 1 NUMA node, narrowest link x16), CE tax 1.04, P2P 26 CE 26 host 13 GB/s: -> copy engine (P2P tax severe (any NUMA layout)))
+[qflash] parallel mode: tp (forced by FLASH_PAR=tp); probe: 3 cards, peer access yes, TP prefill exchanges copy engine, decode collectives timed at the end of the start-up, host link 25.9 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.24 s / B 1.40 s, c=1 TP 2.52 s (400 tok/s) / B 3.75 s (218 tok/s), c=4 TP 2.07 s (614 tok/s) / B 2.40 s (514 tok/s), c=8 TP 1.81 s (900 tok/s) / B 2.04 s (801 tok/s)
+[flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+[flash] GPU1 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2085 periods = 3202560 tokens (context 262144), 12.96 GB
+[flash] GPU2 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2000 periods = 3072000 tokens (context 262144), 12.44 GB
+[flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 21846 rows
+[flash] GPU0 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2007 periods = 3082752 tokens (context 262144), 12.48 GB
+[qflash] 16 sequence slots over a pool of 2000 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[flash] prefill: sequence-parallel HC
+[comm] decode collectives (QE_DECODE_COMM=auto, real decode steps, median of 4 interleaved rounds of 12): single sequence: P2P SM stores (P2P 6.86, host memory 8.24 ms/step, host faster in 0/4); batched (4 sequences): P2P SM stores (P2P 7.45, host memory 8.54 ms/step, host faster in 0/4); calibration 4407 ms
+[qflash] parallel mode tp, decode collectives: single sequence P2P SM stores, batched P2P SM stores
+context: requested 262144 tokens, KV pool 3072000 tokens, served 262144 tokens per conversation
+engine parallel mode: tp (forced by FLASH_PAR=tp)
+monitoring: http://127.0.0.1:9393/  (qetop, /api/stats, /metrics)

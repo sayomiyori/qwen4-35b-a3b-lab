@@ -7,7 +7,7 @@ index, name, memory.total [MiB], driver_version, pcie.link.gen.current, pcie.lin
 1, NVIDIA GeForce RTX 3090, 24576 MiB, 580.178.04, 1, 16
 2, NVIDIA GeForce RTX 3090, 24576 MiB, 580.178.04, 1, 16
 
-	[4mGPU0	GPU1	GPU2	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+	GPU0	GPU1	GPU2	CPU Affinity	NUMA Affinity	GPU NUMA ID
 GPU0	 X 	PHB	NODE	0-63	0		N/A
 GPU1	PHB	 X 	NODE	0-63	0		N/A
 GPU2	NODE	NODE	 X 	0-63	0		N/A
@@ -22,7 +22,7 @@ Legend:
   PIX  = Connection traversing at most a single PCIe bridge
   NV#  = Connection traversing a bonded set of # NVLinks
 
- 	[4mGPU0	GPU1	GPU2	[0m
+ 	GPU0	GPU1	GPU2	
  GPU0	X	CNS	CNS	
  GPU1	CNS	X	CNS	
  GPU2	CNS	CNS	X	

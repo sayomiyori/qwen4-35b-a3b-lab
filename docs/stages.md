@@ -2,21 +2,25 @@
 
 [Back to README](../README.md) · [Engines](engines.md) · [Weights](weights.md) · [Repos reviewed](repos.md) · [Methodology](methodology.md) · [Setup](setup.md)
 
-Twenty stages of measuring Qwen4-35B-A3B on 3× RTX 3090, in the order they happened. Each stage states what was asked, what was measured and what the caveats are. The numbers here are the source of every table in the README.
+Twenty-five stages of measuring Qwen4-35B-A3B on 1×, 2×, and 3× RTX 3090 (8–12 December 2026), in the order they happened. Each stage states what was asked, what was measured and what the caveats are. The numbers here and in the follow-up deep-dive pages ([`seppia-512k-tuning.md`](seppia-512k-tuning.md), [`multi-card-3x3090.md`](multi-card-3x3090.md), [`bench/agent_loop.md`](../bench/agent_loop.md)) are the source of every table in the README.
 
 | Stage | Topic | Headline |
 |---:|---|---|
-| 1–7 | stock setup, window sizes, engram offload | ~213 tok/s, 262K window |
-| 8–9 | uncensored candidates | Unbound v1.1 wins, 208 tok/s, 0/10 refusals |
-| 10–12 | Alesha uncensored, GSQ-RCO savings | 139.9 tok/s, 1/10 refusals |
-| 13 | Unbound on llama.cpp | 208 tok/s, code compiles |
-| 14 | Unbound in the Strata fork | 404.5 code, becomes the rig default |
-| 15 | three engines on one model | seppia 507.6 / Strata 404.5 / llama 208 |
-| 16 | 512K depth | seppia 5 129 prefill, 177 decode |
-| 17 | 12-repo review, Maya, sampling, batch, prefix | sampling does not help; batch on one card +6 % |
-| 18 | three-card layer split | **829.5 tok/s over 8 streams** |
-| 19 | batch at full context | 4 slots × 262K, no speed loss |
-| 20 | their own c1json harness | 1 039 does not reproduce |
+| 1–7 | `llama.cpp` stock → MTP `n=4` → engram `Q8_0` → `GSQ-RCO` 262K → `DFlash2` | 122 → **213 tok/s** (`304` code on `DFlash2`), 262K window |
+| 8 | `Strata` fork (`alesha-pro`) on `GSQ-RCO IQ3_XXS` | **409.1 tok/s** panel code, 19.2 GiB VRAM |
+| 9–12 | `seppia` v0.6.3 + `SealKV`, long-gen calibration, suffix corpus, first depth sweep | **391–415 tok/s** long code; early pre-`#94` 512K/1M QSA crash isolated |
+| 13 | Uncensored A/B on `llama.cpp` (`Unbound v1.1` vs `alesha`) | **Unbound v1.1** wins: **208.0 tok/s** B-tree, **0/10** refusals (vs 139.9, 1/10) |
+| 14 | `Unbound v1.1` in the `Strata` fork | **404.5** panel code / **410.3** B-tree, zero refusals |
+| 15 | Three engines head-to-head on 10.8K B-tree | **seppia 507.6** (541.2 stock) / Strata 403.1 / llama.cpp 208.0 |
+| 16 | 512K needle depth (`int8` KV) | seppia **5 129** prefill / **177** decode (2/2); Strata 3 265 / 133 |
+| 17 | 12-repo audit, `Maya` v1.2.8, sampling A/B, prefix cache, 1-card batch | Maya 155; prefix TTFT `0.61 → 0.00 s`; 1-card HBM wall at 431.8 |
+| 18 | Three-card `Strata` PCIe layer split | **829.5 tok/s** over 8 streams (`DFlash2` falls back to `MTP`, solo 173.5) |
+| 19 | Three-card batch at full 262K context | 4 agents × 262K hold **557.6 tok/s**, zero speed loss vs 32K |
+| 20 | Claimant's own `c1json` harness | **553.9 tok/s** max (`count`), **1 039 does not reproduce** |
+| 21 | `vLLM` 0.34.0 W4A16 `TP2` & `PP2` (2 cards; TP1 OOM) | 226.5 solo, **1 697.4 tok/s** over 24 slots @8K |
+| 22 | `seppia` 512K/1M tuning & Dec 12 `main` (`d1d7b4f`, cu135) | Stock weights +18.7 %; **1M `seal2` verified** (974K 2/2); **680.0** (`seal2` 512K) / **691.2 tok/s** (`int8` 262K) |
+| 23 | 9-task tool-calling agent loop ([`bench/agent_loop.md`](../bench/agent_loop.md)) | 1-card `seppia` finishes 9/9 in **19.1 s** serial (**17.4 s** @4), beating 2–3 card batch |
+| 24–25 | `QEngine` 2.2.0 + `DFlash2` (`1×`, `TP2`, `TP3`, `--replicas 3`) + bare-metal BAR1 P2P | `DFlash2` unlocked on Qwen4 (**3 425.6 tok/s** @32 on 3 replicas); permanent DKMS BAR1 P2P (`OK` 6/6 pairs) |
 
 ---
 
@@ -518,6 +522,28 @@ CUDA_VISIBLE_DEVICES=2 python3 terminal/serve/server.py --engine strata \
 | `model_type=qwen4_moe` в чекпойнте | ни transformers 5.22.2, ни vLLM 0.34.0 его не знают; в копии `config.json` правится на `qwen4_exp` |
 
 **Вывод по движкам.** vLLM — не конкурент seppia в одиночном стриме (226,5 против 565) и не конкурент Strata в работе с большим окном (8K против 256K при 557,6). Его ниша — много коротких параллельных запросов: 1 697 tok/s на 24 слотах против 829,5 у Strata на 8. Обе цифры ниже заявленных 2 820 у HyperQwen на 96 запросах, и причина та же, что и везде: P2P между картами нет (`nvidia-smi topo -p2p` → `CNS` для всех пар), поэтому граница стадий PP идёт через хост.
+
+## Этап 22 · тюнинг seppia 512K/1M и декабрьские слияния ядер `cu135` (10–12 декабря 2026)
+
+Полный разбор: [`seppia-512k-tuning.md`](seppia-512k-tuning.md). Переход на сборку `cu134` с `L2::cache_hint` и фиксом барьера QSA (`#94`) снял падение `qsa_indexer.cu:1409` на `seal2` 1M: на стоковых весах `UD-IQ4_XS` подтверждён контекст **974 063 токена** (`3 828 tok/s` префилл, **`136 tok/s`** декод, иголки **2/2**, `23 366 МиБ = 22,8 ГиБ` VRAM; короткий код в том же окне 1M идёт на `636,0 tok/s`). Смена весов с `Unbound` на стоковый `UD-IQ4_XS` дала **+18,7 %** на коротком коде (`540 → 640,9..644,6 tok/s` на 512K `seal2`; **+12 %** по среднему геометрическому на живой сессии из 8 промптов), а замена синтетического needle-мусора на реальный технический текст подняла декод на глубине 484K с `179` до **`231 tok/s`** (`246 tok/s` на 132K).
+
+12 декабря пересборка актуального `seppia main` (`d1d7b4f`, CUDA 13.5, слияния ядер `qwen4` RMSNorm/QKV/router/engram `#141/#143/#145/#146`) подняла тот же профиль `seal2` 512K до **`680,0 tok/s`** на коротком коде (**+5,5 %**), **`481,7 tok/s`** на B-tree (`11 450` ток., 10 классов) и **`297,2 tok/s`** на связном эссе (`T=0`), снизив потребление VRAM в простое с `21,2` до **`19,6 ГиБ`** (`20 073 МиБ`). На профиле `int8` 262K одиночная RTX 3090 вышла на **`691,2 tok/s`** (`692,1` в пике).
+
+## Этап 23 · агентный цикл из 9 задач с инструментами (10 декабря 2026)
+
+Полный протокол и таблицы: [`bench/agent_loop.md`](../bench/agent_loop.md). Девять задач (генерация, отладка, многофайловая правка), 4 инструмента, изолированный грейдер вне рабочей папки, последовательно и в 4 потока: одиночная карта с `seppia` закрыла **9/9 за 19,1 с** последовательно (**17,4 с** в 4 потока) за счёт `427 tok/s` на ход, обогнав двухкарточный `vLLM PP2` (`39,5 / 28,5 с`, 9/9) и трёхкарточный `Strata` (`54,0 / 58,0 с`, 8/9 и 9/9).
+
+## Этап 24 · QEngine 2.2.0 + DFlash2 и режим `--replicas 3` (10–12 декабря 2026)
+
+Первоначальный прогон `QEngine 2.1.0` от 10 декабря (`414,2` TP2 / `458,7` TP3, агрегат `1 313,5` @8 и `1 611,0` @16) шёл без каталога `<model_dir>/dflash2` и откатывался на `MTP`-драфты ([Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1) от автора движка `@bpx03`: у Qwen4-35B-A3B собственный DFlash2 в `src/flash/flash_dfl.cuh`). Подключение `RadixArk/Qwen4-35B-A3B-Dflash2` (`[flash] DFlash2 drafter: 0.27 GB per card`) на `QEngine 2.2.0` (`ad5e020`) ещё **до** включения P2P (`CNS`) подняло одиночный стрим на **+28..35 %** (`TP2`: `557,6` короткий / `504,4` B-tree; `TP3`: `588,8` / `497,3`), на **одной** RTX 3090 дало **`508,6`** соло и **`1 004,1 tok/s` на 8 потоках** (выше трёхкарточного `Strata`!), а в режиме трёх независимых реплик `--devices 0,1,2 --replicas 3` (общая 20,8 ГБ pinned-таблица n-gram в ОЗУ, 262K контекста на карту) выдало **`3 026,8 tok/s` на 24 потоках и `3 425,6 tok/s` на 32 потоках** (`~111 tok/s` на агента, 0 ошибок) — в **2,02 раза выше** прежнего потолка стенда на `vLLM PP2` (и при полном окне 262K вместо 8K).
+
+## Этап 25 · постоянный bare-metal PCIe BAR1 P2P без NVLink (12 декабря 2026)
+
+Полный разбор: [`multi-card-3x3090.md`](multi-card-3x3090.md). На хосте с 32 ГиБ Resizable BAR и `boot_vga=1` на BMC ASPEED собран и закреплён в DKMS патченый открытый модуль `nvidia-open-p2p/580.196.07` (`aikitoria` static-BAR1 P2P поверх `gpu-unlock/2.0.0`), добавлены `iommu=pt` в GRUB, `nvidia-p2p-acs.service` (`setpci ECAP_ACS+0x6.w=0000` на корневых портах `80:01.1`, `80:03.1`, `c0:01.1`) и защита в `unattended-upgrades`. Все 6 направлений `0↔1`, `0↔2`, `1↔2` перешли в `OK` (`owner_verify` `PASS`, `delta=0`) с полосой **`26,31–26,37 GB/s`** по `cudaMemcpyPeerAsync`.
+
+С нативными `P2P SM stores` в `QEngine 2.2.0 + DFlash2`:
+- **TP2 (`0,1`, `PHB`):** короткий код **`686,0 tok/s`** (+65,6 % к исходным `414,2`), B-tree **`591,6 tok/s`** (лучший длинный код на стенде), батч **`1 629,0` @8 / `2 308,1 tok/s` @16**, а канонический тест `club-3090` (`temp=0.6`) показал **`398,7` проза / `601,6` wall (`613,8` декод) код** — полное воспроизведение опубликованных автором `396,3 / 607,7`.
+- **TP3 (`0,1,2`, `PHB + NODE`, общий пул KV 3,07M токенов):** короткий код **`734,6 tok/s`** (`735,7` пик), B-tree **`571,8 tok/s`**, связный текст **`431,0 tok/s`** (`T=0`) / `422,2` (`temp=0.6`), код `club-3090` **`625,7` wall (`636,9` декод)**, батч **`1 889,7` @8 / `2 610,3 tok/s` @16**.
 
 ## Границы
 

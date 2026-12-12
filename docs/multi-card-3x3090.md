@@ -1,111 +1,106 @@
-# Three RTX 3090s: layer split vs tensor parallel
+# Three RTX 3090s: layer split vs tensor parallel vs replicas (and BAR1 P2P)
 
-Measured 10 December 2026 on the same box as everything else: 3× RTX 3090 24 GiB (`sm_86`, 350 W, **no NVLink**), EPYC 7543, 503 GiB RAM, driver 580.178.04.
+Measured 10–12 December 2026 on the same box as everything else: 3× RTX 3090 24 GiB (`sm_86`, 350 W stock, 32 GiB Resizable BAR, **no NVLink**), AMD EPYC 7543, 503 GiB RAM, Ubuntu 24.04.5 (`6.8.0-151-generic`), NVIDIA driver `580.196.07`.
 
-This page exists because the first multi-card result on this rig was a **layer split**, and a layer split is the wrong default for this model. It hides two different numbers in one config:
+This page settles three multi-card questions on PCIe-only Ampere hardware:
 
-- `Strata --layer-split auto --batch N` — the batch leader, but **`DFlash2` never starts under a split**, so every slot drafts with built-in `MTP` and single-stream decode collapses.
-- `QEngine --devices 0,1,2` with `FLASH_PAR=tp` — tensor parallel over the same three PCIe cards, `MTP` + prompt-lookup drafts intact.
+1. **Layer split vs tensor parallel vs replicas** across the exact same three PCIe Gen4 ×16 cards.
+2. **MTP vs `DFlash2`** on `QEngine 2.2.0` (`ad5e020`): Qwen4-35B-A3B uses its own dedicated DFlash2 kernel path in `src/flash/flash_dfl.cuh` (loaded via `<model_dir>/dflash2` or `FLASH_DFLASH_MODEL=/path/to/model.safetensors`, logging `[flash] DFlash2 drafter: 0.27 GB per card`).
+3. **Stock no-P2P (`CNS`, host-staged collectives) vs native bare-metal PCIe BAR1 P2P (`OK`, `26.37 GB/s` peer SM stores)** via permanent DKMS `gpu-unlock/2.0.0` + `nvidia-open-p2p/580.196.07` + PCIe root-port ACS off.
 
-Nothing here changes the single-card numbers; those live in [`single-rtx-3090-benchmarks.md`](single-rtx-3090-benchmarks.md).
-
----
-
-## Results
-
-Same three cards, same day, same prompt pair.
-
-| Configuration | 1 stream | 4 streams | 8 streams | 16 streams |
-| :--- | ---: | ---: | ---: | ---: |
-| `Strata`, layer split, `--batch 4` (MTP) | 173.8 | 559.5 | 585.1 | — |
-| `Strata`, layer split, `--batch 8` (MTP) | 173.5 | 560.6 | 829.5 | — |
-| **`QEngine`, tensor parallel, 16 slots** | **458.7** | **935.1** | **1,313.5** | **1,611.0** |
-
-That is **×2.64 on single stream** and **×1.58 at eight streams** for a topology change and no new hardware.
-
-Single-stream detail on `QEngine` TP3 (`KF4-DenseINT8` checkpoint, 262 144 ctx, 16 slots, KV pool 2 985 984 tokens):
-
-| Probe | Result | Conditions |
-| :--- | ---: | :--- |
-| Short code, 600 tok, ×3 | **451.0 / 462.7 / 462.5 → 458.7** | greedy, thinking off |
-| B-tree, 11 345 tok out, cold | **400.0**, TTFT 0.08 s | compiles, 10 classes |
-| B-tree, 11 345 tok out, warm | **400.0**, TTFT 0.14 s | same weights, second run |
-| Per-stream at 16 slots | 100.8–101.1 tok/s | TTFT 0.34–0.51 s |
-| Aggregate at 16 slots | **1 611.0 tok/s** | 0 errors |
-
-Scaling from two cards to three on the same engine, same prompt pair:
-
-| | TP2 (cards 0+1) | TP3 (cards 0+1+2) | Δ |
-| :--- | ---: | ---: | ---: |
-| Short code | 414.2 | **458.7** | +10.7 % |
-| B-tree | 380.5 | **400.0** | +5.1 % |
-| Aggregate @8 | 1 222 | **1 313.5** | +7.5 % |
-| Aggregate @16 | 1 549 | **1 611.0** | +4.0 % |
-
-The third card buys ~5–11 %. It buys **KV pool and context headroom**, not decode speed, which is the same conclusion the single-card depth table already implied.
+Single-card GGUF numbers (`seppia` `680.0–691.2 tok/s`, 512K–1M `seal2`) live in [`single-rtx-3090-benchmarks.md`](single-rtx-3090-benchmarks.md).
 
 ---
 
-## Cross-check on a foreign prompt set
+## Headline comparison (all at 262,144 context unless noted)
 
-To compare against the club-3090 table (which counts `temp=0.6` over an 800-word narrative and a quicksort implementation, 3 warmups + 5 runs), both engines were re-run on exactly those prompts. `bench/club_probe.py` is the harness; wall TPS is `completion_tokens / wall_clock`, which is the club's counting rule.
+| Configuration | Cards | P2P | Drafter | 1 stream (short) | B-tree (9–11K) | 4 streams | 8 streams | 16 streams | 24–32 streams |
+| :--- | :---: | :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Strata` `--layer-split auto --batch 8` | 3 | `CNS` | `MTP`¹ | 173.5 | — | 560.6 | 829.5 | — | — |
+| `vLLM` 0.34.0 `PP2` W4A16 (8K ctx, 24 slots) | 2 | `CNS` | `MTP` | 170.2 | 227.2² | 539.7 | 854.9 | 1,423.7 | **1,697.4** (@24) |
+| `QEngine` 2.2.0 single card (`--devices 0`) | 1 | — | `DFlash2` | 508.6 | 470.7 | 764.2 | **1,004.1** | — | — |
+| `QEngine` 2.1.0 `TP2` (`0,1`) | 2 | `CNS` | `MTP`³ | 414.2 | 380.5 | — | 1,222.0 | 1,549.0 | — |
+| `QEngine` 2.2.0 `TP2` (`0,1`, host `D3`) | 2 | `CNS` | `DFlash2` | 557.6 | 504.4 | 846.1 | 1,206.8 | 1,514.6 | — |
+| **`QEngine` 2.2.0 `TP2` (`0,1`, BAR1 P2P)** | **2** | **`OK`** | **`DFlash2`** | **686.0** | **591.6** | **1,022.2** | **1,629.0** | **2,308.1** | — |
+| `QEngine` 2.1.0 `TP3` (`0,1,2`) | 3 | `CNS` | `MTP`³ | 458.7 | 400.0 | 935.1 | 1,313.5 | 1,611.0 | — |
+| `QEngine` 2.2.0 `TP3` (`0,1,2`) | 3 | `CNS` | `DFlash2` | 588.8 | 497.3 | 847.9 | 1,301.4 | 1,626.3 | — |
+| **`QEngine` 2.2.0 `TP3` (`0,1,2`, BAR1 P2P)** | **3** | **`OK`** | **`DFlash2`** | **734.6** | **571.8** | **1,063.8** | **1,889.7** | **2,610.3** | — |
+| **`QEngine` 2.2.0 `--replicas 3` (48 slots)** | **3** | — | **`DFlash2`** | 439.4⁴ | — | **1,053.2** | **1,666.9** | **2,320.8** | **3,026.8** (@24) · **3,425.6** (@32) |
 
-| Engine | Cards | Narrative (temp 0.6) | Code (temp 0.6) | Narrative (T=0) | Code (T=0) |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| `seppia` `seal2`, 512K | 1 | **240.35** | **402.67** | 251.34 | 414.40 |
-| `QEngine` TP3, 262K | 3 | **372.71** | **433.56** | 378.68 | 427.49 |
-
-Read that against the club's own single-card rows on their own rigs: QEngine `296.37 / 452.73` and `Strata` `206.81 / 242.77`.
-
-Three things fall out, and two of them are uncomfortable for the headline in the main README:
-
-1. **`565 tok/s` is a workload, not a ceiling.** On the club's narrative prompt the same card gives **240**, and on their code prompt **403**. Copy-heavy B-tree output is what the drafter loves; an 800-word essay is what it hates. Both numbers are true and neither is "the" speed.
-2. **Three cards do not beat one card on their code prompt.** Their single-card QEngine row (with `DFlash2`) reads **452.73**; our three-card TP3 (MTP only) reads **433.56**. More silicon loses to a better drafter. `DFlash2` in QEngine is fixed to the 27B's shapes (`src/dflash.cpp`: hidden 5120, taps 5/19/33/47/61), so Qwen4 cannot use it there at all.
-3. **Sampling costs 2.6–4.5 %**, not 10 %. Greedy is faster on both engines and both prompts, which matches the earlier A/B (482.7 vs 474.1 on seppia).
+<sub>¹ `Strata` silently falls back from `DFlash2` to `MTP` under `--layer-split`. ² `vLLM` B-tree (`227.2 tok/s`) was measured on `TP2` at 262K ctx. ³ Dec 10 `QEngine` runs omitted `FLASH_DFLASH_MODEL`, falling back to `MTP` drafts ([Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1)). ⁴ `400`-token batch probe single-stream wave; 1-card 600-token short-code probe is `508.6 tok/s`.</sub>
 
 ---
 
-## Why layer split collapses, precisely
+## Isolating the two levers: `DFlash2` vs `BAR1 P2P`
 
-| Cause | Effect |
-| :--- | :--- |
-| `DFlash2` does not start under `--layer-split` | `Strata` falls back to `MTP` silently; single stream 565 → 173 |
-| `--batch-groups` with `DFlash2` | does not start at all; batch lives on `MTP` |
-| `Strata` needs all three cards free at start | otherwise it silently runs on two and the numbers describe something else |
-| QEngine on PCIe without peer access | prefill exchanges are host-staged; measured +0.050 ms/token, +0.5 ms/step (host link 25.6 GB/s) |
-| QEngine cold start | up to 25 %: the first B-tree run of a fresh boot is not a number, the second one is |
+Enabling `RadixArk/Qwen4-35B-A3B-Dflash2` and enabling bare-metal PCIe BAR1 P2P move completely different parts of the stack, and their gains stack multiplicatively:
+
+1. **Enabling `DFlash2` without P2P (`CNS`)** raises single-stream decode by **+28 % to +35 %** (`TP2`: `414.2 → 557.6`, B-tree `380.5 → 504.4`; `TP3`: `458.7 → 588.8`, B-tree `400.0 → 497.3`), while 8–16 stream batch stays flat (`~1,207–1,626 tok/s`) because host-staged PCIe collectives (`~13.2 GB/s`) bottleneck multi-stream step time.
+2. **Enabling native BAR1 P2P (`OK`, `26.31–26.37 GB/s` unidirectional across both `PHB` `0↔1` and `NODE` `0/1↔2`)** cuts QEngine's measured decode collective time from `7.03 → 5.82 ms/step` on TP2 and `8.24 → 6.86 ms/step` on TP3 (`P2P SM stores` beat host memory in 4/4 calibration rounds). Single-stream jumps another **+23 % to +25 %** (**`686.0 tok/s` on TP2, `734.6 tok/s` on TP3**) and **16-stream TP aggregate jumps +52 % to +61 %** (**`2,308.1 tok/s` on TP2, `2,610.3 tok/s` on TP3**)!
+3. **Switching 3 cards from `TP3` to `--replicas 3`** (when requests fit inside 262K per card instead of needing TP3's shared 3.07M-token KV pool) eliminates inter-GPU collectives altogether while sharing a single 20.8 GB pinned host n-gram table across all three processes, scaling cleanly to **`3,026.8 tok/s` @24 and `3,425.6 tok/s` @32 streams** (`~111 tok/s` per agent, TTFT `0.10–0.55 s`, 0 errors) — **2.02×** the previous box record (`1,697.4` on vLLM PP2 8K), at full 262K context.
+
+Note why **TP2 beats TP3 on the 10.9K B-tree** (`591.6` vs `571.8 tok/s`) while **TP3 beats TP2 on short code and batch** (`734.6` vs `686.0`; `2,610.3` vs `2,308.1` @16): GPUs `0` and `1` sit under the same PCIe host bridge (`PHB`), whereas GPU `2` crosses AMD Milan's intra-socket `NODE` fabric (`co-run load tax 1.56` vs `1.37` on `PHB`), and `TP2` runs QEngine's `D3` hybrid context-parallel worker (`pp_prefill`).
+
+---
+
+## Cross-check on the canonical `club-3090` prompt set (Issue #1 verification)
+
+To compare directly against `@bpx03`'s published `QEngine` numbers (`607.7 tok/s` code, `396.3 tok/s` narrative on 2× RTX 3090 at `temp=0.6`) and the `club-3090` leaderboard, we ran `bench/club_probe.py` (3 warmups + 5 measured runs, 800-word narrative essay + quicksort implementation) across every layout:
+
+| Engine &amp; layout | Cards | P2P | Narrative (`temp=0.6` wall / dec) | Code (`temp=0.6` wall / dec) | Narrative (`T=0` wall / dec) | Code (`T=0` wall / dec) |
+| :--- | :---: | :---: | ---: | ---: | ---: | ---: |
+| `seppia` `main` (`d1d7b4f`), `seal2` 512K | 1 | — | 244.0 / 244.2 | 413.0 / 413.3 | 297.2 / 297.4 | 515.7 / 515.8 |
+| `QEngine` 2.2.0 + `DFlash2`, 262K | 1 | — | 293.5 / 296.1 | 436.5 / 443.2 | 294.4 / 296.7 | 452.7 / 459.7 |
+| `QEngine` 2.1.0 (`MTP` only), 262K | 3 | `CNS` | 372.7 / — | 433.6 / — | 378.7 / — | 427.5 / — |
+| `QEngine` 2.2.0 `TP2` + `DFlash2` | 2 | `CNS` | 332.0 / 335.6 | 472.7 / 483.0 | 337.7 / 341.4 | 488.2 / 497.9 |
+| **`QEngine` 2.2.0 `TP2` + `DFlash2`** | **2** | **`OK`** | **398.7 / 402.8** | **601.6 / 613.8** | **402.0 / 406.1** | **598.8 / 610.3** |
+| `QEngine` 2.2.0 `TP3` + `DFlash2` | 3 | `CNS` | 362.5 / 366.2 | 522.1 / 531.6 | 363.7 / 367.3 | 505.4 / 514.1 |
+| **`QEngine` 2.2.0 `TP3` + `DFlash2`** | **3** | **`OK`** | **422.2 / 426.1** | **625.7 / 636.9** | **431.0 / 435.0** | **626.0 / 636.7** |
+
+**Verdict on `@bpx03`'s published `396.3 / 607.7` TP2 claim:** **100 % reproduced** once `DFlash2` and BAR1 P2P are active (`398.7` wall / `402.8` decode on narrative, `601.6` wall / `613.8` decode on code — within 1 % of upstream on wall clock and slightly higher on pure decode; TP3 pushes further to `422.2 / 625.7` wall and `426.1 / 636.9` decode). Our earlier `414.2 / 458.7` figures were caused entirely by missing `<model_dir>/dflash2` (`MTP` fallback) plus stock `CNS` non-P2P driver modules.
+
+---
+
+## Bare-metal PCIe BAR1 P2P telemetry (`3× RTX 3090`, no NVLink)
+
+Measured with `owner_verify` (hardware peer kernel write + read + guard check across 16 MiB buffers, `delta=0`, `guard_errors=0` on all 6 pairs) and 256 MiB×20 `cudaMemcpyPeerAsync`:
+
+| Pair | PCIe topology | `nvidia-smi topo -p2p r/w` | `owner_verify` | Unidirectional `cudaMemcpyPeerAsync` |
+| :--- | :---: | :---: | :---: | ---: |
+| `GPU 0 ↔ GPU 1` | `PHB` (same host bridge) | `OK / OK` | `PASS / PASS` | **26.37 / 26.37 GB/s** |
+| `GPU 0 ↔ GPU 2` | `NODE` (intra-socket Milan) | `OK / OK` | `PASS / PASS` | **26.31 / 26.37 GB/s** |
+| `GPU 1 ↔ GPU 2` | `NODE` (intra-socket Milan) | `OK / OK` | `PASS / PASS` | **26.37 / 26.37 GB/s** |
+
+Permanent host stack (survives reboots and kernel updates):
+- BIOS Resizable BAR (`32 GiB` BAR1 per RTX 3090) + BMC ASPEED owning `boot_vga=1` (`boot_vga=0` on all three 3090s).
+- `gpu-unlock/2.0.0` DKMS (`gpu_unlock.targets=all iommu=pt` in `/etc/default/grub`, `softdep nvidia pre: gpu_unlock`).
+- `nvidia-open-p2p/580.196.07` DKMS (`NVIDIA/open-gpu-kernel-modules` + `aikitoria` `580-p2p` static-BAR1 patch, signed for Secure Boot / MOK and installed for `6.8.0-151-generic` and `6.8.0-155-generic`).
+- `nvidia-p2p-acs.service` clearing PCIe root-port ACS (`setpci -s <rp> ECAP_ACS+0x6.w=0000` on `80:01.1`, `80:03.1`, `c0:01.1`) and enabling `nvidia-smi -pm 1` at boot.
 
 ---
 
 ## Reproduce
 
 ```bash
-# tensor parallel on all three cards; refuses to start if any card is busy
-bash scripts/qe_tp3.sh
+# TP2 on GPUs 0,1 (DFlash2 + auto P2P/D3, 262K ctx: 686.0 short / 591.6 B-tree / 2,308.1 @16)
+bash scripts/qe_tp2.sh
 
-# measurements: short code, B-tree cold + warm, aggregate 4/8/16
+# TP3 on GPUs 0,1,2 (FLASH_PAR=tp, DFlash2 + BAR1 P2P, 3.07M KV pool: 734.6 short / 2,610.3 @16)
+bash scripts/qe_tp3.sh
 bash scripts/qe_tp3_run.sh
 
-# foreign prompt set (club-3090 canonical), on either endpoint
+# 3-card replicas sharing 20.8 GB pinned host n-gram table (3,026.8 @24 / 3,425.6 tok/s @32 at 262K ctx)
+bash scripts/qe_replicas3.sh
+
+# Canonical club-3090 cross-check (temp=0.6 + greedy T=0)
 python3 bench/club_probe.py http://127.0.0.1:8080 qwen4-35b-a3b-qengine
 
-# put the box back the way it was: seppia seal2/512K on GPU0, Strata 512K on GPU2
+# Restore daily services: seppia main cu135 seal2/512K on GPU0 (:8003), Strata 512K on GPU2 (:8095)
 bash scripts/restore-standard.sh
 ```
 
-`scripts/qe_tp3.sh` stops `seppia` and `Strata` first and exits `3` if any card still holds more than 800 MiB, because a split that quietly loses a card produces numbers that describe a two-card box.
-
----
-
-## Limits of this page
-
-| Limit | Detail |
-| :--- | :--- |
-| `DFlash2` on more than one card | not available for Qwen4 in QEngine (27B-shaped drafter); not available under a `Strata` split. Multi-card runs draft with `MTP` only |
-| peer access | none between any pair (`nvidia-smi topo -p2p` → `CNS`), so prefill crosses host memory; a P2P-patched driver would move prefill, probably not decode |
-| run count | single-stream cells are 3 runs (short) or 1 run (B-tree, cold + warm); aggregate is one wave per stream count |
-| context | 262 144 served; KV pool 2 985 984 tokens. 512K on three cards was not re-tested here |
-| quality | not re-measured in this configuration; the earlier 8-pack and refusal runs belong to their own rows |
-| HumanEval / vision | still not run |
-
-Raw artifacts: [`benchmarks/raw/logs/qe_tp3.txt`](../benchmarks/raw/logs/qe_tp3.txt), [`club_probe_qe_tp3.txt`](../benchmarks/raw/logs/club_probe_qe_tp3.txt), [`club_probe_seppia.json`](../benchmarks/raw/logs/club_probe_seppia.json), [`qe_tp3_startup.log`](../benchmarks/raw/logs/qe_tp3_startup.log).
+Raw artifacts:
+- BAR1 P2P & topology: [`logs/rig/rig-snapshot-2026-12-12-p2p.txt`](../logs/rig/rig-snapshot-2026-12-12-p2p.txt), [`p2p_owner_verify.txt`](../benchmarks/raw/logs/p2p_owner_verify.txt), [`p2p_bandwidth.txt`](../benchmarks/raw/logs/p2p_bandwidth.txt)
+- QEngine + DFlash2 (P2P): [`qe_tp2_p2p_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp2_p2p_dflash2_results.txt), [`qe_tp2_p2p_boot_lines.txt`](../benchmarks/raw/logs/qe_tp2_p2p_boot_lines.txt), [`club_probe_qe_tp2_p2p_dflash2.txt`](../benchmarks/raw/logs/club_probe_qe_tp2_p2p_dflash2.txt), [`qe_tp3_p2p_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp3_p2p_dflash2_results.txt), [`qe_tp3_p2p_boot_lines.txt`](../benchmarks/raw/logs/qe_tp3_p2p_boot_lines.txt), [`club_probe_qe_tp3_p2p_dflash2.txt`](../benchmarks/raw/logs/club_probe_qe_tp3_p2p_dflash2.txt)
+- QEngine + DFlash2 (1-card, no-P2P, replicas): [`qe_1gpu_dflash2_results.txt`](../benchmarks/raw/logs/qe_1gpu_dflash2_results.txt), [`qe_tp2_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp2_dflash2_results.txt), [`qe_tp3_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp3_dflash2_results.txt), [`qe_rep3_dflash2_results.txt`](../benchmarks/raw/logs/qe_rep3_dflash2_results.txt)
+- Earlier Dec 10 MTP-only baseline: [`qe_tp3.txt`](../benchmarks/raw/logs/qe_tp3.txt), [`qe_tp3_startup.log`](../benchmarks/raw/logs/qe_tp3_startup.log)

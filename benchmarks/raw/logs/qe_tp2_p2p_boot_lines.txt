@@ -1,0 +1,40 @@
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_DFLASH=1 FLASH_DFLASH_MODEL=/srv/models/weights/coding/dflash2-radix/model.safetensors QE_COMM_CACHE=refresh
+[qflash] 2 cards: TP2 decode + context-parallel prefill of long prompts (D3; FLASH_PAR=tp: plain TP2)
+[comm] topology: numa -1,-1 (1 node), PCIe x16,x16, P2P rank 0-1:0
+[comm] link GPU0: trained 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe) after 5 ms of copies
+[comm] link GPU1: trained 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe) after 5 ms of copies
+[comm] P2P data check: SM loads, SM stores and copy engine ok on every pair (4 x 16 MB probe rounds + 52 MB of the comm buffers per pair and transport, 32 ms)
+[comm] co-run tax: median of 5 runs (212 ms), spread min-max store/load/ce: 0->1 15.06-15.81/1.38-1.42/1.01-1.02, 1->0 12.97-13.30/1.37-1.42/1.01-1.03
+[comm] probe GB/s (SM store / SM load by receiver / copy engine / host-staged; tax = local compute slowdown store/load/ce, median): 0->1 26.3/26.5/26.3/13.2 (tax 15.36/1.40/1.02), 1->0 26.3/26.6/26.3/13.2 (tax 13.10/1.39/1.02)
+[comm] decode collectives: auto, measured on real decode steps at the end of the start-up (P2P SM stores vs pinned host memory; that measurement picks the path, until then P2P, the rule's guess: the prefill rule keeps P2P: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[comm] prefill transfers: P2P SM loads / stores, pairs 1<-0:pull 0<-1:pull (FLASH_COMM=auto, auto: P2P tax 1.40 (median of 5 runs, 1.38-1.42; cap 1.30, 1 NUMA node cap 1.90 on a narrow link, severe 3.00, 1 NUMA node, narrowest link x16), CE tax 1.02, P2P 26 CE 26 host 13 GB/s: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[qflash] parallel mode: pp_prefill (auto; 2-card default: D3 (FLASH_PAR=tp: plain TP2)); probe: 2 cards, peer access yes, TP prefill exchanges P2P, decode collectives timed at the end of the start-up, host link 25.9 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.57 s / B 2.23 s, c=1 TP 4.07 s (205 tok/s) / B 6.50 s (120 tok/s), c=4 TP 3.23 s (308 tok/s) / B 3.99 s (291 tok/s), c=8 TP 2.71 s (446 tok/s) / B 3.78 s (330 tok/s)
+[qflash] CP hybrid: GPU0 keeps 4.50 GB for its context-parallel worker while the TP rank loads
+[qflash] CP hybrid: GPU1 keeps 4.50 GB for its context-parallel worker while the TP rank loads
+[flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+[flash] DFlash2 drafter: 0.27 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 32768 rows
+[flash] GPU0 KV pool (2+ cards: sized from the VRAM left after full expert residency): 815 periods = 834560 tokens (context 262144), 5.07 GB
+[flash] GPU0 KV pool: the prefill-stage band (178 MB per array of 204 MB) replaces the big-batch tails (16 MB): prefill batches of 6144 rows
+[flash] GPU0 KV pool: 4.11 GB of the K / V arrays lendable to the prefill stage (178 MB per array, from 13 % of the pool's rows up)
+[flash] GPU1 KV pool (2+ cards: sized from the VRAM left after full expert residency): 815 periods = 834560 tokens (context 262144), 5.07 GB
+[flash] GPU1 KV pool: the prefill-stage band (178 MB per array of 204 MB) replaces the big-batch tails (16 MB): prefill batches of 6144 rows
+[flash] GPU1 KV pool: 4.11 GB of the K / V arrays lendable to the prefill stage (178 MB per array, from 13 % of the pool's rows up)
+[qflash] 16 sequence slots over a pool of 815 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[qflash] CP hybrid: GPU0 fit: 6.29 GB free after the TP rank's load, 4.50 GB needed (band in the KV pool)
+[qflash] CP hybrid: GPU1 fit: 6.29 GB free after the TP rank's load, 4.50 GB needed (band in the KV pool)
+[flash] D3: the C worker on GPU0 runs on 66 of 82 SMs while TP ranks decode, 16 kept for them (FLASH_CP_SMRES=16)
+[qflash] archive pool: a 128 MB slab registration took 0.83 s (MemAvailable 464.7 GB, no host memory pressure): pinning goes on
+[flash] GPU0 stage expert views (TP rank 0): 40 layers, staged cold groups per layer <= 488 (0.00 GB from host, 7.92 GB from peer VRAM, 0.39 GB resident copies), staging ring 2 x 488 groups
+[flash] GPU0 prefill staging ring: 2 x 488 groups (396 MB, own memory, 1 + 1 copies per layer pair; 0 of them per half in the extension (own memory))
+[flash] D3: the C worker on GPU1 runs on 66 of 82 SMs while TP ranks decode, 16 kept for them (FLASH_CP_SMRES=16)
+[flash] GPU1 stage expert views (TP rank 1): 40 layers, staged cold groups per layer <= 489 (0.00 GB from host, 7.93 GB from peer VRAM, 0.37 GB resident copies), staging ring 2 x 489 groups
+[flash] GPU1 prefill staging ring: 2 x 489 groups (397 MB, own memory, 1 + 1 copies per layer pair; 0 of them per half in the extension (own memory))
+[flash] GPU0 context-parallel band: fixed buffers 1156 MB at the top, the K / V scratch per prompt below; idle TP pool up to 74 % of the K / V arrays
+[flash] GPU1 context-parallel band: fixed buffers 1158 MB at the top, the K / V scratch per prompt below; idle TP pool up to 74 % of the K / V arrays
+[qflash] CP hybrid: D3 checkpoints on (FLASH_CP_CKPT; state copy 63 MB per card, in the C worker's memory)
+[qflash] CP hybrid: context-parallel prefill on GPU0 + GPU1 (C workers 5.01 / 5.00 GB), prompts with >= 6144 uncached tokens (FLASH_CP_MIN_TOKENS), >= 4097 while another conversation decodes (FLASH_CP_MIN_TOKENS_BUSY)
+[flash] prefill: sequence-parallel HC
+[comm] decode collectives (QE_DECODE_COMM=auto, real decode steps, median of 4 interleaved rounds of 12): single sequence: P2P SM stores (P2P 5.82, host memory 7.03 ms/step, host faster in 0/4); batched (4 sequences): P2P SM stores (P2P 7.81, host memory 9.11 ms/step, host faster in 0/4); calibration 3831 ms
+[qflash] parallel mode pp_prefill, decode collectives: single sequence P2P SM stores, batched P2P SM stores
+context: requested 262144 tokens, KV pool 834560 tokens, served 262144 tokens per conversation
+engine parallel mode: pp_prefill (auto; 2-card default: D3 (FLASH_PAR=tp: plain TP2))

@@ -1,0 +1,16 @@
+--- owner_verify --local ---
+PASS writer=0 owner=0 writer_matches=256 owner_kernel_matches=256 guard_errors=0 found_count=1 found_byte=0x800000 expected_byte=0x800000 delta=0
+PASS writer=1 owner=1 writer_matches=256 owner_kernel_matches=256 guard_errors=0 found_count=1 found_byte=0x800000 expected_byte=0x800000 delta=0
+PASS writer=2 owner=2 writer_matches=256 owner_kernel_matches=256 guard_errors=0 found_count=1 found_byte=0x800000 expected_byte=0x800000 delta=0
+--- owner_verify --peer 0 1 ---
+PASS writer=0 owner=1 writer_matches=256 owner_kernel_matches=256 guard_errors=0 found_count=1 found_byte=0x800000 expected_byte=0x800000 delta=0
+--- owner_verify --peer 1 0 ---
+PASS writer=1 owner=0 writer_matches=256 owner_kernel_matches=256 guard_errors=0 found_count=1 found_byte=0x800000 expected_byte=0x800000 delta=0
+--- owner_verify --peer 0 2 ---
+PASS writer=0 owner=2 writer_matches=256 owner_kernel_matches=256 guard_errors=0 found_count=1 found_byte=0x800000 expected_byte=0x800000 delta=0
+--- owner_verify --peer 2 0 ---
+PASS writer=2 owner=0 writer_matches=256 owner_kernel_matches=256 guard_errors=0 found_count=1 found_byte=0x800000 expected_byte=0x800000 delta=0
+--- owner_verify --peer 1 2 ---
+PASS writer=1 owner=2 writer_matches=256 owner_kernel_matches=256 guard_errors=0 found_count=1 found_byte=0x800000 expected_byte=0x800000 delta=0
+--- owner_verify --peer 2 1 ---
+PASS writer=2 owner=1 writer_matches=256 owner_kernel_matches=256 guard_errors=0 found_count=1 found_byte=0x800000 expected_byte=0x800000 delta=0

@@ -86,8 +86,9 @@ class Workspace:
         return out
 
     def resolve(self, rel: str) -> Path:
-        target = (self.workdir / rel).resolve()
-        if not str(target).startswith(str(self.workdir.resolve())):
+        root = self.workdir.resolve()
+        target = (root / rel).resolve()
+        if not target.is_relative_to(root):
             raise ValueError(f"path escapes workspace: {rel}")
         return target
 
@@ -212,14 +213,18 @@ def run_task(task: dict, base: str, model: str, max_iters: int, label: str) -> d
     prompt_tokens = completion_tokens = 0
     decode_samples, errors = [], []
     last_result = None
+    last_ttft_ms = None
     finished = False
+    steps_run = 0
 
     for step in range(max_iters):
+        steps_run = step + 1
         try:
             reply = chat(base, model, messages, task.get("max_tokens", 1600), timeout=300)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{type(exc).__name__}: {str(exc)[:160]}")
             break
+        last_ttft_ms = reply["ttft_ms"]
         completion_tokens += reply["completion_tokens"] or 0
         prompt_tokens += reply["prompt_tokens"] or 0
         if reply["decode_tps"]:
@@ -278,7 +283,7 @@ def run_task(task: dict, base: str, model: str, max_iters: int, label: str) -> d
         "success": bool(last_result and last_result["passed"]),
         "finished_by_agent": finished,
         "e2e_s": round(e2e, 2),
-        "steps": step + 1,
+        "steps": steps_run,
         "tool_calls": tool_calls,
         "test_runs": test_runs,
         "failed_test_runs": failed_test_runs,
@@ -287,7 +292,7 @@ def run_task(task: dict, base: str, model: str, max_iters: int, label: str) -> d
         "tokens_per_s_e2e": round(completion_tokens / e2e, 2) if e2e else None,
         "decode_tps_avg": round(sum(decode_samples) / len(decode_samples), 2) if decode_samples else None,
         "decode_tps_min": min(decode_samples) if decode_samples else None,
-        "ttft_ms_last": reply["ttft_ms"] if parse_reply else None,
+        "ttft_ms_last": last_ttft_ms,
         "cost_usd": None,
         "errors": errors,
         "grader_output": (last_result or {}).get("output", "")[-400:],

@@ -1,0 +1,39 @@
+endpoint http://127.0.0.1:8080  model qwen4-35b-a3b-qengine
+warmups 3  measured 5
+
+club temp=0.6  narrative  out= 1000.0 wall_tps=  422.2 decode_tps=  426.1 fastest_wall=  2.33s
+club temp=0.6  code       out=  800.0 wall_tps=  625.7 decode_tps=  636.9 fastest_wall=  1.23s
+lab greedy T=0 narrative  out= 1000.0 wall_tps=  431.0 decode_tps=  435.0 fastest_wall=  2.32s
+lab greedy T=0 code       out=  800.0 wall_tps=  626.0 decode_tps=  636.7 fastest_wall=  1.28s
+
+json:
+[
+  {
+    "sampler": "club temp=0.6",
+    "prompt": "narrative",
+    "completion_tokens": 1000.0,
+    "wall_tps": 422.19,
+    "decode_tps": 426.1
+  },
+  {
+    "sampler": "club temp=0.6",
+    "prompt": "code",
+    "completion_tokens": 800.0,
+    "wall_tps": 625.69,
+    "decode_tps": 636.9
+  },
+  {
+    "sampler": "lab greedy T=0",
+    "prompt": "narrative",
+    "completion_tokens": 1000.0,
+    "wall_tps": 431.0,
+    "decode_tps": 435.02
+  },
+  {
+    "sampler": "lab greedy T=0",
+    "prompt": "code",
+    "completion_tokens": 800.0,
+    "wall_tps": 625.96,
+    "decode_tps": 636.69
+  }
+]

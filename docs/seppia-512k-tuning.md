@@ -4,7 +4,7 @@ Measured 10 December 2026 on GPU1 of the 3× 3090 box, while the production sepp
 
 The result is short and it is not what the flags suggested.
 
-**Read the Δ column, not the absolute value.** The absolute figures on this page are the v0.6.4 `cu134` runs 2-5 mean (**640.9** short code, **475.4** B-tree). The headline in the README and in [`benchmarks/results.json`](../benchmarks/results.json) is the later steady-state pair on the same build, **644.6 / 477.5**; the two differ by under 1 %.
+**Read the Δ column, not the absolute value.** The initial Dec 10 sweep tables below use the v0.6.4 `cu134` runs 2-5 mean (**640.9** short code, **475.4** B-tree; later `2582038` steady state read **644.6 / 477.5**). Rebuilding `seppia` `main` **`d1d7b4f`** on 12 December 2026 (CUDA 13.5, `l2_hints: true`, fused `qwen4` RMSNorm/QKV/router/engram kernels `#141/#143/#145/#146`) pushed the exact same 512K `seal2` profile to **680.0 tok/s** short code (**+5.5 %**) and **481.7 tok/s** B-tree (**297.2 tok/s** greedy narrative), and **691.2 tok/s** (`692.1` peak) on `int8` 262K.
 
 ---
 
@@ -91,7 +91,7 @@ Binary: v0.6.4 `cu134` (`l2_hints: true`). No `--profile`, no `--draft-tokens`, 
 | Refusals on stock weights | the 0/10 refusal result belongs to `Unbound`. Re-run `refusal_probe` before switching production |
 | `--drafter hybrid` + `--suffix-corpus` | untouched. Suffix drafting is the lever aimed at prose (205–230), not at short code, and prose was not the metric here |
 | Cold-start discount | the first short-code run of every boot reads ~1.5 % low (631.8 vs 640+). Steady-state numbers above exclude it |
-| Production switch | not done. GPU0 still serves `Unbound`; this page documents the faster config, it does not install it |
+| Production switch | **Done (10–12 Dec 2026).** GPU0 `:8003` now runs `seppia` `main` (`d1d7b4f`, CUDA 13.5 `l2_hints: true`) on stock `UD-IQ4_XS` + `seal2` 512K (`680.0 tok/s` short code, `20,073 MiB = 19.6 GiB` VRAM) |
 
 Artifacts: [`benchmarks/raw/logs/seppia_sweep_512k.txt`](../benchmarks/raw/logs/seppia_sweep_512k.txt), [`seppia_ideal_cu134.txt`](../benchmarks/raw/logs/seppia_ideal_cu134.txt), [`seppia_ideal_cu128.txt`](../benchmarks/raw/logs/seppia_ideal_cu128.txt).
 
@@ -159,6 +159,6 @@ Two things to take from that table:
 - **Better KV fidelity does not buy acceptance.** 6-bit `k8v4` accepts *less* than 2-bit `seal2` (1.14 vs 1.20). The collapse is the drafter meeting long context, not the cache lying to it. `seal2` stays the right choice at 512K.
 - **Speculation still pays even at 1.2 acceptance**: 203 against 146 with no drafter (+39 %). And `--drafter mtp` is unusable on this pair - acceptance 0.01, slower than plain decode. Any guide that says "drop DFlash2 for MTP at depth" is wrong for this checkpoint.
 
-Depth at 1M is still only measured on `Unbound` (540 short / 439.7 B-tree / 166 at 1M depth), and on a build without the QSA radix-select barrier fix that landed after v0.6.4 for exactly this regime (>192K on a 3090). Re-measuring 1M on stock weights with that fix is the next open item.
+1M on stock weights + `seal2` was subsequently verified on 10 December 2026 ([`stock-1m.txt`](../benchmarks/raw/logs/stock-1m.txt)): **636.0 tok/s** short code, **474.2 tok/s** B-tree, and **974 063** tokens prefilled at **3 828 tok/s** with **136 tok/s** decode, **2/2** needles recalled, and **23 366 MiB** (`22.8 GiB`) peak VRAM — confirming that a 1M window alone costs ~1 % of short-prompt speed and only actual depth slows decode.
 
-Artifacts: [`depth-realtext-490k.txt`](../benchmarks/raw/logs/depth-realtext-490k.txt), [`depth-kv-formats-100k.txt`](../benchmarks/raw/logs/depth-kv-formats-100k.txt), [`bench/realdepth_probe.py`](../bench/realdepth_probe.py).
+Artifacts: [`depth-realtext-490k.txt`](../benchmarks/raw/logs/depth-realtext-490k.txt), [`depth-kv-formats-100k.txt`](../benchmarks/raw/logs/depth-kv-formats-100k.txt), [`stock-1m.txt`](../benchmarks/raw/logs/stock-1m.txt), [`seppia_main1212_seal2_512k_results.txt`](../benchmarks/raw/logs/seppia_main1212_seal2_512k_results.txt), [`seppia_main1212_int8_262k_results.txt`](../benchmarks/raw/logs/seppia_main1212_int8_262k_results.txt), [`bench/realdepth_probe.py`](../bench/realdepth_probe.py).

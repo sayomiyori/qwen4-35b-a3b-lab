@@ -1,0 +1,12 @@
+--- warmup short ---
+seppia-int8-warm прогон 1: 668.6 tok/s (600 ток. за 1.2с)
+seppia-int8-warm прогон 2: 690.5 tok/s (600 ток. за 0.9с)
+seppia-int8-warm прогон 3: 690.6 tok/s (600 ток. за 0.9с)
+ИТОГ seppia-int8-warm: средний декод 683.2 tok/s (мин 668.6 / макс 690.6)
+--- measured short (3 runs) ---
+seppia-int8-262k прогон 1: 692.1 tok/s (600 ток. за 0.9с)
+seppia-int8-262k прогон 2: 690.9 tok/s (600 ток. за 0.9с)
+seppia-int8-262k прогон 3: 690.6 tok/s (600 ток. за 0.9с)
+ИТОГ seppia-int8-262k: средний декод 691.2 tok/s (мин 690.6 / макс 692.1)
+--- B-tree ---
+seppia-int8-btree: prompt=184 out=10953 | ttft=0.08с | декод 531.2 tok/s | компилируется=False | классов 10

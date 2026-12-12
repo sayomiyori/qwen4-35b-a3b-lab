@@ -4,12 +4,13 @@ Every engine I actually ran on this box, in the order it earned its place. Links
 
 | Engine | Upstream | Version used | Verified | License | Role here |
 |---|---|---|---|---|---|
-| seppia | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) | **v0.6.3**, `sm_86` binary release (CUDA 12.8 build) | 2026-12-09 | see repo | single-stream leader |
-| Strata (fork) | [alesha-pro/Strata](https://github.com/alesha-pro/Strata) | commit **`ead3842d1a8f8020e54ddaa24da26d77bce071ca`** (2026-12-07), `sm_86` build | 2026-12-09 | MIT (fork of MIT) | batch / multi-card leader |
+| seppia | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) | **`main` `d1d7b4f`** (`sm_86`, CUDA 13.5 `l2_hints=ON`), plus `v0.6.4` / `v0.6.3` | 2026-12-12 | BUSL-1.1 | 1-GPU single-stream &amp; 512K–1M leader (**691.2 / 680.0 tok/s**) |
+| QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | **2.2.0** (`ad5e020`, CUDA 13.5) &amp; 2.1.0 (`7793da1`) | 2026-12-12 | see repo | multi-GPU TP2/TP3 &amp; 3-replica leader (**734.6** solo TP3, **3,425.6** @32) |
+| Strata (fork) | [alesha-pro/Strata](https://github.com/alesha-pro/Strata) | commit **`ead3842d1a8f8020e54ddaa24da26d77bce071ca`** (2026-12-07), `sm_86` build | 2026-12-09 | MIT (fork of MIT) | uncensored GGUF 512K &amp; 3-card layer split (`829.5` @8) |
 | Strata (upstream) | [Niko1221/Strata](https://github.com/Niko1221/Strata) | 0.2.28 / Control 0.1.75.1 | 2026-12-08 | MIT | base of the fork above |
-| llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | **b13004** | 2026-12-09 | MIT | fallback and reference |
-| Maya | [mw00/project-maya](https://github.com/mw00/project-maya) | **v1.2.8** (`maya-qwen4moe`), HEAD `78a5659` | 2026-12-09 | repo licenses, see `LICENSES.md` | tested, not adopted |
-| vLLM | [vllm-project/vllm](https://github.com/vllm-project/vllm) | **0.34.0**, torch 2.14.0+cu130 | 2026-12-09 | Apache-2.0 | aggregate-throughput leader on 2 cards |
+| llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | **b13004** | 2026-12-09 | MIT | fallback and reference (`213 tok/s` `MTP n=4`) |
+| Maya | [mw00/project-maya](https://github.com/mw00/project-maya) | **v1.2.8** (`maya-qwen4moe`), HEAD `78a5659` | 2026-12-09 | repo licenses, see `LICENSES.md` | tested, not adopted (`155 tok/s`) |
+| vLLM | [vllm-project/vllm](https://github.com/vllm-project/vllm) | **0.34.0**, torch 2.14.0+cu130 | 2026-12-09 | Apache-2.0 | 2-card W4A16 PP2 reference (`1,697.4` @24, 8K ctx) |
 
 "Verified" is the date the version was read off the running binary or checkout on the benchmarking host, not the release date. Where an engine was not built from a git checkout (seppia ships a binary), the version string is all there is — pin the release tarball, not `main`, or you will not reproduce these numbers later.
 
@@ -23,15 +24,15 @@ Bare-metal C++20/CUDA engine, single binary, sm_86 build. Its edge is the block 
 
 | Feature | Flag | What it did here |
 |---|---|---|
-| DFlash2 block drafter | `--drafter dflash2 --drafter-path ./dflash2-radix` | the reason long code runs at 507.6 |
-| Int8 KV | `--quant kv=int8` | 512K context inside 20.6 GiB |
-| Host-side table | `--embed-host` | keeps the n-gram table out of VRAM |
-| SealKV (2-bit) | `--quant kv=seal2` | needed for 1M; on sm_86 it crashes in generation |
-| Native MTP | `--drafter mtp` | zero extra download, slightly slower than DFlash2 here |
+| DFlash2 block drafter | `--drafter dflash2 --drafter-path ./dflash2-radix` | **691.2** short (`int8` 262K), **680.0** short / **481.7** B-tree (`seal2` 512K) |
+| Int8 KV | `--quant kv=int8` | fastest 262K short-code profile; 512K fits in `20.6 GiB`, **crashes at 1M** (`qsa_indexer.cu:1409`) |
+| Host-side table | `--embed-host` | keeps the 20B n-gram table out of VRAM |
+| SealKV (2-bit) | `--quant kv=seal2` | **stable at 512K (`19.6–21.2 GiB`) and 1M** (`974K` stock `136 tok/s`, `22.8 GiB`, 2/2 needles) |
+| Native MTP | `--drafter mtp` | zero extra download, slower on short code and collapses (`0.01` accept) at 100K depth |
 
-Measured: **565** short code, **507.6** long code, **541.2** on stock UD-IQ4_XS, prefill **7 688** at 100K, decode **185** at 100K, **177** at 487K, prefix-cache TTFT **0.00 s** on a repeated 5 098-token prompt.
+Measured on `main` `d1d7b4f` (CUDA 13.5, `l2_hints: true`): **691.2** short code (`int8` 262K, stock `UD-IQ4_XS`), **680.0** short code and **481.7** B-tree (`seal2` 512K, stock `UD-IQ4_XS`), **297.2** greedy narrative (`244.0` @`temp=0.6`). Earlier `v0.6.3` / `v0.6.4` runs: **565 / 507.6** on `Unbound IQ4_XS`, **541.2** B-tree on stock `int8` 262K, prefill **7 688** at 100K (`int8`), real-text decode **246** at 132K and **231** at 484K (`seal2`), **136** at 974K (1M `seal2`, 2/2 needles), prefix-cache TTFT **0.00 s** on a repeated 5 098-token prompt.
 
-Known limits on this box: 1M context crashes the GPU (`cudaErrorIllegalAddress`, recovered by `nvidia-smi -r -i 2`), no batch slots — it serialises concurrent requests (4 streams gave the same aggregate as 1).
+Known limits on this box: **1M on `int8` KV** crashes during generation (`qsa_indexer.cu:1409`, recovered via `nvidia-smi -r`; use `seal2` for 1M), and `seppia` has **no batch slots** — it serialises concurrent requests (use `QEngine` for 1-card or 3-card concurrency).
 
 ---
 
@@ -138,19 +139,27 @@ Aggregate ceiling is around **1,700 tok/s**; at 48 slots it does not grow (1,687
 
 ---
 
-## QEngine (measured, tensor parallel)
+## QEngine 2.2.0 (single-GPU, tensor parallel, and 3-replica fleet)
 
-Built from `7793da1` (QEngine 2.1.0) against CUDA 13.5, checkpoint `bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine`. This is the only engine here that keeps drafts while running across several cards, so it is what the 3-card topology question was settled with.
+**Link:** https://github.com/bpx03/QEngine · **build:** 2.2.0 (`ad5e020`, CUDA 13.5), checkpoint `bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine` (`A-KF`) + `RadixArk/Qwen4-35B-A3B-Dflash2` (`FLASH_DFLASH_MODEL=.../model.safetensors`).
 
-| Layout | Short code | B-tree (11.3K out) | Aggregate @8 | Aggregate @16 |
-| :--- | ---: | ---: | ---: | ---: |
-| TP2, cards 0+1, 262K | 414.2 | 380.5 | 1 222 | 1 533–1 549 |
-| **TP3, cards 0+1+2, 262K** | **458.7** | **400.0** | **1 313.5** | **1 611.0** |
+Unlike our initial Dec 10 run (which omitted `<model_dir>/dflash2` and fell back to `MTP` without PCIe P2P; see [Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1)), Qwen4-35B-A3B has its own native `DFlash2` drafter in `src/flash/flash_dfl.cuh` (`[flash] DFlash2 drafter: 0.27 GB per card`) across **1 card, TP2, TP3, and `--replicas 3`**:
 
-- **`607.7 code` does not reproduce**: best here is 458.7 on three cards, 1.3× lower.
-- **`DFlash2` is not usable for this model in QEngine** — the drafter in `src/dflash.cpp` is fixed to the 27B's shapes (hidden 5120, taps 5/19/33/47/61). Qwen4 drafts with `MTP` + prompt lookup only, which is exactly why the club's single-card `DFlash2` row (452.73) still edges out our three-card TP3 (433.56) on their prompt.
-- **Cold start costs up to 25 %**: the first B-tree run of a fresh boot is not a number; the second one is.
-- Full page, including the layer-split comparison: [`multi-card-3x3090.md`](multi-card-3x3090.md).
+| Layout (`A-KF` + `DFlash2`, 262K ctx) | P2P | Short code | B-tree (9–11K) | `club` code (`temp=0.6`) | Aggregate `@8` | Aggregate `@16` | Aggregate `@32` |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1× 3090 (`--devices 0`) | — | 508.6 | 470.7 | 436.5 | **1 004.1** | — | — |
+| TP2 (`0,1`, host `D3`) | `CNS` | 557.6 | 504.4 | 472.7 | 1 206.8 | 1 514.6 | — |
+| **TP2 (`0,1`, BAR1 P2P)** | **`OK`** | **686.0** | **591.6** | **601.6** (`613.8` dec) | **1 629.0** | **2 308.1** | — |
+| TP3 (`0,1,2`, `FLASH_PAR=tp`) | `CNS` | 588.8 | 497.3 | 522.1 | 1 301.4 | 1 626.3 | — |
+| **TP3 (`0,1,2`, BAR1 P2P)** | **`OK`** | **734.6** | **571.8** | **625.7** (`636.9` dec) | **1 889.7** | **2 610.3** | — |
+| **`--replicas 3` (48 dynamic slots)** | — | 439.4¹ | — | — | **1 666.9** | **2 320.8** | **3 425.6** (`3 026.8` @24) |
+
+<sub>¹ 400-token batch wave at 1 stream.</sub>
+
+- **Upstream `607.7 code / 396.3 narrative` TP2 claim reproduces cleanly** once `DFlash2` and BAR1 P2P (`26.37 GB/s`) are active: **601.6 tok/s wall (613.8 decode)** on `club-3090` `temp=0.6` code and **398.7 wall (402.8 decode)** on narrative.
+- **Fastest single-stream AND fastest fleet engine on 2–3 cards**: TP3 + BAR1 P2P reaches **734.6 tok/s** single-stream short code (`571.8` B-tree, `2,610.3` @16 over a 3.07M-token shared KV pool), TP2 + BAR1 P2P reaches **591.6 tok/s** on the 10.9K B-tree, and `--replicas 3` reaches **3,425.6 tok/s** over 32 concurrent 262K streams while sharing one 20.8 GB pinned host n-gram table.
+- **Even on 1× 3090**, QEngine reaches **1,004.1 tok/s** over 8 concurrent 262K streams, beating 3-card `Strata` layer split (`829.5`).
+- Full breakdown: [`multi-card-3x3090.md`](multi-card-3x3090.md).
 
 ---
 

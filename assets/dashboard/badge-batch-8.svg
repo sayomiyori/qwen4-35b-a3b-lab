@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="340" height="148" viewBox="0 0 340 148" role="img" aria-label="1,314 tok/s aggregate over 8 agents, about 164 tok/s each">
-  <title>8-agent aggregate throughput</title>
-  <desc>3× 3090 · QEngine TP3 · about 164 per agent. aggregate = all streams ÷ one wall clock</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="140" viewBox="0 0 340 140" role="img" aria-label="3,425.6 tok/s aggregate over 32 streams on QEngine 3 replicas at 262K; 2,610.3 at 16 streams on TP3 P2P">
+  <title>3-GPU aggregate throughput (@32)</title>
+  <desc>QEngine 2.2 --replicas 3 + DFlash2 · 262K/card · Shared 3.1M pool (TP3 P2P): 1,890 @8 · 2,610 @16</desc>
   <style>
-    .s { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .s { font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
     .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
   </style>
-  <rect width="340" height="148" rx="14" fill="#121417" stroke="#262A30" stroke-width="1"/>
-  <rect x="20" y="22" width="3" height="110" rx="1.5" fill="#D6403A"/>
-  <text x="40" y="72" class="m" font-size="42" font-weight="700" letter-spacing="-1.5" fill="#F4F6F8">1,314<tspan class="m" font-size="15" font-weight="500" letter-spacing="0" dx="7" fill="#9AA1AB">tok/s</tspan></text>
-  <text x="40" y="98" class="s" font-size="13" font-weight="600" fill="#F4F6F8">8-agent aggregate throughput</text>
-  <text x="40" y="118" class="m" font-size="10.2" fill="#9AA1AB">3× 3090 · QEngine TP3 · about 164 per agent</text>
-  <text x="40" y="133" class="m" font-size="9.6" fill="#6B7280">aggregate = all streams ÷ one wall clock</text>
+  <rect width="340" height="140" rx="8" fill="#0D0A0B"/>
+  <rect x="0.5" y="0.5" width="339" height="139" rx="7.5" fill="none" stroke="#462329" stroke-width="1"/>
+  <rect x="18" y="20" width="3" height="100" rx="1.5" fill="#DC2626"/>
+  <text x="36" y="64" class="m" font-size="38" font-weight="600" letter-spacing="-1" fill="#F4EEEC">3,426<tspan class="m" font-size="14" font-weight="400" letter-spacing="0" dx="7" fill="#8E7D81">tok/s</tspan></text>
+  <text x="36" y="90" class="s" font-size="13" font-weight="600" fill="#F4EEEC">3-GPU aggregate throughput (@32)</text>
+  <text x="36" y="110" class="m" font-size="10.2" fill="#C6B8BB">QEngine 2.2 --replicas 3 + DFlash2 · 262K/card</text>
+  <text x="36" y="125" class="m" font-size="9.6" fill="#68585C">Shared 3.1M pool (TP3 P2P): 1,890 @8 · 2,610 @16</text>
 </svg>

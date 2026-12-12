@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="340" height="148" viewBox="0 0 340 148" role="img" aria-label="477 tok/s single-GPU long code decode">
-  <title>Single-GPU long code</title>
-  <desc>B-tree task · 8,946 tokens out. 1× RTX 3090 · seal2 512K · uncensored set gives 507.6</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="140" viewBox="0 0 340 140" role="img" aria-label="591.6 tok/s B-tree long code on QEngine TP2 P2P; 541.2 int8 and 481.7 seal2 512K on 1x 3090 seppia">
+  <title>10.9K B-tree long-code decode</title>
+  <desc>QEngine 2.2 TP2 BAR1 P2P · compiles (10 classes) · 1× 3090: 541.2 int8 / 507.6 Unbound / 481.7 seal2</desc>
   <style>
-    .s { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .s { font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
     .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
   </style>
-  <rect width="340" height="148" rx="14" fill="#121417" stroke="#262A30" stroke-width="1"/>
-  <rect x="20" y="22" width="3" height="110" rx="1.5" fill="#D6403A"/>
-  <text x="40" y="72" class="m" font-size="42" font-weight="700" letter-spacing="-1.5" fill="#F4F6F8">477<tspan class="m" font-size="15" font-weight="500" letter-spacing="0" dx="7" fill="#9AA1AB">tok/s</tspan></text>
-  <text x="40" y="98" class="s" font-size="13" font-weight="600" fill="#F4F6F8">Single-GPU long code</text>
-  <text x="40" y="118" class="m" font-size="10.2" fill="#9AA1AB">B-tree task · 8,946 tokens out</text>
-  <text x="40" y="133" class="m" font-size="9.6" fill="#6B7280">1× RTX 3090 · seal2 512K · uncensored set gives 507.6</text>
+  <rect width="340" height="140" rx="8" fill="#0D0A0B"/>
+  <rect x="0.5" y="0.5" width="339" height="139" rx="7.5" fill="none" stroke="#2C1F23" stroke-width="1"/>
+  <rect x="18" y="20" width="3" height="100" rx="1.5" fill="#6E3B41"/>
+  <text x="36" y="64" class="m" font-size="38" font-weight="600" letter-spacing="-1" fill="#F4EEEC">592<tspan class="m" font-size="14" font-weight="400" letter-spacing="0" dx="7" fill="#8E7D81">tok/s</tspan></text>
+  <text x="36" y="90" class="s" font-size="13" font-weight="600" fill="#F4EEEC">10.9K B-tree long-code decode</text>
+  <text x="36" y="110" class="m" font-size="10.2" fill="#C6B8BB">QEngine 2.2 TP2 BAR1 P2P · compiles (10 classes)</text>
+  <text x="36" y="125" class="m" font-size="9.6" fill="#68585C">1× 3090: 541.2 int8 / 507.6 Unbound / 481.7 seal2</text>
 </svg>

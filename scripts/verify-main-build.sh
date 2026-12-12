@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Проверка новой дефолтной сборки (main + фикс #94): скорость и глубина.
 set -uo pipefail
+BENCH="$(cd "$(dirname "${BASH_SOURCE[0]}")/../bench" && pwd)"
 EP=http://127.0.0.1:8003
 M=qwen4-35b-a3b
 OUT=/tmp/verify_main.txt
@@ -12,17 +13,17 @@ grep -o 'l2_hints=[A-Za-z]*' /tmp/seppia_stock_8003.log | tail -1 | tee -a "$OUT
 
 echo "=== короткий код, 3 прогона ===" | tee -a "$OUT"
 for r in 1 2 3; do
-  /usr/bin/python3 /tmp/short_probe.py "$EP" "$M" "main-$r" 2>&1 | tail -1 | tee -a "$OUT"
+  /usr/bin/python3 "$BENCH/short_code.py" "$EP" "$M" "main-$r" 2>&1 | tail -1 | tee -a "$OUT"
 done
 
 echo "=== B-tree ===" | tee -a "$OUT"
-/usr/bin/python3 /tmp/btree_probe.py "$EP" "$M" 2>&1 | tail -1 | tee -a "$OUT"
+/usr/bin/python3 "$BENCH/btree.py" "$EP" "$M" 2>&1 | tail -1 | tee -a "$OUT"
 
 echo "=== иголки 100K ===" | tee -a "$OUT"
-/usr/bin/python3 /tmp/needle_any.py "$EP" "$M" 100000 2>&1 | tail -2 | tee -a "$OUT"
+/usr/bin/python3 "$BENCH/needle.py" "$EP" "$M" 100000 2>&1 | tail -2 | tee -a "$OUT"
 
 echo "=== иголки 487K ===" | tee -a "$OUT"
-/usr/bin/python3 /tmp/needle_any.py "$EP" "$M" 487000 2>&1 | tail -2 | tee -a "$OUT"
+/usr/bin/python3 "$BENCH/needle.py" "$EP" "$M" 487000 2>&1 | tail -2 | tee -a "$OUT"
 
 echo "=== perf по последним запросам ===" | tee -a "$OUT"
 grep 'seppia:perf' /tmp/seppia_stock_8003.log | tail -3 | \

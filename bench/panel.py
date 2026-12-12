@@ -110,7 +110,7 @@ def judge(kind: str, answer: str) -> tuple[bool, str]:
             return False, "не JSON"
         ok = isinstance(obj, dict) and "city" in obj and "population_million" in obj
         return ok, "" if ok else f"ключи: {sorted(obj)[:5]}"
-    if kind == "ast":
+    if kind in ("code", "ast"):
         candidate = text.replace("```python", "").replace("```", "")
         try:
             ast.parse(candidate)

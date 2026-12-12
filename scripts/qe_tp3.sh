@@ -24,10 +24,13 @@ for g in 0 1 2; do
 done
 echo "все три карты свободны"
 
-echo "--- QEngine TP3 на 0,1,2 ---"
+echo "--- QEngine TP3 на 0,1,2 (с DFlash2) ---"
+DFLASH_MODEL="${FLASH_DFLASH_MODEL:-/srv/models/weights/coding/dflash2-radix/model.safetensors}"
 LD_LIBRARY_PATH=/srv/models/qengine-build/cuda13/lib \
 CUDA_VISIBLE_DEVICES=0,1,2 \
 FLASH_PAR=tp \
+FLASH_DFLASH=1 \
+FLASH_DFLASH_MODEL="$DFLASH_MODEL" \
 nohup /srv/models/qengine-build/venv/bin/python \
   /srv/models/qengine-build/QEngine/server/app.py \
   --host 127.0.0.1 --port 8080 --devices 0,1,2 \
@@ -39,7 +42,7 @@ for i in $(seq 1 120); do
   if curl -s -m 3 http://127.0.0.1:8080/v1/models | grep -q '"id"'; then
     echo "ПОДНЯЛСЯ на $((i*5))с"
     curl -s -m 5 http://127.0.0.1:8080/v1/models | head -c 240; echo
-    grep -iE 'parallel|tensor|tp|mode' "$LOG" | head -8
+    grep -iE 'dflash|drafter|parallel|tensor|tp|mode' "$LOG" | head -10
     nvidia-smi --query-gpu=index,memory.used --format=csv,noheader
     exit 0
   fi

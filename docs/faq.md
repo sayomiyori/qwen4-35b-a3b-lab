@@ -6,11 +6,10 @@ Short answers, each pointing at the measurement behind it. Everything below was 
 
 ### How fast is Qwen4-35B-A3B on RTX 3090?
 
-**565 tok/s** peak decode on generated code, **507.6 tok/s** on a 10 852-token B-tree, **205–230 tok/s** on free-form prose, **185 tok/s** at 100K context depth.
+- **On a single RTX 3090**: **691.2 tok/s** peak short-code decode (`int8` 262K) and **680.0 tok/s** short / **481.7 tok/s** 11.4K B-tree (`seal2` 512K) on `seppia` `main` (`d1d7b4f`, CUDA 13.5, stock `UD-IQ4_XS` + `DFlash2`); **541.2 tok/s** B-tree on stock `int8` 262K; **565 / 507.6 tok/s** on uncensored `Unbound v1.1 IQ4_XS`; **297.2 tok/s** on an 800-word greedy essay (`244.0` @`temp=0.6`); **246 / 231 tok/s** on real technical text at 132K / 484K depth; **136 tok/s** at 974K depth inside a **1M** `seal2` window; and **1,004.1 tok/s** over 8 concurrent 262K streams on 1-card `QEngine 2.2.0 + DFlash2`.
+- **On 2× / 3× RTX 3090 (PCIe 4.0 ×16 BAR1 P2P, no NVLink)**: **686.0 tok/s** short / **591.6 tok/s** B-tree on `QEngine 2.2.0 TP2 + DFlash2`, **734.6 tok/s** short / **571.8 tok/s** B-tree / **431.0 tok/s** greedy prose / **2,610.3 tok/s** @16 streams on `QEngine 2.2.0 TP3 + DFlash2`, and **3,425.6 tok/s** across 32 concurrent 262K streams on `QEngine 2.2.0 --replicas 3`.
 
-That is with `seppia` + Unbound v1.1 `IQ4_XS` + `DFlash2`, greedy `T=0`, thinking off. Full conditions: [single RTX 3090 benchmarks](single-rtx-3090-benchmarks.md), raw log [`stages.md`](stages.md).
-
-The number depends on the workload more than on the engine: copy-heavy output lets the block drafter accept long runs (400–554 tok/s), free text does not (205–217 tok/s).
+Full conditions: [single RTX 3090 benchmarks](single-rtx-3090-benchmarks.md), [3-card multi-GPU benchmarks](multi-card-3x3090.md), raw log [`stages.md`](stages.md).
 
 ### Can Qwen4-35B-A3B run on a single 24 GB GPU?
 
@@ -20,9 +19,8 @@ Do not try BF16 (73 GiB) or a dense 8-bit quant. `IQ3_XXS` (14.8 GiB) works too 
 
 ### What is the fastest inference engine for Qwen4 on RTX 3090?
 
-**`seppia`** — 507.6–565 tok/s, and the only engine here that holds a 512K window stable on one card. Runners-up measured on the same prompt: `Strata` fork 398–404.5, `llama.cpp` b13004 with `MTP n=4` 213, `Maya` v1.2.8 155, stock `llama.cpp` 110–134.
-
-Trade-off: `seppia` has no batch slots, so concurrent requests serialise. If you run several agents at once, `Strata` with `--layer-split auto --batch N` wins on aggregate — see [the multi-agent answer below](#what-is-the-best-setup-for-running-multiple-coding-agents). Engine details: [`engines.md`](engines.md).
+- **Single card, single stream &amp; 512K–1M depth:** **`seppia`** (`main` `d1d7b4f`, CUDA 13.5) — **680.0–691.2 tok/s** short code, **481.7–541.2 tok/s** B-tree, and **1M context** on `seal2` KV. Runners-up on one card: `QEngine 2.2.0 + DFlash2` **508.6 / 470.7** (and **1,004.1 @8** streams!), `Strata` fork **397.9 / 403.1**, `llama.cpp` `b13004` (`MTP n=4`) **213 / 208**, `Maya` v1.2.8 **155 / 128**, stock `llama.cpp` **110–134**.
+- **Multi-card single stream OR concurrent agents:** **`QEngine 2.2.0 + DFlash2`** — **734.6 tok/s** solo and **2,610.3 tok/s** @16 streams on `TP3` + BAR1 P2P (3.07M-token shared KV pool), **591.6 tok/s** B-tree on `TP2` + BAR1 P2P, and **3,425.6 tok/s** @32 streams on `--replicas 3` at 262K ctx/card. Engine details: [`engines.md`](engines.md).
 
 ### Is DFlash2 faster than MTP?
 
@@ -41,25 +39,25 @@ Two caveats worth knowing before you plan around it:
 
 ### Can Qwen4 run on 3x RTX 3090 without NVLink?
 
-Yes — every multi-card number in this repo runs over **PCIe only**. Two layouts were measured on the same three cards, and the choice decides the result: layer split (`--layer-split auto`) keeps whole layers per card and drops the per-token all-reduce, which is what the batch runs use (**559.5 tok/s** over 4 streams, **829.5 tok/s** over 8, 4 agents at a 256K history holding 557.6 tok/s); tensor parallel (`QEngine` TP3, `FLASH_PAR=tp`) keeps the drafts alive across cards and gives **458.7 tok/s** on a single stream against 173.5 under a split, plus **1,313.5 tok/s** over 8 streams.
+Yes — every multi-card number in this repo runs over **PCIe 4.0 ×16 with zero NVLink bridges**. Three layouts were measured on the exact same three cards:
 
-The constraint is memory, not bandwidth: all three cards must be free when the split starts, or the engine drops the busy one and quietly benchmarks two. Rig layout: [main README § Rig topology](../README.md#rig-topology).
+1. **3-replica fleet (`QEngine 2.2.0 --devices 0,1,2 --replicas 3` + `DFlash2`)** — three independent 262K instances sharing one 20.8 GB pinned host n-gram table: **1,666.9 tok/s** @8, **3,026.8 tok/s** @24, and **3,425.6 tok/s** @32 streams (~111/agent). Works with or without PCIe P2P.
+2. **Tensor parallel (`QEngine 2.2.0` `TP2` / `TP3` + `DFlash2`)** — keeps `DFlash2` drafts across cards (`557.6` TP2 / `588.8` TP3 without P2P), and with bare-metal BAR1 P2P (`nvidia-open-p2p` DKMS + `gpu-unlock` + ACS off, `26.37 GB/s`) jumps to **686.0 tok/s** solo / **591.6** B-tree / **2,308.1** @16 on `TP2` and **734.6 tok/s** solo / **1,889.7** @8 / **2,610.3** @16 on `TP3` over a 3.07M-token KV pool.
+3. **Layer split (`Strata --layer-split auto --batch 8`)** — drops `DFlash2` for `MTP`, collapsing single-stream to `173.5 tok/s` and topping out at `829.5 tok/s` @8 (`557.6` @4×256K). Useful only if you must serve an uncensored GGUF pack across three cards.
 
 ### What is the best setup for running multiple coding agents?
 
-`Strata` fork with batch slots, one engine across all three cards:
+`QEngine 2.2.0` with `RadixArk/Qwen4-35B-A3B-Dflash2` enabled (`scripts/qe_replicas3.sh` for maximum fleet throughput at ≤262K per agent, or `scripts/qe_tp3.sh` when agents share a 3.07M-token KV pool and you also want 735 tok/s single-stream bursts):
 
 ```bash
-CUDA_VISIBLE_DEVICES=0,1,2 strata --serve --pack packs/unbound-iq3xxs \
-  --native unbound/unbound-trunk40.gguf --kv int8 --max-context 262144 \
-  --layer-split auto --batch 8 --batch-groups auto --spec 8
+# Maximum fleet throughput (3,425.6 tok/s @32 streams, 262K ctx per card)
+bash scripts/qe_replicas3.sh
+
+# Maximum single-stream + shared 3.07M KV pool (734.6 solo, 1,889.7 @8, 2,610.3 @16 with BAR1 P2P)
+bash scripts/qe_tp3.sh
 ```
 
-- 4 agents → **559.5 tok/s** aggregate (~140 each), TTFT < 250 ms
-- 8 agents → **829.5 tok/s** aggregate (~104 each) on `Strata`; **1,313.5 tok/s** (~164 each) on `QEngine` TP3, which also keeps single-stream at 458.7
-- 4 agents with a **256K** history → **557.6 tok/s**, over 10 GiB free per card
-
-Context length costs VRAM, not throughput: 32K, 131K and 262K windows all measured within 2 tok/s of each other. This mode runs `MTP` (the layer-split fallback), so single-stream requests are slower than a dedicated `seppia` server. Day-to-day I keep `seppia` on GPU 0 for single-stream work and start the 3-card batch launcher only when a swarm is needed — commands in [`setup.md`](setup.md).
+Even on a **single** RTX 3090, `QEngine 2.2.0 + DFlash2` delivers **764.2 tok/s** @4 and **1,004.1 tok/s** @8 streams at 262K context (`seppia` has 1 slot only). Day-to-day on this rig, GPU 0 serves `seppia` (`680.0 tok/s` @ 512K `seal2`) and GPU 2 serves uncensored `Strata` 512K (`:8095`); commands in [`setup.md`](setup.md).
 
 ### Why does the third-party 1 039 tok/s claim not reproduce?
 
@@ -76,9 +74,12 @@ Measured on their own `c1json` harness, on this card, their prompts, their count
 
 `IQ4_XS` sets are two shards where the second shard is the engram table — keep both files, the loader needs the `-00002-of-00002` name next to the first. Details: [`weights.md`](weights.md).
 
-### How much VRAM does 512K context cost?
+### How much VRAM does 512K and 1M context cost?
 
-On `seppia` with `int8` KV: **20.6 GiB total** at a 512K window (weights 19.3 GiB + KV + drafter), leaving ~3.4 GiB free. Decode holds at **177 tok/s** at 487K depth with both needles recalled. `seal2` (2-bit KV) is only needed if you chase 1M, and on `sm_86` that path crashes in generation.
+On `seppia`:
+- **512K window on `seal2` KV** (`main` `d1d7b4f`, stock `UD-IQ4_XS` + `DFlash2`): **19.6–21.2 GiB** (`20 073–21 742 MiB`), holding **680.0 tok/s** on short code and **231 tok/s** on real technical text at 484K depth.
+- **512K window on `int8` KV**: **20.6 GiB**, holding **177 tok/s** at 487K synthetic needle depth (2/2 needles).
+- **1M window on `seal2` KV**: **22.8 GiB** (`23 366 MiB`) on stock `UD-IQ4_XS` at **974 063** tokens (**136 tok/s** decode, 2/2 needles) and **20.2 GiB** on `Unbound IQ4_XS` at **1 021 463** tokens (**166 tok/s**, 2/2 needles). Do **not** run 1M on `int8` KV — `int8` crashes during generation on `sm_86` (`qsa_indexer.cu:1409`).
 
 ### Is the code actually usable, or just fast?
 

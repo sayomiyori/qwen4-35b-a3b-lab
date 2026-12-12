@@ -4,7 +4,7 @@ set -uo pipefail
 MAXLEN="${1:-32768}"
 MAXSEQS="${2:-32}"
 MODEL=/srv/models/weights/vllm/qwen4-w4a16
-PY="$HOME/.local/share/hardpro/vllm/bin/python"
+PY="${VLLM_PYTHON:-$HOME/.local/share/ailab/vllm/bin/python}"
 LOG=/tmp/vllm_pp2big.log
 CHAT_TEMPLATE=/tmp/chat_template_c1.jinja
 

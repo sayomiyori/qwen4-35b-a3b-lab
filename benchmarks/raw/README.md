@@ -27,12 +27,22 @@ Two rules this directory follows:
 | `sweeps/q4df_5.json`, `q4df_8.json` | DFlash2 drafter at two spec depths | DFlash2 vs MTP comparison |
 | `c1json/c1_unbound_1k.json` | third-party `c1json` harness, 7 prompt kinds at ~1K | `decode_tps` 553.9 max / 205.3 min, `prefill_tps`, `decode_ms`, output token ids |
 | `c1json/c1_unbound_8k.json` | same harness at ~8K | the 8K column of the `c1json` table |
-| `third_party/llm-serving-bench-UD-IQ4_XS.json` | `Francesco/llm-serving-bench` v3.3, run against seppia on UD-IQ4_XS | an outside harness's own schema (TTFT, per-request metrics) against this rig |
+| `third_party/llm-serving-bench-UD-IQ4_XS.json` | upstream `sfumato-ai/seppia` reference dataset (`Francesco/llm-serving-bench` v3.3, Dec 5–7) | archived third-party reference figures (`rtx_3090` / `rtx_4090`) compared against our local measurements |
 | `logs/vllm_bench.out` | vLLM TP2 bench script | 226.5 tok/s avg of three runs, 227.2 on B-tree, 204.5/337.8/745.2 over 1/4/8 streams |
 | `logs/strata_batch.log` | Strata batch-slot run | per-stream lines behind the 4/8-stream aggregates |
 | `logs/strata_3gpu.log`, `logs/strata_3gpu_mtp.log` | 3-card layer-split startup and run | the `DFlash2 → MTP` fallback and the 173 tok/s single-stream figure |
 | `logs/depth_run.log` | `seppia-depth-probe.py` on seal2 KV | 262K and 512K depth rows, needles **not** found, 1M → `HTTP 400` |
 | `logs/maya_gpu1.log` | Maya v1.2.8 on GPU 1 | the 155 tok/s row and its drafting-mode A/B |
+| `logs/seppia_sweep_512k.txt`, `logs/seppia_ideal_cu128.txt`, `logs/seppia_ideal_cu134.txt` | `seppia` 512K `cu128` vs `cu134` build & flag sweeps | the +1.6 % `cu134` L2-hint gain and +18.7 % stock vs `Unbound` weight delta |
+| `logs/session-ab-compare.txt`, `logs/session-ab-stock-8003.log`, `logs/session-ab-unbound-8013.log` | 8-prompt live operator session A/B | stock `UD-IQ4_XS` beating `Unbound` by +12 % geometric mean |
+| `logs/depth-realtext-490k.txt`, `logs/depth-kv-formats-100k.txt` | real-text depth vs synthetic needle & KV format sweep | 246 → 231 tok/s decode at 132K → 484K on real text (`seal2`) |
+| `logs/stock-1m.txt` | 1M context verification on stock `UD-IQ4_XS` + `seal2` | 974,063-token needle prompt (2/2 recalled, 3,828 prefill, 136 decode, 23,366 MiB = 22.8 GiB VRAM) |
+| `logs/qe_tp3_startup.log`, `logs/qe_tp3.txt`, `logs/club_probe_qe_tp3.txt`, `logs/club_probe_seppia.json` | QEngine 2.1.0 TP3 (MTP fallback) & `club-3090` cross-checks | baseline MTP-only 3-card TP3 run prior to enabling `DFlash2` and bare-metal P2P |
+| `logs/seppia_main1212_int8_262k_results.txt`, `logs/seppia_main1212_seal2_512k_results.txt`, `logs/club_probe_seppia_stock_seal2.txt` | `seppia` `main` `d1d7b4f` (CUDA 13.5) short code, B-tree & `club-3090` probes | **691.2 tok/s** (`int8` 262K), **680.0 / 481.7 tok/s** (`seal2` 512K), **297.2 tok/s** greedy narrative |
+| `logs/qe_1gpu_dflash2_results.txt`, `logs/qe_tp2_dflash2_results.txt`, `logs/qe_tp3_dflash2_results.txt`, `logs/qe_rep3_dflash2_results.txt` | `QEngine` 2.2.0 (`ad5e020`) + `DFlash2` without P2P (`CNS`) & `--replicas 3` | 1-card `508.6 / 470.7 / 1,004.1 @8`; no-P2P TP2 `557.6` & TP3 `588.8`; `--replicas 3` **3,026.8 @24 / 3,425.6 tok/s @32** |
+| `logs/p2p_owner_verify.txt`, `logs/p2p_bandwidth.txt` | bare-metal BAR1 P2P DMA & bandwidth probes (`nvidia-open-p2p/580.196.07` DKMS) | `PASS` (`delta=0`) and **26.31–26.37 GB/s** `cudaMemcpyPeerAsync` across all 6 GPU pairs `0↔1↔2` |
+| `logs/qe_tp2_p2p_boot_lines.txt`, `logs/qe_tp2_p2p_dflash2_results.txt`, `logs/qe_tp3_p2p_boot_lines.txt`, `logs/qe_tp3_p2p_dflash2_results.txt` | `QEngine` 2.2.0 + `DFlash2` + native BAR1 P2P (`P2P SM stores`) | TP2 **686.0** short / **591.6** B-tree / **2,308.1** @16; TP3 **734.6** short / **571.8** B-tree / **1,889.7** @8 / **2,610.3** @16 |
+| `logs/club_probe_qe_1gpu_dflash2.txt`, `logs/club_probe_qe_tp2_dflash2.txt`, `logs/club_probe_qe_tp2_p2p_dflash2.txt`, `logs/club_probe_qe_tp3_dflash2.txt`, `logs/club_probe_qe_tp3_p2p_dflash2.txt` | canonical `club-3090` 800-word essay + quicksort probe (`temp=0.6` & `T=0`, 3 warmups + 5 runs) | Issue #1 verification: TP2 P2P **601.6 wall (`613.8` dec) code / 398.7 prose** reproducing upstream `607.7 / 396.3`; TP3 P2P **625.7 wall (`636.9` dec) / 422.2** |
 
 `runs.csv` is generated, not authored:
 
@@ -50,7 +60,8 @@ The probes recorded the port they talked to, not the engine name. To keep that h
 
 | Port | Engine | Weights |
 | ---: | :--- | :--- |
-| 8003 | seppia | Unbound v1.1 IQ4_XS + DFlash2 |
+| 8003 | seppia | Stock `UD-IQ4_XS` (Dec 10–12) or `Unbound v1.1 IQ4_XS` (Dec 8–9) + `DFlash2` |
+| 8080 | QEngine 2.2.0 / 2.1.0 | `KF4-DenseINT8` (`A-KF`) + `DFlash2` (`1×`, `TP2`, `TP3`, `--replicas 3`) |
 | 8095 | Strata (fork) | Unbound v1.1 IQ3_XXS, 262K or 512K |
 | 8086 | llama.cpp b13004 | GSQ-RCO IQ3_XXS (stock profile) |
 | 8092 | llama.cpp b13004 | Unbound v1.1 / alesha uncensored profiles |

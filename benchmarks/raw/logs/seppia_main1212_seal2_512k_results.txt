@@ -1,0 +1,12 @@
+--- warmup short ---
+seppia-seal2-warm прогон 1: 624.3 tok/s (600 ток. за 1.3с)
+seppia-seal2-warm прогон 2: 681.8 tok/s (600 ток. за 0.9с)
+seppia-seal2-warm прогон 3: 680.1 tok/s (600 ток. за 0.9с)
+ИТОГ seppia-seal2-warm: средний декод 662.0 tok/s (мин 624.3 / макс 681.8)
+--- measured short (3 runs) ---
+seppia-seal2-512k прогон 1: 682.1 tok/s (600 ток. за 0.9с)
+seppia-seal2-512k прогон 2: 679.5 tok/s (600 ток. за 0.9с)
+seppia-seal2-512k прогон 3: 678.5 tok/s (600 ток. за 0.9с)
+ИТОГ seppia-seal2-512k: средний декод 680.0 tok/s (мин 678.5 / макс 682.1)
+--- B-tree ---
+seppia-seal2-btree: prompt=184 out=11450 | ttft=0.08с | декод 481.7 tok/s | компилируется=True | классов 10

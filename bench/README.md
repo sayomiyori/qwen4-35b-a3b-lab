@@ -1,6 +1,6 @@
 # Probe harness
 
-The scripts that produced the numbers in this repository. Standard library only, no dependencies, one file per measurement type. Each one talks to an OpenAI-compatible endpoint over HTTP, so it works against seppia, Strata, llama.cpp, Maya and vLLM without changes.
+The scripts that produced the numbers in this repository. Standard library only, no dependencies, one file per measurement type. Each one talks to an OpenAI-compatible endpoint over HTTP, so it works against seppia, Strata, llama.cpp, Maya, vLLM and QEngine without changes.
 
 ```bash
 # quality panel: 7 checks, same shape as benchmarks/raw/panels/*.json
@@ -31,10 +31,12 @@ python bench/long_gen.py http://127.0.0.1:8017 qwen4-35b-a3b-w4a16
 | `short_code.py` | decode tok/s on a 600-token LRU-cache task, 3 runs | `--stream` with `include_usage`, thinking off |
 | `btree.py` | long-code decode on a 10–11K-token B-tree, `max_tokens` 16384 | also runs the output through `ast`/compile checks |
 | `needle.py` | prefill tok/s, decode tok/s, needle hit rate at depth | filler is random warehouse vocabulary, so a suffix drafter cannot cheat |
+| `realdepth_probe.py` | prefill and decode tok/s at depth on real technical Markdown | isolates block-drafter acceptance on natural prose/code vs synthetic needle word salad |
+| `club_probe.py` | `club-3090` canonical narrative (800-word essay) + quicksort probe | 3 warmups + 5 runs at both `temp=0.6` and greedy `T=0`, printing `wall_tps` and `decode_tps` |
 | `batch.py` | aggregate tok/s over N simultaneous identical requests | one wall clock per wave; per-stream rates printed too |
-| `concurrency.py` | the same idea with a different driver (threads, warm prompt) | used for the 24/48-stream vLLM runs |
+| `concurrency.py` | Stage 17 two-endpoint driver (`:8003` seppia + `:8095` Strata) | runs 1/4/8 streams plus 2-pass prefix-cache reuse |
 | `refusal.py` | refusal count on 10 borderline prompts | non-streaming, 220 `max_tokens` |
-| `long_gen.py` | decode tok/s on a 1,500-token generation ending in a JSON tail | was written for the vLLM PLE/MTP path |
+| `long_gen.py` | decode tok/s on a ~1,500-token Russian technical explanation | written for the vLLM PLE/MTP sanity path |
 | `parse_raw.py` | flattens `benchmarks/raw/` into `runs.csv` | one row per measured request, 137 rows today |
 | `agent_loop.py` | agentic benchmark: 4 tools, hidden grader, step budget | see [`agent_loop.md`](agent_loop.md); tasks in [`agent_tasks/`](agent_tasks/README.md), results in [`results/`](results/README.md) |
 | `agent_report.py` | JSONL → summary table + CSV | used to generate the table in the main README |
@@ -53,5 +55,4 @@ Every prompt is in Russian, on purpose: these are the prompts the measurements w
 
 ## What is not here
 
-- **No agent-loop benchmark here.** See [`agent_loop.md`](agent_loop.md) instead — that one measures whether the task gets finished, not how fast tokens come out.
-- **No public-suite scoring.** HumanEval and friends were never run.
+- **No public-suite scoring.** HumanEval, SWE-bench and MMLU were never run; [`agent_loop.py`](agent_loop.md) covers only the 9 self-contained repository tasks in [`agent_tasks/`](agent_tasks/README.md).

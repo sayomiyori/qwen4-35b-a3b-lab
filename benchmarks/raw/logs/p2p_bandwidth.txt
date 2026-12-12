@@ -1,0 +1,6 @@
+GPU0 -> GPU1 (canPeer=1): 26.37 GB/s
+GPU0 -> GPU2 (canPeer=1): 26.31 GB/s
+GPU1 -> GPU0 (canPeer=1): 26.37 GB/s
+GPU1 -> GPU2 (canPeer=1): 26.37 GB/s
+GPU2 -> GPU0 (canPeer=1): 26.37 GB/s
+GPU2 -> GPU1 (canPeer=1): 26.37 GB/s

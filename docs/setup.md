@@ -11,7 +11,7 @@ Nothing here is a turnkey install. The repo carries the commands, the launchers,
 | In the repo | Where |
 | :--- | :--- |
 | Every launch command, with the flags that mattered | this file |
-| The launchers that produced the tables | [`scripts/`](../scripts) — `seppia-start-one-card.sh`, `strata-start-512k.sh`, `start-3gpu-batch.sh`, `vllm-start-*.sh`, `restore-standard.sh` |
+| The launchers that produced the tables | [`scripts/`](../scripts) — `seppia-start-one-card.sh`, `strata-start-512k.sh`, `start-3gpu-batch.sh`, `qe_tp2.sh`, `qe_tp3.sh`, `qe_replicas3.sh`, `vllm-start-*.sh`, `restore-standard.sh` |
 | Probe harness (TTFT, decode, prefill, needles, batch, refusals, 7-check panel) | [`bench/`](../bench) — stdlib Python, no deps |
 | Raw measured output (panel JSONs, `c1json` runs, vLLM/Strata logs) | [`benchmarks/raw/`](../benchmarks/raw) |
 | Engine startup logs and the rig snapshot | [`logs/`](../logs) |
@@ -21,7 +21,7 @@ Nothing here is a turnkey install. The repo carries the commands, the launchers,
 | :--- | :--- |
 | GGUF weights (19.3 GiB `IQ4_XS`, 19.0 GiB `UD-IQ4_XS`, 14.8 GiB `IQ3_XXS`) | license and size; links in [`weights.md`](weights.md) |
 | `DFlash2` drafter pack (213 MiB `q4_0-sel4` or 754 MB Radix) | separate download from the weights |
-| Engine binaries: `seppia` v0.6.3 `sm_86` build, `Strata` `ead3842`, `llama.cpp` `b13004`, `Maya` v1.2.8 | each is its own build with its own `sm_86` flags; versions and dates in [`engines.md`](engines.md) |
+| Engine binaries: `seppia` `main` (`d1d7b4f`, CUDA 13.5), `QEngine` 2.2.0 (`ad5e020`), `Strata` `ead3842`, `llama.cpp` `b13004`, `Maya` v1.2.8 | each is its own build with its own `sm_86` flags; versions and dates in [`engines.md`](engines.md) |
 | Strata "pack" built from your GGUF (`strata_pack.py`, GSQ-RCO `Q2_0` experts only) | derived data, ~15 GiB; build steps below |
 | `tokenizer.json` + a chat template with `{% generation %}` stripped | the pack's tokenizer is llama.cpp format and is rejected by `tokenizers`; see the traps table |
 | Linux + CUDA 12.8+, driver 580.178.04 or newer, 24 GiB per card | macOS/Windows were not tested |
@@ -44,18 +44,19 @@ Day-to-day state is both servers up: seppia on GPU 0, Strata 512K on GPU 2, GPU 
 ## seppia, one card
 
 ```bash
-cd /srv/models/weights/seppia
+cd /srv/models/seppia134
 export CUDA_DEVICE_ORDER=PCI_BUS_ID
 export CUDA_VISIBLE_DEVICES=0
 
-./bin/seppia serve /srv/models/weights/coding/unbound/IQ4_XS/Qwen4-35B-A3B-Unbound-IQ4_XS-00001-of-00002.gguf \
+# Daily 512K speed profile (680.0 tok/s short code, 481.7 B-tree, 19.6 GiB idle VRAM)
+./bin/seppia serve /srv/models/weights/coding/Qwen4-35B-A3B-UD-IQ4_XS/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
   --drafter dflash2 --drafter-path /srv/models/weights/coding/dflash2-radix \
   --quant kv=seal2 --embed-host --ctx 524288 --port 8003
 ```
 
-The Unbound IQ4_XS set ships as two shards; the second is the engram table and must sit beside the first with the `-00002-of-00002` name (a symlink is enough).
+Swap to `/srv/models/weights/coding/unbound/IQ4_XS/Qwen4-35B-A3B-Unbound-IQ4_XS-00001-of-00002.gguf` when you need the zero-refusal (`0/10`) uncensored set, or `--quant kv=int8 --ctx 262144` for peak short-code speed (**691.2 tok/s**). Both `IQ4_XS` sets ship as two shards; the second shard is the engram table and must sit beside the first with the `-00002-of-00002` name (a symlink is enough).
 
-For deeper context, swap `--ctx 524288` and `--quant kv=seal2`. For 1M, `--quant kv=seal2 --ctx 1048576 --kv-grow` works at load and then crashes during generation on sm_86 — recover with `nvidia-smi -r -i 2`.
+For **1M context**, keep `--quant kv=seal2 --ctx 1048576` (**974 063** tokens verified on stock `UD-IQ4_XS`, `136 tok/s` decode, 2/2 needles, `22.8 GiB` VRAM). Do **not** run 1M with `--quant kv=int8`: `int8` KV loads at 1M and crashes during generation on `sm_86` (`qsa_indexer.cu:1409`).
 
 ---
 
@@ -202,3 +203,29 @@ native_experts.txt: layer 0 blob is 1769472 B but its formats make 1703936
 ```
 
 Unresolved; IQ4_XS packs are not usable yet.
+
+---
+
+## QEngine 2.2.0 + DFlash2 (`TP2`, `TP3`, and `--replicas 3`)
+
+`QEngine` (`bpx03/QEngine`, v2.2.0 `ad5e020`, built against CUDA 13.5) supports `RadixArk/Qwen4-35B-A3B-Dflash2` natively on Qwen4-35B-A3B (`src/flash/flash_dfl.cuh`) across single-GPU, tensor-parallel (`TP2`, `TP3`), and replica-parallel (`--replicas 3`) modes. Point `FLASH_DFLASH_MODEL` at `model.safetensors` (or symlink `<model_dir>/dflash2`) and verify the startup log prints `[flash] DFlash2 drafter: 0.27 GB per card` rather than `MTP drafts`:
+
+```bash
+# TP2 on GPUs 0,1 (262K ctx, DFlash2 enabled)
+bash scripts/qe_tp2.sh
+
+# TP3 on GPUs 0,1,2 (FLASH_PAR=tp, 262K ctx, 3.07M KV token pool, DFlash2 enabled)
+bash scripts/qe_tp3.sh
+
+# 3 independent 262K replicas sharing one 20.8 GB pinned host n-gram table (3,425.6 tok/s @32 streams!)
+bash scripts/qe_replicas3.sh
+```
+
+### Permanent bare-metal PCIe BAR1 P2P on 3× RTX 3090 (no NVLink)
+
+Stock NVIDIA drivers disable GPU-to-GPU PCIe peer access on consumer RTX 3090 cards (`nvidia-smi topo -p2p` → `CNS`). On a bare-metal Linux host with 32 GiB Resizable BAR enabled in BIOS (and BMC VGA owning `boot_vga=1`), full 3-way BAR1 P2P (`OK` across all 6 directions `0↔1`, `0↔2`, `1↔2`) stays active across kernel/driver updates with four persistent pieces:
+
+1. **BAR1 hardware unlock (`gpu-unlock` DKMS)** with `gpu_unlock.targets=all iommu=pt` in `/etc/default/grub` and `softdep nvidia pre: gpu_unlock` in `/etc/modprobe.d/nvidia-p2p.conf`.
+2. **Patched open kernel modules (`nvidia-open-p2p/<driver_ver>` DKMS)** built from `NVIDIA/open-gpu-kernel-modules` with `aikitoria`'s `580-p2p` static-BAR1 peer patch (`AUTOINSTALL="yes"`, installed into `/lib/modules/<kver>/updates/dkms/`).
+3. **Root-port PCIe ACS disable (`nvidia-p2p-acs.service`)** running `setpci -s <root_port> ECAP_ACS+0x6.w=0000` on each GPU's upstream PCIe root port plus `nvidia-smi -pm 1` at boot.
+4. **`unattended-upgrades` package blacklist** (`/etc/apt/apt.conf.d/99-nvidia-p2p-blacklist`) preventing background apt upgrades from silently replacing the DKMS modules or desyncing userland `libnvidia-compute` from the loaded kernel module.
