@@ -436,7 +436,7 @@ CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf 
 | [`docs/setup.md`](docs/setup.md) | Команды запуска, порты, рецепт `QEngine` + BAR1 P2P DKMS, `vLLM` TP2/PP2, сборка паков |
 | [`bench/`](bench/README.md) | Python-харнесс без зависимостей: панель 7/7, HumanEval 164, короткий/длинный код, `club_probe`, батч |
 | [`bench/agent_loop.md`](bench/agent_loop.md) | Агентный бенчмарк из 9 задач: протокол, изолированный грейдер, последовательно и в 4 потока |
-| [`benchmarks/results.json`](benchmarks/results.json) | Единый машиночитаемый источник (73 замера + спецификация дашборда для `scripts/make-charts.py`) |
+| [`benchmarks/results.json`](benchmarks/results.json) | Единый машиночитаемый источник (80 замеров + спецификация дашборда для `scripts/make-charts.py`) |
 | [`benchmarks/raw/`](benchmarks/raw/README.md) | Сырые артефакты (панели, прогоны `c1json`, логи `QEngine`/`seppia`/`vLLM`) + `runs.csv` |
 | [`logs/`](logs/README.md) | Логи старта движков и снимки стенда (`CNS` и BAR1 P2P `OK`) |
 | [`scripts/`](scripts) | Лончеры и детерминированный генератор SVG-дашборда (`scripts/make-charts.py`) |

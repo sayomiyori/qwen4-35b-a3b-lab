@@ -419,7 +419,7 @@ Three non-obvious traps that cost real debugging time:
 | [`docs/setup.md`](docs/setup.md) | Exact launch commands, ports, `QEngine` + BAR1 P2P DKMS recipe, `vLLM` TP2/PP2, pack build |
 | [`bench/`](bench/README.md) | Stdlib Python probe harness: 7-check panel, short/long code, `club_probe`, real-text depth, needles, batch |
 | [`bench/agent_loop.md`](bench/agent_loop.md) | 9-task tool-calling agent benchmark: protocol, isolated grader, serial vs 4-way results |
-| [`benchmarks/results.json`](benchmarks/results.json) | Single-source-of-truth JSON (52 measured records + dashboard spec driving `scripts/make-charts.py`) |
+| [`benchmarks/results.json`](benchmarks/results.json) | Single-source-of-truth JSON (80 measured records + dashboard spec driving `scripts/make-charts.py`) |
 | [`benchmarks/raw/`](benchmarks/raw/README.md) | Raw run artifacts (panel JSONs, `c1json`, `QEngine`/`seppia`/`vLLM` logs) + `runs.csv` |
 | [`logs/`](logs/README.md) | Engine startup logs and bare-metal rig snapshots (`CNS` and BAR1 P2P `OK`) |
 | [`scripts/`](scripts) | Launchers and deterministic SVG dashboard generator (`scripts/make-charts.py`) |

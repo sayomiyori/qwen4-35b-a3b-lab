@@ -2,7 +2,7 @@
   "_meta": {
     "repo": "https://github.com/sayomiyori/qwen4-35b-a3b-lab",
     "author": "sayomiyori",
-    "measured": "2026-12-08 / 2026-12-12",
+    "measured": "2026-12-08 / 2026-12-13",
     "description": "Machine-readable copy of the measured numbers in README.md and docs/. Every record names the engine, weights, drafter, KV type, context window and workload, because none of those can be inferred from a tok/s figure.",
     "units": {
       "decode_tps": "generated tokens per second, TTFT excluded",
@@ -1892,6 +1892,39 @@
       "verified": true,
       "source": "benchmarks/raw/logs/club_probe_sc117_ud.txt",
       "note": "GPU 1 (:8013): greedy T=0 narrative 317.7/317.7 (+6.9% vs Stock 297.2), code 521.2 wall / 521.3 dec (+1.1% vs Stock 515.8); temp=0.6 narrative 250.7 wall / 250.8 dec (+2.7% vs Stock 244.2), code 412.3 wall / 412.5 dec (-0.2% vs Stock 413.3)"
+    },
+    {
+      "id": "single-3090-seppia-main-d1d7b4f-stock-seal2-512k-verify-2026-12-13",
+      "date": "2026-12-13",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py + bench/btree.py + bench/refusal.py + bench/panel.py on live GPU 0 (:8003)",
+      "weights": "unsloth/Qwen4-35B-A3B-GGUF (UD-IQ4_XS)",
+      "engine": "seppia",
+      "engine_version": "main (d1d7b4f, cu135 build / version 0.6.4)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "seal2",
+      "context_window": 524288,
+      "oc_mem_mhz": 0,
+      "decode_tps": 684.5,
+      "decode_tps_runs": [
+        681.9,
+        686.6,
+        684.9
+      ],
+      "btree_decode_tps": 484.5,
+      "btree_output_tokens": 11450,
+      "btree_ttft_ms": 80,
+      "compiles": true,
+      "classes": 10,
+      "refusals": 0,
+      "panel_passed": 4,
+      "panel_total": 7,
+      "vram_gib": 19.9,
+      "runs": 3,
+      "verified": true,
+      "source": "benchmarks/raw/logs/seppia_main1213_gpu0_verify.txt",
+      "note": "Live GPU 0 (:8003) native harness re-verify: short_code 684.5 tok/s, btree 484.5 tok/s (out=11450, compiles=True, 10 classes), refusal 0/10; standalone panel.py 4/7 (json/tool returned fenced ```json, catalog said 'нет доступа к каталогу' instead of exact keyword)"
     }
   ],
   "claims_reviewed_not_reproduced": [
@@ -1953,7 +1986,7 @@
   "dashboard": {
     "hero": {
       "title": "qwen4-35b-a3b-lab — Qwen4-35B-A3B benchmarks on 1x, 2x and 3x RTX 3090",
-      "aria": "Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode, 735 tok/s TP3 P2P, 4,038 tok/s 48-stream fleet, 93.3% HumanEval pass@1, 1M context on seal2",
+      "aria": "Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode, 735 tok/s TP3 P2P, 4,038 tok/s 48-stream fleet, 94.5% SC117 / 93.3% stock HumanEval pass@1, 1M context on seal2",
       "headline": "Qwen4-35B-A3B Lab",
       "subhead": "Hardware-verified benchmarks across 6 engines on 1×–3× RTX 3090 (sm_86, BAR1 P2P, no NVLink)",
       "meta": "35B MoE · ~3B active · 20B host n-gram · greedy T=0 · thinking off · raw logs + stdlib harness",
@@ -1978,17 +2011,17 @@
         },
         {
           "label": "HUMANEVAL (164)",
-          "value": "93.3%",
+          "value": "94.5%",
           "unit": "pass@1",
-          "note": "153 seppia/A-KF · 151 B"
+          "note": "155 SC117 · 153 stock/A-KF"
         }
       ],
-      "footer": "Every figure backed by raw logs in benchmarks/raw/ · Dec 8–12, 2026 · Driver 580.196.07 P2P DKMS · 1M seal2",
+      "footer": "Every figure backed by raw logs in benchmarks/raw/ · Dec 8–13, 2026 · 30 stages · BAR1 P2P DKMS",
       "cards": [
         {
           "slot": "GPU 0 · RTX 3090 24G",
           "headline": "691 / 680 tok/s",
-          "detail": "seppia cu135 · 807 hybrid · 93.3% HE · 1M seal2"
+          "detail": "seppia cu135 · 807 hybrid · 94.5% SC117 · 1M seal2"
         },
         {
           "slot": "GPU 1 · RTX 3090 24G",
@@ -2078,6 +2111,12 @@
         "short": 680.0,
         "btree": 481.7,
         "accent": true
+      },
+      {
+        "engine": "seppia main (SC117)",
+        "weights": "SC117 UD-IQ4_XS (uncensored) · seal2 512K (94.5% HE)",
+        "short": 652.8,
+        "btree": null
       },
       {
         "engine": "seppia hybrid (512K)",
