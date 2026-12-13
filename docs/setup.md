@@ -34,7 +34,7 @@ If a command in this file names a path under `/srv/models/...`, that is the auth
 
 | Port | Engine | Weights | Cards | Context |
 |---:|---|---|---|---:|
-| 8003 | seppia (main `cu134`) | stock `UD-IQ4_XS` + DFlash2 | 0 | 524 288 |
+| 8003 | seppia (`main` `d1d7b4f`, cu135; path `/srv/models/seppia134`) | stock `UD-IQ4_XS` + DFlash2 | 0 | 524 288 |
 | 8095 | Strata | Unbound v1.1 IQ3_XXS | 2 (512K) / 0,1,2 (batch) | 524 288 or 262 144 |
 
 Day-to-day state is both servers up: seppia on GPU 0, Strata 512K on GPU 2, GPU 1 free.
@@ -54,7 +54,7 @@ export CUDA_VISIBLE_DEVICES=0
   --quant kv=seal2 --embed-host --ctx 524288 --port 8003
 ```
 
-Swap to `/srv/models/weights/coding/unbound/IQ4_XS/Qwen4-35B-A3B-Unbound-IQ4_XS-00001-of-00002.gguf` when you need the zero-refusal (`0/10`) uncensored set, or `--quant kv=int8 --ctx 262144` for peak short-code speed (**691.2 tok/s**). Both `IQ4_XS` sets ship as two shards; the second shard is the engram table and must sit beside the first with the `-00002-of-00002` name (a symlink is enough).
+Swap to `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF` (`UD-IQ4_XS`, **652.8 tok/s** short code, **155/164 = 94.5 %** HumanEval, `0/10` refusals — uncensored winner) or `/srv/models/weights/coding/unbound/IQ4_XS/Qwen4-35B-A3B-Unbound-IQ4_XS-00001-of-00002.gguf` (`617.0 tok/s`) when you need an explicitly abliterated checkpoint, or `--quant kv=int8 --ctx 262144` for peak short-code speed (**691.2 tok/s**). Both `IQ4_XS` sets ship as two shards; the second shard is the engram table and must sit beside the first with the `-00002-of-00002` name (a symlink is enough).
 
 For **1M context**, keep `--quant kv=seal2 --ctx 1048576` (**974 063** tokens verified on stock `UD-IQ4_XS`, `136 tok/s` decode, 2/2 needles, `22.8 GiB` VRAM). Do **not** run 1M with `--quant kv=int8`: `int8` KV loads at 1M and crashes during generation on `sm_86` (`qsa_indexer.cu:1409`).
 
@@ -83,7 +83,7 @@ The config carries the engine arguments; `unbound-v1.json` is the 262K variant.
 BATCH=8 CTX=262144 bash /srv/models/strata-build/start-3gpu-batch.sh
 ```
 
-That launcher stops everything on 8003 and 8095, rewrites `--batch` and `--max-context` in `configs/unbound-3gpu-mtp.json`, and starts the engine with `CUDA_VISIBLE_DEVICES=0,1,2`. Measured with it: **829.5 tok/s over 8 streams**, **559.5 over 4**. Tensor parallel on the same three cards beats it - `QEngine` TP3 gives **1,313.5** over 8 and **458.7** on a single stream.
+That launcher stops everything on 8003 and 8095, rewrites `--batch` and `--max-context` in `configs/unbound-3gpu-mtp.json`, and starts the engine with `CUDA_VISIBLE_DEVICES=0,1,2`. Measured with it: **829.5 tok/s over 8 streams**, **559.5 over 4**. On the same three cards, `QEngine 2.2.0 + DFlash2` beats layer split across every regime: **734.6 solo / 1,889.7 @8 / 2,610.3 @16** (`A-KF`) and **714.4 solo / 1,933.5 @8 / 2,704.3 @16** (`B`) with BAR1 P2P (`TP3`), or **4,037.5 tok/s @48** (`--replicas 3` `B`).
 
 Rules that are easy to get wrong:
 
@@ -98,10 +98,13 @@ Rules that are easy to get wrong:
 ## Restoring the day-to-day state
 
 ```bash
+# If GPU 0 seppia is managed by a Restart=always systemd unit (e.g. hardpro-seppia-brain.service):
+systemctl --user stop hardpro-seppia-brain.service
+# For manual/orphan processes:
 pkill -9 -f "build/strata"; pkill -9 -f "terminal/serve/server.py"; pkill -9 -f "bin/seppia"
 sleep 3
-# seppia on GPU 0
-# Strata 512K on GPU 2 via the command above
+# Then restart via systemctl --user start hardpro-seppia-brain.service (GPU 0)
+# and Strata 512K on GPU 2 via the command above
 ```
 
 Both servers take 40–90 s to come up (weights read from NVMe, expert cache warm-up, DFlash2 graph capture).

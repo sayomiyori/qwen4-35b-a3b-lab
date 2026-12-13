@@ -5,7 +5,7 @@ Every engine I actually ran on this box, in the order it earned its place. Links
 | Engine | Upstream | Version used | Verified | License | Role here |
 |---|---|---|---|---|---|
 | seppia | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) | **`main` `d1d7b4f`** (`sm_86`, CUDA 13.5 `l2_hints=ON`), plus `v0.6.4` / `v0.6.3` | 2026-12-12 | BUSL-1.1 | 1-GPU single-stream &amp; 512K–1M leader (**691.2 / 680.0 tok/s**) |
-| QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | **2.2.0** (`ad5e020`, CUDA 13.5) &amp; 2.1.0 (`7793da1`) | 2026-12-12 | see repo | multi-GPU TP2/TP3 &amp; 3-replica leader (**734.6** solo TP3, **3,425.6** @32) |
+| QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | **2.2.0** (`ad5e020`, CUDA 13.5) &amp; 2.1.0 (`7793da1`) | 2026-12-12 | see repo | multi-GPU TP2/TP3 &amp; 3-replica leader (**734.6** solo `A-KF` TP3, **689.5** B-tree `B` TP2, **2,704.3** @16 `B` TP3, **4,037.5** @48 `B` rep3 / **4,441.0** OC) |
 | Strata (fork) | [alesha-pro/Strata](https://github.com/alesha-pro/Strata) | commit **`ead3842d1a8f8020e54ddaa24da26d77bce071ca`** (2026-12-07), `sm_86` build | 2026-12-09 | MIT (fork of MIT) | uncensored GGUF 512K &amp; 3-card layer split (`829.5` @8) |
 | Strata (upstream) | [Niko1221/Strata](https://github.com/Niko1221/Strata) | 0.2.28 / Control 0.1.75.1 | 2026-12-08 | MIT | base of the fork above |
 | llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | **b13004** | 2026-12-09 | MIT | fallback and reference (`213 tok/s` `MTP n=4`) |
@@ -40,7 +40,7 @@ Known limits on this box: **1M on `int8` KV** crashes during generation (`qsa_in
 
 **Link:** https://github.com/alesha-pro/Strata · **upstream:** https://github.com/Niko1221/Strata
 
-The only engine here that both batches and splits across cards, which is why it owns the concurrency numbers.
+The only GGUF engine here that both batches (`--batch`) and layer-splits across cards (`--layer-split`), while `QEngine 2.2.0` owns the multi-card throughput records.
 
 | Feature | Flag | What it did here |
 |---|---|---|

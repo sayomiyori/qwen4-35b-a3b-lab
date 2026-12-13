@@ -2,7 +2,7 @@
 
 [Back to README](../README.md) · [Engines](engines.md) · [Weights](weights.md) · [Repos reviewed](repos.md) · [Methodology](methodology.md) · [Setup](setup.md)
 
-Twenty-five stages of measuring Qwen4-35B-A3B on 1×, 2×, and 3× RTX 3090 (8–12 December 2026), in the order they happened. Each stage states what was asked, what was measured and what the caveats are. The numbers here and in the follow-up deep-dive pages ([`seppia-512k-tuning.md`](seppia-512k-tuning.md), [`multi-card-3x3090.md`](multi-card-3x3090.md), [`bench/agent_loop.md`](../bench/agent_loop.md)) are the source of every table in the README.
+Thirty stages of measuring Qwen4-35B-A3B on 1×, 2×, and 3× RTX 3090 (8–12 December 2026), in the order they happened. Each stage states what was asked, what was measured and what the caveats are. The numbers here and in the follow-up deep-dive pages ([`seppia-512k-tuning.md`](seppia-512k-tuning.md), [`multi-card-3x3090.md`](multi-card-3x3090.md), [`bench/agent_loop.md`](../bench/agent_loop.md)) are the source of every table in the README.
 
 | Stage | Topic | Headline |
 |---:|---|---|
@@ -21,6 +21,10 @@ Twenty-five stages of measuring Qwen4-35B-A3B on 1×, 2×, and 3× RTX 3090 (8�
 | 22 | `seppia` 512K/1M tuning & Dec 12 `main` (`d1d7b4f`, cu135) | Stock weights +18.7 %; **1M `seal2` verified** (974K 2/2); **680.0** (`seal2` 512K) / **691.2 tok/s** (`int8` 262K) |
 | 23 | 9-task tool-calling agent loop ([`bench/agent_loop.md`](../bench/agent_loop.md)) | 1-card `seppia` finishes 9/9 in **19.1 s** serial (**17.4 s** @4), beating 2–3 card batch |
 | 24–25 | `QEngine` 2.2.0 + `DFlash2` (`1×`, `TP2`, `TP3`, `--replicas 3`) + bare-metal BAR1 P2P | `DFlash2` unlocked on Qwen4 (**3 425.6 tok/s** @32 on 3 replicas); permanent DKMS BAR1 P2P (`OK` 6/6 pairs) |
+| 26 | `--drafter hybrid` (`37M` suffix corpus) & public HumanEval (`164` tasks) | `code_edit_probe` **807.2 tok/s** (+2.1 %); `seppia seal2` **153/164 (93.3 %)** @ `791.3 tok/s` |
+| 27 | `QEngine` Checkpoint `B` (`INT4-DenseINT4`) + HumanEval A/B | `1×` `1 134.5` @8; `TP2` `689.5` B-tree; `TP3` `2 704.3` @16; `--replicas 3` **4 037.5** @48; HE `151/164` vs `153/164` |
+| 28–29 | Reversible GDDR6X `+1000 MHz` OC + DKMS rebuild script | `seppia` `716.2` (`int8`) / `702.1` (`seal2`); `QEngine B` `737.5` (`TP3`) / **4 441.0** @48; [`scripts/nvidia-p2p-rebuild.sh`](../scripts/nvidia-p2p-rebuild.sh) |
+| 30 | Uncensored A/B on `seppia main` (`SC117` vs `Unbound v1.1` vs Stock) + 24/7 OC audit | **`SC117 UD-IQ4_XS` wins** (`652.8` short, `770.7` edit, **155/164 = 94.5 %** HE, `0/10` refusals); Stock `0/10` (`thinking=off`); 24/7 OC rejected |
 
 ---
 

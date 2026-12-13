@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B Lab (1×, 2×, and 3× RTX 3090)
 
-> Hardware-verified 29-stage benchmark log and reproducible setup guide for running Qwen4-35B-A3B on 1×, 2×, or 3× NVIDIA RTX 3090 (24 GiB each, sm_86, 32 GiB Resizable BAR, PCIe 4.0 x16 BAR1 P2P at 26.37 GB/s, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM. Six engines were measured on this box (seppia, QEngine, Strata fork and upstream, llama.cpp, Maya, vLLM W4A16 in TP2 and PP2); eight weight/drafter sets (including QEngine A-KF INT8 and Checkpoint B INT4-DenseINT4), public OpenAI HumanEval (164 tasks), reversible GDDR6X +1000 MHz OC, raw run artifacts, and a stdlib Python probe + 9-task agent harness live in the repo.
+> Hardware-verified 30-stage benchmark log and reproducible setup guide for running Qwen4-35B-A3B on 1×, 2×, or 3× NVIDIA RTX 3090 (24 GiB each, sm_86, 32 GiB Resizable BAR, PCIe 4.0 x16 BAR1 P2P at 26.37 GB/s, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM. Six engines were measured on this box (seppia, QEngine, Strata fork and upstream, llama.cpp, Maya, vLLM W4A16 in TP2 and PP2); eight weight/drafter sets (including QEngine A-KF INT8, Checkpoint B INT4-DenseINT4, and SC117 UD-IQ4_XS), public OpenAI HumanEval (164 tasks), reversible GDDR6X +1000 MHz OC, raw run artifacts, and a stdlib Python probe + 9-task agent harness live in the repo.
 
 Repository: https://github.com/sayomiyori/qwen4-35b-a3b-lab
 Parent Rig Archive: https://github.com/sayomiyori/3x3090-ai-lab
@@ -19,29 +19,30 @@ License: MIT
   - **3× 3090 shared 3.1M-token KV pool (`QEngine 2.2.0 TP3` + `DFlash2` + BAR1 P2P, 262K ctx)**: Checkpoint `B` reaches **1,144.7** @4, **1,933.5** @8, **2,704.3 tok/s** @16 (~170/agent; hits 348.8W TDP limit under OC at `2,637.9`); `A-KF` reaches **1,063.8** @4, **1,889.7** @8, **2,610.3** @16.
   - **2× 3090 (`QEngine 2.2.0 TP2` + `DFlash2` + BAR1 P2P, 262K ctx)**: `A-KF` reaches **1,022.2** @4, **1,629.0** @8, **2,308.1 tok/s** @16; `B` reaches **1,024.2** @4, **1,496.4** @8, **2,084.0 tok/s** @16 (vs `vLLM 0.34.0 PP2` `1,697.4` @24 at 8K).
   - **1× 3090 (`QEngine 2.2.0` + `DFlash2`, 262K ctx)**: Checkpoint `B` reaches **816.8** @4, **1,134.5 tok/s** @8 (**1,165.6** OC); `A-KF` reaches **764.2** @4, **1,004.1** @8.
-- **Public OpenAI HumanEval (164 tasks, isolated `python -I` `pass@1`)**: `seppia main seal2 512K` passes **153/164 (93.3 %)** at `791.3` mean decode tok/s; `QEngine A-KF TP3 P2P` passes **153/164 (93.3 %)** at `813.0` mean decode; `QEngine B (INT4) TP3 P2P` passes **151/164 (92.1 %)** at `848.2` mean decode (-1.2 pp vs `A-KF`).
+- **Public OpenAI HumanEval (164 tasks, isolated `python -I` `pass@1`)**: **`SC117 UD-IQ4_XS` (`seppia` `seal2` 512K) leads at 155/164 (94.5 %)** (`775.6` mean decode tok/s), Stock `UD-IQ4_XS` (`seppia` `seal2` 512K) passes **153/164 (93.3 %)** (`791.3` tok/s), `Unbound v1.1 IQ4_XS` passes **153/164 (93.3 %)** (`707.8` tok/s), `QEngine A-KF TP3 P2P` passes **153/164 (93.3 %)** (`813.0` tok/s), and `QEngine B (INT4) TP3 P2P` passes **151/164 (92.1 %)** (`848.2` tok/s, -1.2 pp vs `A-KF`).
 - **Long-context depth (1× RTX 3090, `seppia` + `seal2` KV)**: **7,688 tok/s** peak prefill @100K (`int8` KV; `7,069` on `seal2`), **246 tok/s** decode @132K real text, **231 tok/s** @484K real text (`179` on synthetic needle, 2/2), and **1M verified on `seal2` KV** (**974,063** tokens on stock `UD-IQ4_XS` at `3,828` prefill / **136 tok/s** decode, `22.8 GiB` VRAM, 2/2 needles; **1,021,463** tokens on `Unbound IQ4_XS` at **166 tok/s**, `20.2 GiB`, 2/2 needles). `int8` KV crashes at 1M (`qsa_indexer.cu:1409`).
 - **Prefix cache (5,098-token repeated prompt)**: `seppia` TTFT `0.61 s → 0.00 s` (255×), `Strata` TTFT `1.22 s → 0.06 s`.
 - **9-task tool-calling agent loop (`bench/agent_loop.md`)**: 1-card `seppia` passes **9/9 in 19.1 s** serial (**17.4 s** @4 in flight), beating 2-card `vLLM PP2` (`39.5 s` / `28.5 s`) and 3-card `Strata` (`54.0 s` / `58.0 s`) on short multi-turn tasks.
 - **Third-party `c1json` harness verification**: Claimed `1,039 tok/s` on `alesha-pro/Strata` did not reproduce on its own harness (`553.9 tok/s` max on copy-heavy `count`, `205–217 tok/s` on `toolcall`/`free`).
-- **Uncensored weights (`Unbound v1.1`)**: **0/10** refusals across all tested engines, **7/7** control panel, B-tree code compiles.
+- **Uncensored weights (`seppia main`, `seal2` 512K, `0/10` refusals)**: **`SC117 UD-IQ4_XS`** wins uncensored (**652.8 tok/s** short, **770.7** edit, **155/164 = 94.5 %** HumanEval, `-4.0 %` vs Stock), ahead of `Unbound v1.1 IQ4_XS` (**617.0** short, **712.2** edit, `153/164` HE; `7/7` panel and compiling B-tree on `llama.cpp`/`Strata`, while on `seppia main` both `SC117` and `Unbound v1.1` printed `compiles=False` on `btree`). Stock `UD-IQ4_XS` on `:8003` (`enable_thinking=false`) also scored `0/10` on `bench/refusal.py`.
 
 ## Quick answers
 
 - Can Qwen4-35B-A3B run on a single 24 GB GPU? Yes: 4-bit `UD-IQ4_XS` (19.0 GiB) + host engram (`--embed-host`, 0 GiB VRAM) runs at **680.0 tok/s** in **19.6 GiB** at 512K `seal2` (**93.3 % HumanEval**), holds **1M** (`974K` needle 2/2) in **22.8 GiB**, and `QEngine 2.2.0 B` reaches **1,134.5 tok/s** @8 streams on one card.
 - Fastest engine? Single card solo & 1M context: `seppia` (`680–691` stock, `807.2` hybrid edit, `716.2` OC). Multi-card solo & fleet concurrency: `QEngine 2.2.0 + DFlash2` (`734.6` solo `A-KF` TP3 P2P, `737.5` `B`+OC, `2,704.3` @16 `B` TP3 P2P, `4,037.5` @48 `B` `--replicas 3` stock / `4,441.0` @48 OC).
 - Multi-GPU without NVLink? Yes: permanent bare-metal PCIe 4.0 ×16 BAR1 P2P (`gpu-unlock` + `nvidia-open-p2p/580.196.07` DKMS + root-port ACS off, automated across driver updates by `scripts/nvidia-p2p-rebuild.sh`) delivers **26.37 GB/s** peer DMA across all 3 cards (`OK` 6/6 pairs).
-- Not claimed: public benchmarks beyond 164-task OpenAI HumanEval (`SWE-bench` / `MMLU` / `GPQA` not run), HyperQwen 43 GB NVFP4 container (skipped), 1M context on `int8` KV or `vLLM`, vision.
+- Not claimed: public benchmarks beyond 164-task OpenAI HumanEval (`SWE-bench` / `MMLU` / `GPQA` not run), HyperQwen 43 GB NVFP4 container (skipped), 1M context on `int8` KV or `vLLM`, vision benchmarks (`mmproj-BF16.gguf` is on disk and GPU 0 `/v1/models` advertises `["text", "image"]`, but multimodal latency/quality were not benchmarked here).
 
 ## Documentation Map
 
+- [Project & History Map](PROJECT-MAP.md)
 - [English Overview](README.md)
 - [Russian Overview](README.ru.md)
 - [Single RTX 3090 Benchmarks](docs/single-rtx-3090-benchmarks.md)
 - [Three RTX 3090s: Layer Split vs Tensor Parallel vs Replicas & BAR1 P2P](docs/multi-card-3x3090.md)
 - [seppia 512K & 1M Tuning](docs/seppia-512k-tuning.md)
 - [FAQ](docs/faq.md)
-- [29-Stage Benchmark Log](docs/stages.md)
+- [30-Stage Benchmark Log](docs/stages.md)
 - [Inference Engines & Flags](docs/engines.md)
 - [Weight Sets & Drafters](docs/weights.md)
 - [Third-Party Repositories Reviewed](docs/repos.md)

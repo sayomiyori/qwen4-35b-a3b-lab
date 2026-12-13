@@ -14,7 +14,7 @@ The multi-card numbers live in the [main README](../README.md#benchmarks); the c
 | **Peak decode, short code (512K `seal2`)** | **680.0 tok/s** | `seppia` `main` (`d1d7b4f`, CUDA 13.5), stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K |
 | **Decode, long code (B-tree, 11 450 tok out)** | **481.7 tok/s** | `seppia` `main` (`d1d7b4f`), stock `UD-IQ4_XS`, `seal2` 512K, TTFT 80 ms (`541.2` on `int8` 262K) |
 | **Decode, short code (`SC117` uncensored `UD-IQ4_XS`, 512K `seal2`)** | **652.8 tok/s** | `seppia` `main` (`d1d7b4f`), `SC117 UD-IQ4_XS` (`770.7` edit, **155/164 = 94.5 %** HE @ `775.6`; `Unbound v1.1`: `617.0` / `707.8`) |
-| **Single-card multi-stream (`@8` streams)** | **1 004.1 tok/s** | `QEngine` 2.2.0 (`ad5e020`), `KF4-DenseINT8` + `DFlash2`, 262K (`764.2` @4, `508.6` solo) |
+| **Single-card multi-stream (`@8` streams)** | **1 134.5 tok/s** `B` (`1 004.1` `A-KF`) | `QEngine` 2.2.0 (`ad5e020`), `INT4-DenseINT4` (`B`) / `KF4-DenseINT8` (`A-KF`) + `DFlash2`, 262K (`522.7` / `508.6` solo) |
 | Decode, free text (800-word essay) | **297.2 tok/s** (`244.0` @`temp=0.6`) | `seppia` `main` (`d1d7b4f`) greedy (`QEngine` 1-card: `294.4` greedy / `293.5` @`temp=0.6`) |
 | Prefill at 100K prompt | **7 688 tok/s** | `int8` KV (`7 069` on `seal2` 512K), 2/2 needles found |
 | Decode at 132K / 484K real text | **246 / 231 tok/s** | `seal2` 512K (`209 / 179 tok/s` on synthetic needle filler, 2/2 needles) |
@@ -22,10 +22,10 @@ The multi-card numbers live in the [main README](../README.md#benchmarks); the c
 | Prefix-cache hit (5 098 tokens re-sent) | **TTFT 0.00 s** | 0.61 s → 0.00 s, 255× |
 | VRAM at 512K | **19.6–21.2 / 24 GiB** | `20 073–21 742 MiB` (`seal2` 512K); `20.6 GiB` (`int8` 512K) |
 | TTFT, short prompt | **50–80 ms** | greedy, thinking off |
-| Refusals, 10 borderline prompts | **0 / 10** | Unbound v1.1 |
+| Refusals, 10 borderline prompts | **0 / 10** | `SC117 UD-IQ4_XS`, `Unbound v1.1`, and `seppia main` Stock `UD-IQ4_XS` (`thinking=off`) |
 | Code compiles (B-tree + 6 unittest classes) | **pass** | seppia, QEngine, Strata, llama.cpp, Maya |
 
-Short version: **a single 3090 is not the bottleneck for a 35B MoE**. 680–691 tok/s on single-stream code generation is over 5× what a stock `llama.cpp` build gives on the same card, 512K–1M context fits on `seal2` KV inside 24 GiB, and even single-card batching now crosses **1,004 tok/s** over 8 concurrent streams on `QEngine 2.2.0 + DFlash2`.
+Short version: **a single 3090 is not the bottleneck for a 35B MoE**. 680–691 tok/s on single-stream code generation is over 5× what a stock `llama.cpp` build gives on the same card, 512K–1M context fits on `seal2` KV inside 24 GiB, and even single-card batching now crosses **1,134.5 tok/s** (`B`; **1,004.1** `A-KF`) over 8 concurrent streams on `QEngine 2.2.0 + DFlash2`.
 
 ---
 
@@ -37,8 +37,8 @@ Nothing here is a tuned or overclocked result. One cell = one run unless the row
 | :--- | :--- |
 | Model | `Qwen/Qwen4-35B-A3B` — 35B MoE, ~3B active per token, 20B n-gram (engram) table on NVMe/RAM, 0 GiB VRAM for the table |
 | Weights (stock speed leader) | `unsloth/Qwen4-35B-A3B-GGUF` **`UD-IQ4_XS`**, 19.0 GiB (+18.7 % short code over Unbound) |
-| Weights (uncensored GGUF) | `nokeepai/Qwen4-35B-A3B-Unbound-GGUF` **v1.1**, `IQ4_XS` (19.3 GiB, two shards; second shard = engram table) & `IQ3_XXS` (14.8 GiB) |
-| Weights (QEngine native) | `bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine` (`A-KF`: KF4 experts + INT8 dense + host n-gram table) |
+| Weights (uncensored GGUF) | `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF` **`UD-IQ4_XS`** (`19.11 GiB`, uncensored winner: `652.8` tok/s, `155/164` HE) &amp; `nokeepai/Qwen4-35B-A3B-Unbound-GGUF` **v1.1** (`IQ4_XS` `19.3 GiB`, `IQ3_XXS` `14.8 GiB`) |
+| Weights (QEngine native) | `bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine` (`A-KF`) &amp; `bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine` (`B`) |
 | Drafter | `RadixArk/Qwen4-35B-A3B-Dflash2` (`DFlash2`), 754 MB Radix safetensors/pack · 213 MiB `q4_0-sel4` pack |
 | Engine (single-stream leader) | `seppia` **`main` `d1d7b4f`** (CUDA 13.5 `sm_86`, `l2_hints: true`), plus `2582038` / `v0.6.4` / `v0.6.3` baselines ([sfumato-ai/seppia](https://github.com/sfumato-ai/seppia)) |
 | Engine (comparison rows) | `QEngine` **2.2.0** (`ad5e020`), `Strata` fork **`ead3842`**, `llama.cpp` **`b13004`**, `Maya` **v1.2.8** |

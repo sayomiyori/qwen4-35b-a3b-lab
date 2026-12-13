@@ -10,7 +10,7 @@ The result is short and it is not what the flags suggested.
 
 ## The two builds
 
-`seppia doctor --json` on the shipped binary says `l2_hints: false, reason: built with CUDA 12.8, needs 13.4+`. The driver here is 13.0, so the `cu134` release is valid and carries `L2::cache_hint`. Both builds were run on identical weights and flags:
+`seppia doctor --json` on the shipped `v0.6.3` binary said `l2_hints: false, reason: built with CUDA 12.8, needs 13.4+`. Both `v0.6.4` (`cu134`) and the Dec 12 `main d1d7b4f` rebuild (`build.cuda_toolkit: "13.5"`, `version: "0.6.4"`) enable `l2_hints: true` on this host (`cuda_driver_version: 13000`, `cuda_runtime_version: 13020`; note `has_l2_evict_first` still reports `false` because `"runtime 13.2, needs 13.4+"`). First, the Dec 10 `cu128` vs `cu134` builds ran on identical weights and flags:
 
 | Metric (512K profile, stock `UD-IQ4_XS`) | v0.6.3 `cu128` (l2 hints **off**) | v0.6.4 `cu134` (l2 hints **on**) | Δ |
 | :--- | ---: | ---: | ---: |
@@ -57,29 +57,29 @@ The trade is behavioural, not numerical: `Unbound` was picked for its **0/10 ref
 
 ---
 
-## The config
+## The config (current GPU 0 default)
 
 ```bash
-cd /srv/models/weights/seppia
-CUDA_VISIBLE_DEVICES=0 ./bin/seppia serve \
+# Live path on hardpro-llm (managed by hardpro-seppia-brain.service):
+/srv/models/seppia134/bin/seppia serve \
   /srv/models/weights/coding/Qwen4-35B-A3B-UD-IQ4_XS/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
   --drafter dflash2 --drafter-path /srv/models/weights/coding/dflash2-radix \
   --quant kv=seal2 --embed-host --ctx 524288 \
-  --host 0.0.0.0 --port 8003
+  --model-id qwen4-35b-a3b --device 0 --host 0.0.0.0 --port 8003
 ```
 
-Binary: v0.6.4 `cu134` (`l2_hints: true`). No `--profile`, no `--draft-tokens`, no `--min-confidence` - the defaults win.
+*(Historical note: `/srv/models/seppia134/bin/seppia` is the initial `cu134` folder name, rebuilt in place on Dec 12 from `seppia main` `d1d7b4f` with CUDA `13.5` `l2_hints: true`; `seppia doctor --json` still prints `version: "0.6.4"`. No `--profile`, `--draft-tokens`, or `--min-confidence` — the defaults win. Earlier Dec 10 `v0.6.4 cu134` baseline values below are kept alongside Dec 12 `d1d7b4f` numbers.)*
 
-| 512K profile, measured | Value |
+| 512K profile, measured (`v0.6.4 cu134` → `main d1d7b4f`) | Value |
 | :--- | ---: |
-| Short code, steady | **640.9 tok/s** |
-| B-tree, 8 946 tok out | **475.4 tok/s** |
+| Short code, steady | 640.9 → **680.0 tok/s** |
+| B-tree (`8 946` → `11 450` tok out) | 475.4 → **481.7 tok/s** |
 | Decode at 100K | **209 tok/s** |
-| Decode at 487K | **179 tok/s** |
-| Cold prefill at 487K | ~5 270 tok/s (wall 92.5 s) |
+| Decode at 487K (synthetic needle) / 484K (real text) | **179** / **231 tok/s** |
+| Cold prefill at 487K (wall 92.5 s) | ~5 270 tok/s (wall 92.5 s) |
 | Needles 100K / 487K | 2/2 · 2/2 |
-| VRAM | 21 742 MiB |
-| Refusals (borderline set) | not re-measured on stock weights |
+| VRAM | 21 742 MiB → **20 073 MiB (`19.6 GiB`) idle** |
+| Refusals (`bench/refusal.py`, `thinking=off`) | **0 / 10** (`refusal_stock_ud.txt`) |
 
 ---
 
@@ -88,7 +88,7 @@ Binary: v0.6.4 `cu134` (`l2_hints: true`). No `--profile`, no `--draft-tokens`, 
 | Open | Detail |
 | :--- | :--- |
 | Depth A/B, like for like | the 487K cell for `Unbound` (189) came from a different probe (400-token needle) than this run's (300-token). The 179 here is not a clean comparison against it, in either direction |
-| Refusals on stock weights | the 0/10 refusal result belongs to `Unbound`. Re-run `refusal_probe` before switching production |
+| Refusals on stock weights | **Measured (12 Dec 2026).** On `:8003` (`seppia main d1d7b4f`, `enable_thinking=false`), Stock `UD-IQ4_XS` passed **`0 / 10`** on `bench/refusal.py` ([`refusal_stock_ud.txt`](../benchmarks/raw/logs/refusal_stock_ud.txt)), matching `SC117 UD-IQ4_XS` and `Unbound v1.1` (`0/10`) |
 | `--drafter hybrid` + `--suffix-corpus` | **Measured (12 Dec 2026).** With the `37M` agent suffix corpus (`seal2` 512K), `code_edit_probe` lifts from `790.8 →` **`807.2 tok/s`** (+2.1 %) and 10K B-tree rises from `481.7 →` **`500.4 tok/s`** (+3.9 %, `compiles=True`), while short non-corpus prompts slow `-5.9 %` (`680.0 → 639.9` short code, `297.2 → 296.0` greedy prose, `244.0 → 246.1` `temp=0.6`). Enable `--drafter hybrid` when most traffic is codebase diffs/edits ([log](../benchmarks/raw/logs/seppia_hybrid_suffix_ab.txt)) |
 | Reversible GDDR6X `+1000 MHz` OC | **Measured (12 Dec 2026).** Setting NVML `+2000` (`10,501 MHz` P2/compute, vs `9,501 MHz` stock, reset to `0` after exit) lifts `int8` 262K from `691.2 →` **`716.2 tok/s`** (`720.1` peak, +3.6 %, `64 °C`, `348 W`) and `seal2` 512K from `680.0 →` **`702.1 tok/s`** (+3.3 % short) / `481.7 →` **`497.0 tok/s`** (B-tree, `72 °C`, `346 W`) ([log](../benchmarks/raw/logs/gddr6x_oc_seppia_results.txt)) |
 | Public HumanEval (`164` tasks) | **Measured (12 Dec 2026).** `seppia` `main` `seal2` 512K (`UD-IQ4_XS` + `DFlash2`, stock clocks) passes **`153 / 164` (`93.3 %`)** at `791.3 tok/s` mean decode (`64.5 ms` avg TTFT, `56.9 s` total wall) ([log](../benchmarks/raw/logs/humaneval_seppia_seal2.txt)) |

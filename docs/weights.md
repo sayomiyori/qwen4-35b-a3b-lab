@@ -5,6 +5,7 @@ Every set of weights and every drafter that ran on this box, with links, sizes a
 | Role | Set | Link | Size on disk | Engine |
 |---|---|---|---:|---|
 | Single-card speed default | **Stock `UD-IQ4_XS`** | [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) | 19.0 GiB (+ 11.5 GiB engram shard) | seppia (`:8003` default), Maya |
+| Uncensored winner (abliterated UD) | **`SC117 UD-IQ4_XS`** | [SC117/Qwen4-35B-A3B-abliterated-UD-GGUF](https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-UD-GGUF) | 19.11 GiB (+ 11.5 GiB engram shard) | seppia (`652.8` short, **155/164 = 94.5 %** HE, `0/10` refusals) |
 | Uncensored GGUF | **Unbound v1.1** | [nokeepai/Qwen4-35B-A3B-Unbound-GGUF](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF) | 14.8 GiB (`IQ3_XXS`) / 19.3 GiB (`IQ4_XS`) | Strata (`:8095`), llama.cpp, seppia |
 | QEngine native (`A-KF`) | **KF4-DenseINT8** | [bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine](https://huggingface.co/bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine) | ~18.9 GiB GPU + 20.8 GB host n-gram | QEngine 2.2.0 (`1×`, `TP2`, `TP3`, `--replicas 3`) |
 | QEngine higher-TPS (`B`) | **INT4-DenseINT4** | [bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine](https://huggingface.co/bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine) | ~22.2–23.5 GiB GPU + 20.8 GB shared host n-gram | QEngine 2.2.0 (`1,134.5` @8 1×, `689.5` B-tree TP2, `2,704.3` @16 TP3, `4,037.5` @48 rep3; `151/164` = 92.1 % HumanEval vs `153/164` `A-KF`) |
@@ -19,7 +20,7 @@ Also seen while working on this: [nokeepai/Qwen4-35B-A3B-Unbound-Basalt](https:/
 
 ---
 
-## Why stock `UD-IQ4_XS` leads speed while `Unbound v1.1` stays for zero-refusal runs
+## Why stock `UD-IQ4_XS` leads speed while `SC117 UD-IQ4_XS` leads uncensored runs
 
 On `llama.cpp` (Stages 8–13), three GGUF candidates ran on the same stack, prompts and sampling:
 
