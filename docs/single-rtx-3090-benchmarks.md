@@ -165,7 +165,7 @@ Three things that cost an evening each:
 | :--- | :--- |
 | 1M context | **Verified on `seal2` KV**: `974 063` tokens on stock `UD-IQ4_XS` (`3 828` prefill, `136 tok/s` decode, 2/2 needles, `23 366 MiB = 22.8 GiB`) and `1 021 463` tokens on `Unbound IQ4_XS` (`3 834` prefill, `166 tok/s` decode, 2/2 needles, `20.2 GiB`). **Fails on `int8` KV** (`qsa_indexer.cu:1409`) |
 | Public benchmarks | **OpenAI HumanEval (164 tasks, isolated `python -I`) passes `153/164` (`93.3 %`)** on `seppia` `seal2` 512K at `791.3 tok/s` mean decode (`64.5 ms` TTFT); suites beyond HumanEval (`SWE-bench`, `MMLU`) were not run |
-| Vision | the model accepts images; that path was not tested |
+| Vision | **Tested on `seppia` `main` (`d1d7b4f`) + `mmproj-BF16.gguf` (`seal2` 512K)**: `6/7` visual panel (`ocr_serial` read `LAB-3890-U42`), cold decode `374.6 → 334.2 tok/s` (`400×400`..`2560×1440`, TTFT `90.3 → 1,342.3 ms`), `4×800×600` `380.7 tok/s`, `20.0 GiB` peak VRAM, image prefix reuse `none` (`0.97×`); not tested on QEngine / Strata / vLLM |
 | Multi-stream on `seppia` | `seppia` has no batch slots (concurrent requests serialise); for single-card concurrency, **`QEngine 2.2.0` + `DFlash2`** reaches **`1,004.1` (`A-KF`) / `1,134.5 tok/s` (`B`) @8 streams** (`1,165.6` OC) at 262K ctx on one 3090 |
 | Third-party `1 039 tok/s` claim | does not reproduce on this card, even on the claimant's own harness ([stage 20](stages.md)) |
 | Run count | short-code and `club_probe` cells are 3–5 runs; long B-tree and needle depth cells are 1–2 runs (±2–3 % noise) |
@@ -175,7 +175,7 @@ Three things that cost an evening each:
 ## Related
 
 - [Main README](../README.md) — 3-card batch scaling, 8-agent runs, claims vs measured
-- [`stages.md`](stages.md) — all 29 stages, including the runs that failed
+- [`stages.md`](stages.md) — all 31 stages, including the runs that failed
 - [`engines.md`](engines.md) — flags and per-engine limits
 - [`weights.md`](weights.md) — quants, drafters, disk sizes
 - [`methodology.md`](methodology.md) — hardware, prompts, counting rules, measurement traps

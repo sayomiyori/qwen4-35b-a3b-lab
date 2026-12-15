@@ -1,13 +1,13 @@
 # Qwen4-35B-A3B Lab (1×, 2×, and 3× RTX 3090)
 
-> Hardware-verified 30-stage benchmark log and reproducible setup guide for running Qwen4-35B-A3B on 1×, 2×, or 3× NVIDIA RTX 3090 (24 GiB each, sm_86, 32 GiB Resizable BAR, PCIe 4.0 x16 BAR1 P2P at 26.37 GB/s, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM. Six engines were measured on this box (seppia, QEngine, Strata fork and upstream, llama.cpp, Maya, vLLM W4A16 in TP2 and PP2); eight weight/drafter sets (including QEngine A-KF INT8, Checkpoint B INT4-DenseINT4, and SC117 UD-IQ4_XS), public OpenAI HumanEval (164 tasks), reversible GDDR6X +1000 MHz OC, raw run artifacts, and a stdlib Python probe + 9-task agent harness live in the repo.
+> Hardware-verified 31-stage benchmark log and reproducible setup guide for running Qwen4-35B-A3B on 1×, 2×, or 3× NVIDIA RTX 3090 (24 GiB each, sm_86, 32 GiB Resizable BAR, PCIe 4.0 x16 BAR1 P2P at 26.37 GB/s, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM. Six engines were measured on this box (seppia, QEngine, Strata fork and upstream, llama.cpp, Maya, vLLM W4A16 in TP2 and PP2); eight weight/drafter sets (including QEngine A-KF INT8, Checkpoint B INT4-DenseINT4, and SC117 UD-IQ4_XS), public OpenAI HumanEval (164 tasks), live Vision (`mmproj-BF16.gguf`), reversible GDDR6X +1000 MHz OC, raw run artifacts, and a stdlib Python probe + 9-task agent harness live in the repo.
 
 Repository: https://github.com/sayomiyori/qwen4-35b-a3b-lab
 Parent Rig Archive: https://github.com/sayomiyori/3x3090-ai-lab
 Author & Maintainer: sayomiyori (https://github.com/sayomiyori)
 License: MIT
 
-## Headline Verified Numbers (Dec 8–12, 2026)
+## Headline Verified Numbers (Dec 8–15, 2026)
 
 - **Single stream, 1× RTX 3090 (short code & edit)**: **691.2 tok/s** (`692.1` peak, `716.2` w/ +1000 MHz mem OC, `seppia` `main` `d1d7b4f` cu135 + stock `UD-IQ4_XS` + `DFlash2`, `int8` 262K), **680.0 tok/s** (`seal2` 512K, `702.1` OC, `19.6 GiB` idle VRAM), **807.2 tok/s** (`--drafter hybrid --suffix-corpus` code-edit probe vs `790.8` dflash2 baseline; `639.9` short / `500.4` B-tree), **565.0 tok/s** (`Unbound v1.1 IQ4_XS`, `int8` 262K), **522.7 tok/s** (`QEngine 2.2.0` `INT4-DenseINT4` Checkpoint `B`; `543.5` OC), **508.6 tok/s** (`QEngine 2.2.0` `KF4-DenseINT8` `A-KF`).
 - **Single stream, 1× RTX 3090 (long B-tree, 9–11.4K tokens out, compiles)**: **541.2 tok/s** (`seppia` stock `UD-IQ4_XS`, `int8` 262K), **507.6 tok/s** (`seppia` `Unbound IQ4_XS`, `int8` 262K), **500.4 tok/s** (`seppia --drafter hybrid`, `seal2` 512K), **481.7 tok/s** (`seppia` `dflash2` `seal2` 512K; `497.0` OC), **470.7 tok/s** (`QEngine 2.2.0 A-KF`), **403.1 tok/s** (`Strata` fork `IQ3_XXS`), **208.0 tok/s** (`llama.cpp` b13004 `MTP n=4`), **128.0 tok/s** (`Maya` v1.2.8 `auto`). Note: 1× `QEngine B` B-tree printed `576.7 tok/s` with `compiles=False`, while `TP2`/`TP3 B` compiled cleanly (`689.5` / `586.6`, `compiles=True`).
@@ -25,13 +25,14 @@ License: MIT
 - **9-task tool-calling agent loop (`bench/agent_loop.md`)**: 1-card `seppia` passes **9/9 in 19.1 s** serial (**17.4 s** @4 in flight), beating 2-card `vLLM PP2` (`39.5 s` / `28.5 s`) and 3-card `Strata` (`54.0 s` / `58.0 s`) on short multi-turn tasks.
 - **Third-party `c1json` harness verification**: Claimed `1,039 tok/s` on `alesha-pro/Strata` did not reproduce on its own harness (`553.9 tok/s` max on copy-heavy `count`, `205–217 tok/s` on `toolcall`/`free`).
 - **Uncensored weights (`seppia main`, `seal2` 512K, `0/10` refusals)**: **`SC117 UD-IQ4_XS`** wins uncensored (**652.8 tok/s** short, **770.7** edit, **155/164 = 94.5 %** HumanEval, `-4.0 %` vs Stock), ahead of `Unbound v1.1 IQ4_XS` (**617.0** short, **712.2** edit, `153/164` HE; `7/7` panel and compiling B-tree on `llama.cpp`/`Strata`, while on `seppia main` both `SC117` and `Unbound v1.1` printed `compiles=False` on `btree`). Stock `UD-IQ4_XS` on `:8003` (`enable_thinking=false`) also scored `0/10` on `bench/refusal.py`.
+- **Vision (`seppia main d1d7b4f` + `mmproj-BF16.gguf`, `seal2` 512K, `bench/vision_probe.py`)**: **6/7** on visual accuracy (`ocr_serial` misread `LAB-3090-V42` as `LAB-3890-U42`), cold decode **374.6 → 334.2 tok/s** across `400×400`–`2560×1440` (`90.3 → 1,342.3 ms` TTFT), `4×800×600` **380.7 tok/s** (`392.3 ms` TTFT), `20.0 GiB` peak VRAM, post-vision text **678.2 tok/s**; multimodal prefix-cache reuse is `none` (`reused_tokens=0`, `0.97×`).
 
 ## Quick answers
 
 - Can Qwen4-35B-A3B run on a single 24 GB GPU? Yes: 4-bit `UD-IQ4_XS` (19.0 GiB) + host engram (`--embed-host`, 0 GiB VRAM) runs at **680.0 tok/s** in **19.6 GiB** at 512K `seal2` (**93.3 % HumanEval**), holds **1M** (`974K` needle 2/2) in **22.8 GiB**, and `QEngine 2.2.0 B` reaches **1,134.5 tok/s** @8 streams on one card.
 - Fastest engine? Single card solo & 1M context: `seppia` (`680–691` stock, `807.2` hybrid edit, `716.2` OC). Multi-card solo & fleet concurrency: `QEngine 2.2.0 + DFlash2` (`734.6` solo `A-KF` TP3 P2P, `737.5` `B`+OC, `2,704.3` @16 `B` TP3 P2P, `4,037.5` @48 `B` `--replicas 3` stock / `4,441.0` @48 OC).
 - Multi-GPU without NVLink? Yes: permanent bare-metal PCIe 4.0 ×16 BAR1 P2P (`gpu-unlock` + `nvidia-open-p2p/580.196.07` DKMS + root-port ACS off, automated across driver updates by `scripts/nvidia-p2p-rebuild.sh`) delivers **26.37 GB/s** peer DMA across all 3 cards (`OK` 6/6 pairs).
-- Not claimed: public benchmarks beyond 164-task OpenAI HumanEval (`SWE-bench` / `MMLU` / `GPQA` not run), HyperQwen 43 GB NVFP4 container (skipped), 1M context on `int8` KV or `vLLM`, vision benchmarks (`mmproj-BF16.gguf` is on disk and GPU 0 `/v1/models` advertises `["text", "image"]`, but multimodal latency/quality were not benchmarked here).
+- Not claimed: public benchmarks beyond 164-task OpenAI HumanEval (`SWE-bench` / `MMLU` / `GPQA` not run), HyperQwen 43 GB NVFP4 container (skipped), 1M context on `int8` KV or `vLLM`, vision benchmarks on QEngine / Strata / vLLM (only `seppia` GPU 0 + `mmproj-BF16.gguf` was benchmarked in Stage 31; multimodal prefix-cache reuse is not supported in `seppia d1d7b4f`).
 
 ## Documentation Map
 
@@ -42,7 +43,7 @@ License: MIT
 - [Three RTX 3090s: Layer Split vs Tensor Parallel vs Replicas & BAR1 P2P](docs/multi-card-3x3090.md)
 - [seppia 512K & 1M Tuning](docs/seppia-512k-tuning.md)
 - [FAQ](docs/faq.md)
-- [30-Stage Benchmark Log](docs/stages.md)
+- [31-Stage Benchmark Log](docs/stages.md)
 - [Inference Engines & Flags](docs/engines.md)
 - [Weight Sets & Drafters](docs/weights.md)
 - [Third-Party Repositories Reviewed](docs/repos.md)

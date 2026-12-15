@@ -2,7 +2,7 @@
   "_meta": {
     "repo": "https://github.com/sayomiyori/qwen4-35b-a3b-lab",
     "author": "sayomiyori",
-    "measured": "2026-12-08 / 2026-12-13",
+    "measured": "2026-12-08 / 2026-12-15",
     "description": "Machine-readable copy of the measured numbers in README.md and docs/. Every record names the engine, weights, drafter, KV type, context window and workload, because none of those can be inferred from a tok/s figure.",
     "units": {
       "decode_tps": "generated tokens per second, TTFT excluded",
@@ -16,7 +16,7 @@
     "fields": {
       "id": "stable identifier, safe to reference",
       "gpu_count": "cards actually used by this run",
-      "workload": "short_code | long_code | free_text | structured | needle | long_context | prefix_cache | batch | humaneval",
+      "workload": "short_code | long_code | free_text | structured | needle | long_context | prefix_cache | batch | humaneval | vision",
       "runs": "number of repetitions; 1 means a single run",
       "verified": "false when the figure is a claim from another project, not a local measurement",
       "source": "where in this repository the run is documented"
@@ -24,7 +24,7 @@
     "not_claimed": [
       "Public benchmark suites beyond 164-task OpenAI HumanEval (SWE-bench, MMLU, GPQA were not run)",
       "1M context on int8 KV (loads on sm_86, crashes in qsa_indexer.cu:1409; verified on seal2 KV at 974K-1,021K)",
-      "Vision / image input",
+      "Vision on QEngine / Strata / vLLM (tested on live seppia GPU 0 with mmproj-BF16.gguf; multimodal prefix-cache reuse is not supported in seppia d1d7b4f)",
       "multi-stream batching on seppia (seppia has 1 slot; QEngine 2.2.0 reaches 1,134.5 tok/s @8 streams on 1 card)",
       "1M context on vLLM (KV capacity is 487,709 tokens at a 262,144 window)",
       "HyperQwen NVFP4 runtime (43 GB separate Docker checkpoint skipped; superseded at 262K ctx by 3-card QEngine --replicas 3)"
@@ -1925,6 +1925,66 @@
       "verified": true,
       "source": "benchmarks/raw/logs/seppia_main1213_gpu0_verify.txt",
       "note": "Live GPU 0 (:8003) native harness re-verify: short_code 684.5 tok/s, btree 484.5 tok/s (out=11450, compiles=True, 10 classes), refusal 0/10; standalone panel.py 4/7 (json/tool returned fenced ```json, catalog said 'нет доступа к каталогу' instead of exact keyword)"
+    },
+    {
+      "id": "single-3090-seppia-vision-mmproj-bf16-2026-12-15",
+      "date": "2026-12-15",
+      "gpu_count": 1,
+      "workload": "vision",
+      "prompt": "bench/vision_probe.py: 7-check visual accuracy panel + cold resolution sweep (400x400..2560x1440 + 4x_800x600) + post-vision short_code sanity",
+      "weights": "unsloth/Qwen4-35B-A3B-GGUF (UD-IQ4_XS) + mmproj-BF16.gguf (861 MiB)",
+      "engine": "seppia",
+      "engine_version": "main (d1d7b4f, cu135 build / version 0.6.4)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "seal2",
+      "context_window": 524288,
+      "oc_mem_mhz": 0,
+      "decode_tps": 366.2,
+      "ttft_ms": [
+        90.3,
+        1342.3
+      ],
+      "vision_panel_passed": 6,
+      "vision_panel_total": 7,
+      "vision_tiers": [
+        { "tier": "400x400", "prompt_tokens": 209, "ttft_ms": 90.3, "decode_tps": 374.6, "spec_tpr": 2.78 },
+        { "tier": "800x600", "prompt_tokens": 515, "ttft_ms": 137.2, "decode_tps": 347.9, "spec_tpr": 2.64 },
+        { "tier": "1280x720", "prompt_tokens": 960, "ttft_ms": 227.2, "decode_tps": 366.2, "spec_tpr": 2.81 },
+        { "tier": "1920x1080", "prompt_tokens": 2080, "ttft_ms": 497.8, "decode_tps": 340.0, "spec_tpr": 2.69 },
+        { "tier": "2560x1440", "prompt_tokens": 3640, "ttft_ms": 1342.3, "decode_tps": 334.2, "spec_tpr": 2.63 },
+        { "tier": "4x_800x600", "prompt_tokens": 1946, "ttft_ms": 392.3, "decode_tps": 380.7, "spec_tpr": 3.03 }
+      ],
+      "post_vision_text_tps": 678.2,
+      "vram_gib": 20.0,
+      "runs": 3,
+      "verified": true,
+      "source": "benchmarks/raw/logs/seppia_main1215_vision_gpu0.txt",
+      "note": "Stage 31 Vision on live GPU 0 (:8003): 6/7 accuracy (ocr_serial read LAB-3890-U42 instead of LAB-3090-V42); cold sweep reused=0 across all tiers; post-vision text 678.2 tok/s; VRAM 20292.9 -> 20474.9 MiB (+182 MiB)"
+    },
+    {
+      "id": "single-3090-seppia-vision-prefix-cache-2026-12-15",
+      "date": "2026-12-15",
+      "gpu_count": 1,
+      "workload": "vision",
+      "prompt": "bench/vision_probe.py Suite 3: repeated 1280x720 image prefix + follow-up question",
+      "weights": "unsloth/Qwen4-35B-A3B-GGUF (UD-IQ4_XS) + mmproj-BF16.gguf (861 MiB)",
+      "engine": "seppia",
+      "engine_version": "main (d1d7b4f, cu135 build / version 0.6.4)",
+      "drafter": "DFlash2 (RadixArk/Qwen4-35B-A3B-Dflash2)",
+      "kv": "seal2",
+      "context_window": 524288,
+      "oc_mem_mhz": 0,
+      "decode_tps": 781.5,
+      "ttft_ms": [
+        226.2,
+        232.1
+      ],
+      "reused_tokens": 0,
+      "vram_gib": 20.0,
+      "runs": 1,
+      "verified": true,
+      "source": "benchmarks/raw/logs/seppia_main1215_vision_gpu0.txt",
+      "note": "Cold 226.2 ms vs warm 232.1 ms (0.97x, reuse=none, reused_tokens=0) — seppia d1d7b4f does not reuse KV prefix across multimodal requests"
     }
   ],
   "claims_reviewed_not_reproduced": [
@@ -2016,7 +2076,7 @@
           "note": "155 SC117 · 153 stock/A-KF"
         }
       ],
-      "footer": "Every figure backed by raw logs in benchmarks/raw/ · Dec 8–13, 2026 · 30 stages · BAR1 P2P DKMS",
+      "footer": "Every figure backed by raw logs in benchmarks/raw/ · Dec 8–15, 2026 · 31 stages · BAR1 P2P DKMS",
       "cards": [
         {
           "slot": "GPU 0 · RTX 3090 24G",

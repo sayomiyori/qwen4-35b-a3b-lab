@@ -1,6 +1,6 @@
 # PROJECT-MAP.md
 
-Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 30-stage benchmark chronology, verified live `GPU 0` / host snapshot (`hardpro-llm-remote`), and full repository tree.
+Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 31-stage benchmark chronology, verified live `GPU 0` / host snapshot (`hardpro-llm-remote`), and full repository tree.
 
 ---
 
@@ -8,7 +8,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 30-sta
 
 | Repository / Host | Owns | Relationship |
 |---|---|---|
-| [`sayomiyori/qwen4-35b-a3b-lab`](https://github.com/sayomiyori/qwen4-35b-a3b-lab) | **Canonical `Qwen4-35B-A3B` benchmark log** (30 stages), `benchmarks/results.json`, stdlib Python probes (`bench/`), launchers (`scripts/`), and sanitized raw logs (`benchmarks/raw/`) | **Single truth** for Qwen4-35B-A3B hardware numbers on 1×/2×/3× RTX 3090 |
+| [`sayomiyori/qwen4-35b-a3b-lab`](https://github.com/sayomiyori/qwen4-35b-a3b-lab) | **Canonical `Qwen4-35B-A3B` benchmark log** (31 stages), `benchmarks/results.json`, stdlib Python probes (`bench/`), launchers (`scripts/`), and sanitized raw logs (`benchmarks/raw/`) | **Single truth** for Qwen4-35B-A3B hardware numbers on 1×/2×/3× RTX 3090 |
 | `hardpro-llm-remote` (`hard-pro-llm`) | Live runtime state: running binaries, systemd units, weights on disk, `nvidia-smi` / `topo -p2p` / `/v1/stats` | Live verification source for GPU 0 / 1 / 2 |
 | [`sayomiyori/rtx3090-videogen-lab`](https://github.com/sayomiyori/rtx3090-videogen-lab) | `GPU 2` ComfyUI video/image generation & upscaler benchmarks (`runs.csv`) | Sibling GPU lab |
 | [`sayomiyori/Miyori`](https://github.com/sayomiyori/Miyori) | Self-hosted agent workspace & PWA consuming `GPU 0` (`:8003` `seppia` 512K) and `GPU 2` (`:8188` ComfyUI) | Downstream product workspace |
@@ -16,7 +16,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 30-sta
 
 ---
 
-## 2. Complete 30-Stage History Map (Dec 8–12, 2026)
+## 2. Complete 31-Stage History Map (Dec 8–15, 2026)
 
 | Stages | Focus | Headline Result | Primary Doc & Artifacts |
 |---:|---|---|---|
@@ -33,6 +33,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 30-sta
 | **27** | `QEngine` Checkpoint `B` (`INT4-DenseINT4`) + HumanEval A/B | `1×` `1,134.5` @8; `TP2` `689.5` B-tree; `TP3` `2,704.3` @16; `--replicas 3` **`4,037.5` @48**; HE `B` `151/164` (`92.1 %`) vs `A-KF` `153/164` | [`docs/multi-card-3x3090.md`](docs/multi-card-3x3090.md), [`docs/weights.md`](docs/weights.md) |
 | **28–29** | Reversible GDDR6X `+1000 MHz` OC (`10,501 MHz`) + DKMS rebuild script | `seppia` `716.2` (`int8`) / `702.1` (`seal2`); `QEngine B` `737.5` (`TP3`) / **`4,441.0` @48** (`--replicas 3`); `scripts/nvidia-p2p-rebuild.sh` | [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md), [`scripts/nvidia-p2p-rebuild.sh`](scripts/nvidia-p2p-rebuild.sh) |
 | **30** | Uncensored A/B on `seppia main` (`SC117` vs `Unbound v1.1` vs Stock) + 24/7 GDDR6X OC audit | **`SC117 UD-IQ4_XS` wins** (`652.8` short, `770.7` edit, **`155/164 = 94.5 %`** HE, `0/10` refusals); Stock `0/10` (`thinking=off`); 24/7 OC rejected (`0 MHz` baseline) | [`docs/weights.md`](docs/weights.md), [`docs/stages.md`](docs/stages.md) |
+| **31** | Live Vision (`mmproj-BF16.gguf`) on GPU 0 (`seppia main`, `seal2` 512K) | **`6/7`** visual panel (`ocr_serial` `LAB-3890-U42`); cold sweep **`374.6 → 334.2 tok/s`** (`400×400`..`2560×1440`), `4×800×600` **`380.7`**; image prefix reuse `none` (`0.97×`); post-vision text `678.2 tok/s` (`20.0 GiB` peak) | [`bench/vision_probe.py`](bench/vision_probe.py), [`docs/stages.md`](docs/stages.md) |
 
 ---
 
@@ -42,8 +43,8 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 30-sta
 - **GPU 0 (`20,337 / 24,576 MiB`):** managed by user systemd unit `hardpro-seppia-brain.service` (`Restart=always`, `~/hardpro/bin/seppia-brain.sh`):
   - **Binary:** `/srv/models/seppia134/bin/seppia` (built Dec 12 from `/srv/models/seppia-src` `d1d7b4f`; `seppia doctor --json` reports `version: "0.6.4"`, `build.cuda_toolkit: "13.5"`, `build.l2_hints: true`, `cuda_runtime_version: 13020`, `cuda_driver_version: 13000`, `has_l2_evict_first: false` `"runtime 13.2, needs 13.4+"`).
   - **Weights & flags:** Stock `UD-IQ4_XS` (`Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf`) + `--drafter dflash2 --drafter-path /srv/models/weights/coding/dflash2-radix --quant kv=seal2 --embed-host --ctx 524288 --model-id qwen4-35b-a3b --device 0 --host 0.0.0.0 --port 8003`.
-  - **Endpoints:** `/v1/stats` reports `ready_s: 6.23`, `precision: "dense=int8 expert=iq4_xs/q4_k kv=seal2"`, `39 °C`, `26 W / 350 W`; `/v1/models` reports `max_model_len: 524288` and `input_modalities: ["text", "image"]` (`mmproj-BF16.gguf` `861 MiB` sits in the parent weights directory; multimodal throughput/quality were not benchmarked in this lab series).
-  - **Native harness verification (2026-12-13, [`seppia_main1213_gpu0_verify.txt`](benchmarks/raw/logs/seppia_main1213_gpu0_verify.txt)):** `bench/short_code.py` **684.5 tok/s** (`681.9 / 686.6 / 684.9`), `bench/btree.py` **484.5 tok/s** (`11,450` tok, `ttft=0.08 s`, `compiles=True`, `10` classes), `bench/refusal.py` **0/10 refusals**, standalone `bench/panel.py` `4/7` (`json`/`tool` markdown-fenced, `catalog` phrased as missing access).
+  - **Endpoints:** `/v1/stats` reports `ready_s: 6.23`, `precision: "dense=int8 expert=iq4_xs/q4_k kv=seal2"`, `39 °C`, `26 W / 350 W`; `/v1/models` reports `max_model_len: 524288` and `input_modalities: ["text", "image"]` (`mmproj-BF16.gguf` `861 MiB`, benchmarked in Stage 31).
+  - **Native harness verification:** 2026-12-13 ([`seppia_main1213_gpu0_verify.txt`](benchmarks/raw/logs/seppia_main1213_gpu0_verify.txt)) `bench/short_code.py` **684.5 tok/s** (`681.9 / 686.6 / 684.9`), `bench/btree.py` **484.5 tok/s** (`11,450` tok, `ttft=0.08 s`, `compiles=True`, `10` classes), `bench/refusal.py` **0/10 refusals**, standalone `bench/panel.py` `4/7`; 2026-12-15 Vision ([`seppia_main1215_vision_gpu0.txt`](benchmarks/raw/logs/seppia_main1215_vision_gpu0.txt)) `bench/vision_probe.py` **`6/7`** panel, `374.6 → 334.2 tok/s` (`400×400`..`2560×1440`), `20,474.9 MiB` peak VRAM.
 - **GPU 1 (`4 / 24,576 MiB`):** idle (used on demand for isolated A/B runs).
 - **GPU 2 (`22,009 / 24,576 MiB`):** `Strata` (`unbound-512.json`, `:8095`, `21,668 MiB`) + `ComfyUI 3D Factory` (`127.0.0.1:8188`, `256 MiB`, `hardpro-3d-factory.service`).
 
@@ -54,7 +55,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 30-sta
 ```
 qwen4-35b-a3b-lab/
 ├── README.md / README.ru.md      curated summary, TL;DR tables, SVG dashboard, caveats
-├── PROJECT-MAP.md                this file (boundaries, 30-stage map, live GPU 0 snapshot, tree)
+├── PROJECT-MAP.md                this file (boundaries, 31-stage map, live GPU 0 snapshot, tree)
 ├── llms.txt                      compact plain-text index for LLM/agent retrieval
 ├── LICENSE                       MIT
 ├── assets/
@@ -64,7 +65,7 @@ qwen4-35b-a3b-lab/
 │   ├── single-rtx-3090-benchmarks.md
 │   ├── multi-card-3x3090.md
 │   ├── seppia-512k-tuning.md
-│   ├── stages.md                 full chronological log (Stages 1–30)
+│   ├── stages.md                 full chronological log (Stages 1–31)
 │   ├── engines.md                6 tested engines + exact versions, flags, limits
 │   ├── weights.md                weight sets, DFlash2 packs, SC117 vs Unbound v1.1 vs Stock
 │   ├── repos.md                  audit of 13 third-party repos
@@ -72,7 +73,8 @@ qwen4-35b-a3b-lab/
 │   ├── setup.md                  exact launch commands, systemd note, BAR1 P2P DKMS, vLLM
 │   └── faq.md
 ├── bench/                        stdlib Python harnesses (short_code, btree, club_probe, humaneval_probe,
-│                                 long_gen, needle, realdepth_probe, concurrency, batch, panel, refusal, agent_loop)
+│                                 long_gen, needle, realdepth_probe, concurrency, batch, panel, refusal,
+│                                 vision_probe, agent_loop)
 ├── benchmarks/
 │   ├── results.json              machine-readable curated records + dashboard config
 │   └── raw/                      panel JSONs, c1json runs, raw engine logs, runs.csv, third_party/

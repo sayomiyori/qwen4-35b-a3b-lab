@@ -9,7 +9,7 @@
   <a href="https://github.com/sayomiyori/qwen4-35b-a3b-lab/commits/main"><img src="https://img.shields.io/github/last-commit/sayomiyori/qwen4-35b-a3b-lab?style=flat-square&logo=git&logoColor=F4EEEC&color=8F292F&labelColor=140F11" alt="Last Commit" /></a>
   <a href="docs/single-rtx-3090-benchmarks.md"><img src="https://img.shields.io/badge/1%C3%97%203090-%D0%93%D0%B0%D0%B9%D0%B4-8F292F?style=flat-square&logo=nvidia&logoColor=F4EEEC&labelColor=140F11" alt="Гайд 1× 3090" /></a>
   <a href="docs/multi-card-3x3090.md"><img src="https://img.shields.io/badge/3%C3%97%203090-BAR1%20P2P-8F292F?style=flat-square&labelColor=140F11" alt="3× 3090 и BAR1 P2P" /></a>
-  <a href="docs/stages.md"><img src="https://img.shields.io/badge/%D0%9B%D0%BE%D0%B3-30%20%D1%8D%D1%82%D0%B0%D0%BF%D0%BE%D0%B2-3A262B?style=flat-square&labelColor=140F11" alt="Лог 30 этапов" /></a>
+  <a href="docs/stages.md"><img src="https://img.shields.io/badge/%D0%9B%D0%BE%D0%B3-31%20%D1%8D%D1%82%D0%B0%D0%BF-3A262B?style=flat-square&labelColor=140F11" alt="Лог 31 этапа" /></a>
   <a href="docs/setup.md"><img src="https://img.shields.io/badge/%D0%94%D0%BE%D0%BA-%D0%97%D0%B0%D0%BF%D1%83%D1%81%D0%BA-3A262B?style=flat-square&labelColor=140F11" alt="Запуск" /></a>
   <a href="docs/faq.md"><img src="https://img.shields.io/badge/Docs-FAQ-3A262B?style=flat-square&labelColor=140F11" alt="FAQ" /></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/Index-llms.txt-3A262B?style=flat-square&labelColor=140F11" alt="llms.txt" /></a>
@@ -415,7 +415,7 @@ CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf 
 | `TP3` против `--replicas 3` | `TP3` объединяет пул KV на 3,07 млн токенов и даёт `734,6 tok/s` соло (`2 610,3` @16); `--replicas 3` поднимает три независимых инстанса по 262K (`508,6` соло, `3 425,6` @32) |
 | Без P2P против BAR1 P2P | Оба набора многокарточных замеров (`CNS` и BAR1 P2P `OK`) сохранены в `docs/multi-card-3x3090.md` и `benchmarks/results.json` |
 | Сток vs разгон GDDR6X | Все базовые таблицы — сток (`0 МГц`); обратимый разгон GDDR6X `+1000 МГц` (`10 501 МГц`, NVML `+2000`) вынесен отдельно и сбрасывается на выходе |
-| Исключено | Бенчмарки шире 164-задачного `HumanEval` (`SWE-bench`/`MMLU`), `Vision`, 43 ГБ контейнер `HyperQwen` и **1M на `int8` KV или `vLLM`** |
+| Исключено | Бенчмарки шире 164-задачного `HumanEval` (`SWE-bench`/`MMLU`), `Vision` на `QEngine`/`Strata`/`vLLM` (замерен только на `seppia` GPU 0: панель `6/7`, `374,6 → 334,2 tok/s`, `reuse=none`), 43 ГБ контейнер `HyperQwen` и **1M на `int8` KV или `vLLM`** |
 
 ---
 
@@ -423,12 +423,12 @@ CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf 
 
 | Документ | Содержание |
 | :--- | :--- |
-| [`PROJECT-MAP.md`](PROJECT-MAP.md) | Единая карта: границы репо, хронология 30 этапов, срез `GPU 0` на хосте и дерево файлов |
+| [`PROJECT-MAP.md`](PROJECT-MAP.md) | Единая карта: границы репо, хронология 31 этапа, срез `GPU 0` на хосте и дерево файлов |
 | [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Всё про **одну** 3090: 691,2 / 680,0 tok/s, 1 134,5 @8 (`B`), 512K–1M `seal2`, бюджет VRAM |
 | [`docs/multi-card-3x3090.md`](docs/multi-card-3x3090.md) | 2× и 3× 3090: layer split против TP2/TP3 и `--replicas 3`, `DFlash2` против `MTP`, без P2P против BAR1 P2P (`26,37 GB/s`) |
 | [`docs/seppia-512k-tuning.md`](docs/seppia-512k-tuning.md) | Что ускорило `seppia` на 512K/1M: сток против Unbound, реальный текст против needle, сборки `cu134`/`cu135` |
 | [`docs/faq.md`](docs/faq.md) | Короткие ответы: 24 ГБ, лучший движок, DFlash2 против MTP, BAR1 P2P без NVLink, 8–48 агентов, выбор кванта |
-| [`docs/stages.md`](docs/stages.md) | Хронологический инженерный лог на 30 этапов со всеми замерами, тупиками и фиксами |
+| [`docs/stages.md`](docs/stages.md) | Хронологический инженерный лог на 31 этап со всеми замерами, тупиками и фиксами |
 | [`docs/engines.md`](docs/engines.md) | 6 проверенных движков + 5 разобранных проектов: точные версии, флаги, ограничения |
 | [`docs/weights.md`](docs/weights.md) | Наборы весов, паки `DFlash2`, объём на диске/GPU и особенности форматов |
 | [`docs/repos.md`](docs/repos.md) | Ревизия 13 сторонних репозиториев, заявленные цифры против локальных замеров, проверка 404 |
@@ -436,7 +436,7 @@ CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf 
 | [`docs/setup.md`](docs/setup.md) | Команды запуска, порты, рецепт `QEngine` + BAR1 P2P DKMS, `vLLM` TP2/PP2, сборка паков |
 | [`bench/`](bench/README.md) | Python-харнесс без зависимостей: панель 7/7, HumanEval 164, короткий/длинный код, `club_probe`, батч |
 | [`bench/agent_loop.md`](bench/agent_loop.md) | Агентный бенчмарк из 9 задач: протокол, изолированный грейдер, последовательно и в 4 потока |
-| [`benchmarks/results.json`](benchmarks/results.json) | Единый машиночитаемый источник (80 замеров + спецификация дашборда для `scripts/make-charts.py`) |
+| [`benchmarks/results.json`](benchmarks/results.json) | Единый машиночитаемый источник (82 замера + спецификация дашборда для `scripts/make-charts.py`) |
 | [`benchmarks/raw/`](benchmarks/raw/README.md) | Сырые артефакты (панели, прогоны `c1json`, логи `QEngine`/`seppia`/`vLLM`) + `runs.csv` |
 | [`logs/`](logs/README.md) | Логи старта движков и снимки стенда (`CNS` и BAR1 P2P `OK`) |
 | [`scripts/`](scripts) | Лончеры и детерминированный генератор SVG-дашборда (`scripts/make-charts.py`) |
@@ -451,6 +451,6 @@ MIT — см. [`LICENSE`](LICENSE). Сторонние движки, квант�
 
 <div align="center">
 
-<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.md">English version</a> · <a href="PROJECT-MAP.md">Карта проекта</a> · <a href="docs/single-rtx-3090-benchmarks.md">Single 3090</a> · <a href="docs/multi-card-3x3090.md">3× 3090 &amp; P2P</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">Лог 30 этапов</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
+<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.md">English version</a> · <a href="PROJECT-MAP.md">Карта проекта</a> · <a href="docs/single-rtx-3090-benchmarks.md">Single 3090</a> · <a href="docs/multi-card-3x3090.md">3× 3090 &amp; P2P</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">Лог 31 этапа</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
 
 </div>

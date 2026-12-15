@@ -9,7 +9,7 @@
   <a href="https://github.com/sayomiyori/qwen4-35b-a3b-lab/commits/main"><img src="https://img.shields.io/github/last-commit/sayomiyori/qwen4-35b-a3b-lab?style=flat-square&logo=git&logoColor=F4EEEC&color=8F292F&labelColor=140F11" alt="Last Commit" /></a>
   <a href="docs/single-rtx-3090-benchmarks.md"><img src="https://img.shields.io/badge/1%C3%97%203090-Guide-8F292F?style=flat-square&logo=nvidia&logoColor=F4EEEC&labelColor=140F11" alt="1× 3090 Guide" /></a>
   <a href="docs/multi-card-3x3090.md"><img src="https://img.shields.io/badge/3%C3%97%203090-BAR1%20P2P-8F292F?style=flat-square&labelColor=140F11" alt="3× 3090 & BAR1 P2P" /></a>
-  <a href="docs/stages.md"><img src="https://img.shields.io/badge/Log-30%20Stages-3A262B?style=flat-square&labelColor=140F11" alt="30-stage log" /></a>
+  <a href="docs/stages.md"><img src="https://img.shields.io/badge/Log-31%20Stages-3A262B?style=flat-square&labelColor=140F11" alt="31-stage log" /></a>
   <a href="docs/setup.md"><img src="https://img.shields.io/badge/Docs-Setup-3A262B?style=flat-square&labelColor=140F11" alt="Setup" /></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/Index-llms.txt-3A262B?style=flat-square&labelColor=140F11" alt="llms.txt" /></a>
   <a href="https://github.com/sayomiyori/3x3090-ai-lab"><img src="https://img.shields.io/badge/Host%20Rig-3x3090--ai--lab-3A262B?style=flat-square&logo=github&logoColor=F4EEEC&labelColor=140F11" alt="3x3090-ai-lab" /></a>
@@ -398,7 +398,7 @@ Three non-obvious traps that cost real debugging time:
 | `TP3` vs `--replicas 3` | `TP3` pools 3.07M KV tokens across all 3 cards and hits `734.6 tok/s` solo (`2,610.3` @16); `--replicas 3` runs three independent 262K instances (`508.6` solo, `3,425.6` @32) |
 | Stock vs BAR1 P2P | Both no-P2P (`CNS`) and BAR1 P2P (`OK`) multi-GPU numbers are preserved in `docs/multi-card-3x3090.md` and `benchmarks/results.json` |
 | Stock vs GDDR6X OC | All baseline tables use `0 MHz` stock clocks; `+1000 MHz` GDDR6X (`10,501 MHz`, NVML `+2000`) runs are separated and reset on exit |
-| Excluded | Public suites beyond 164-task `HumanEval` (`SWE-bench`/`MMLU`), `Vision`, `HyperQwen` 43 GB Docker container, and **1M on `int8` KV or `vLLM`** |
+| Excluded | Public suites beyond 164-task `HumanEval` (`SWE-bench`/`MMLU`), `Vision` on `QEngine`/`Strata`/`vLLM` (tested only on `seppia` GPU 0: `6/7` panel, `374.6 → 334.2 tok/s`, `reuse=none`), `HyperQwen` 43 GB Docker container, and **1M on `int8` KV or `vLLM`** |
 
 ---
 
@@ -406,12 +406,12 @@ Three non-obvious traps that cost real debugging time:
 
 | Document | Scope |
 | :--- | :--- |
-| [`PROJECT-MAP.md`](PROJECT-MAP.md) | Unified map: repo boundaries, 30-stage chronology, live `GPU 0` snapshot, and full tree |
+| [`PROJECT-MAP.md`](PROJECT-MAP.md) | Unified map: repo boundaries, 31-stage chronology, live `GPU 0` snapshot, and full tree |
 | [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md) | Everything on **one** 3090: 691.2 / 680.0 tok/s, 1,134.5 @8 (`B`), 512K–1M `seal2`, VRAM math |
 | [`docs/multi-card-3x3090.md`](docs/multi-card-3x3090.md) | 2× &amp; 3× 3090: layer split vs TP2/TP3 vs `--replicas 3`, `DFlash2` vs `MTP`, no-P2P vs BAR1 P2P (`26.37 GB/s`) |
 | [`docs/seppia-512k-tuning.md`](docs/seppia-512k-tuning.md) | What moved `seppia` at 512K/1M: stock vs Unbound A/B, real-text vs needle depth, `cu134`/`cu135` builds |
 | [`docs/faq.md`](docs/faq.md) | Short answers: 24 GB fit, fastest engine, DFlash2 vs MTP, BAR1 P2P without NVLink, 8–48 agents, quant choice |
-| [`docs/stages.md`](docs/stages.md) | Chronological 30-stage engineering log with every run, dead end, fix, and caveat |
+| [`docs/stages.md`](docs/stages.md) | Chronological 31-stage engineering log with every run, dead end, fix, and caveat |
 | [`docs/engines.md`](docs/engines.md) | 6 tested engines + 5 reviewed projects: exact versions, flags, and limits |
 | [`docs/weights.md`](docs/weights.md) | Weight sets, `DFlash2` packs, disk/VRAM footprints, and format quirks |
 | [`docs/repos.md`](docs/repos.md) | Audit of 13 third-party repos, published claims vs local measurements, 404 check |
@@ -419,7 +419,7 @@ Three non-obvious traps that cost real debugging time:
 | [`docs/setup.md`](docs/setup.md) | Exact launch commands, ports, `QEngine` + BAR1 P2P DKMS recipe, `vLLM` TP2/PP2, pack build |
 | [`bench/`](bench/README.md) | Stdlib Python probe harness: 7-check panel, short/long code, `club_probe`, real-text depth, needles, batch |
 | [`bench/agent_loop.md`](bench/agent_loop.md) | 9-task tool-calling agent benchmark: protocol, isolated grader, serial vs 4-way results |
-| [`benchmarks/results.json`](benchmarks/results.json) | Single-source-of-truth JSON (80 measured records + dashboard spec driving `scripts/make-charts.py`) |
+| [`benchmarks/results.json`](benchmarks/results.json) | Single-source-of-truth JSON (82 measured records + dashboard spec driving `scripts/make-charts.py`) |
 | [`benchmarks/raw/`](benchmarks/raw/README.md) | Raw run artifacts (panel JSONs, `c1json`, `QEngine`/`seppia`/`vLLM` logs) + `runs.csv` |
 | [`logs/`](logs/README.md) | Engine startup logs and bare-metal rig snapshots (`CNS` and BAR1 P2P `OK`) |
 | [`scripts/`](scripts) | Launchers and deterministic SVG dashboard generator (`scripts/make-charts.py`) |
@@ -434,6 +434,6 @@ MIT — see [`LICENSE`](LICENSE). Third-party engines, quantizations, and weight
 
 <div align="center">
 
-<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.ru.md">Русская версия</a> · <a href="PROJECT-MAP.md">Project Map</a> · <a href="docs/single-rtx-3090-benchmarks.md">Single 3090</a> · <a href="docs/multi-card-3x3090.md">3× 3090 &amp; P2P</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">30-stage log</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
+<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.ru.md">Русская версия</a> · <a href="PROJECT-MAP.md">Project Map</a> · <a href="docs/single-rtx-3090-benchmarks.md">Single 3090</a> · <a href="docs/multi-card-3x3090.md">3× 3090 &amp; P2P</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">31-stage log</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
 
 </div>

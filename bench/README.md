@@ -28,6 +28,7 @@ python bench/humaneval_probe.py http://127.0.0.1:8003 qwen4-35b-a3b seppia-seal2
 | Script | Measures | Notes |
 | :--- | :--- | :--- |
 | `panel.py` | pass/fail on 7 fixed checks + per-check TTFT and tok/s | standalone **re-implementation**; the archived panels came from the author's board, so count them separately |
+| `vision_probe.py` | 7-check visual accuracy panel, cold resolution sweep (`400×400`–`2560×1440` + `4×800×600`), warm image prefix-cache, post-vision text sanity | pure stdlib PNG renderer + streaming client (`--self-test` validates PNG CRCs, tile math, and all 7 graders) |
 | `humaneval_probe.py` | OpenAI **HumanEval (164 tasks)** `pass@1`, `decode_tps`, `agg_wall_tps` | downloads `HumanEval.jsonl.gz` on first run, executes tests in `python -I` (5 s timeout) |
 | `short_code.py` | decode tok/s on a 600-token LRU-cache task, 3 runs | `--stream` with `include_usage`, thinking off |
 | `btree.py` | long-code decode on a 10–11K-token B-tree, `max_tokens` 16384 | also runs the output through `ast`/compile checks |
