@@ -99,6 +99,7 @@ Same Python B-tree prompt, greedy, thinking off, same host. Where the loaders al
 | **Strata** (`alesha-pro` fork) | `Unbound v1.1 IQ3_XXS` + `DFlash2`, `int8` 262K | 397.9 (404.5²) | 403.1 | 431.8 (`--batch 4`) | 60 ms |
 | **llamAmpere** `v0.9.0.5` (`cuda12`) | stock `UD-IQ4_XS` + `DFlash2`, `SJ-KVaRN` 262K | **369.0** | **351.5** (`True`) | — (`-np 1`) | ~370 ms |
 | **llama.cpp** `b13004`, `MTP n=4` | `Unbound v1.1 IQ3_XXS`, `q8_0` 262K | 213.0 (222.0²) | 208.0 | — | ~270 ms |
+| **llama.cpp** `b13413`, `DFlash2` | stock `UD-IQ4_XS` + `BF16 DFlash2`, `q8_0` 131K | 203.0 | 172.2 (`True`) | — | ~200 ms |
 | **Maya** `v1.2.8`, `auto` drafting | stock `UD-IQ4_XS`, `q8_0` 262K | 155.0 | 128.0 | — | — |
 | **llama.cpp**, `alesha` uncensored | `IQ3_XXS`, older MTP head | — | 139.9 | — | — |
 | **llama.cpp**, stock (no MTP) | stock `UD-IQ4_XS`, `f16` 32K | 110–125 | — | — | 185–315 ms |

@@ -121,6 +121,7 @@
 | **Strata** (форк `alesha-pro`) | `Unbound v1.1 IQ3_XXS` + `DFlash2` · `int8` 262K | 397,9 (404,5²) | 403,1 | 431,8 (`--batch 4`) | 60 мс |
 | **llamAmpere** `v0.9.0.5` (`cuda12`) | Сток `UD-IQ4_XS` + `DFlash2` · `SJ-KVaRN` 262K | **369,0** | **351,5** (`True`) | — (`-np 1`) | ~370 мс |
 | **llama.cpp** `b13004` (`MTP n=4`) | `Unbound v1.1 IQ3_XXS` · `q8_0` 262K | 213,0 (222,0²) | 208,0 | — | ~270 мс |
+| **llama.cpp** `b13413` (`DFlash2`) | Сток `UD-IQ4_XS` + `BF16 DFlash2` · `q8_0` 131K | 203,0 | 172,2 (`True`) | — | ~200 мс |
 | **Maya** `v1.2.8` (`auto` draft) | Сток `UD-IQ4_XS` · `q8_0` 262K | 155,0 | 128,0 | — | — |
 | **llama.cpp** (`alesha` uncensored) | `IQ3_XXS` (старая MTP-голова) | — | 139,9 | — | — |
 | **llama.cpp** сток (без спекуляции) | Сток `UD-IQ4_XS` · `f16` 32K | 110–125 | — | — | 185–315 мс |

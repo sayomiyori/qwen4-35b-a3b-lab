@@ -1,0 +1,64 @@
+=== GPU BEFORE ===
+0, 20405 MiB
+1, 4 MiB
+2, 20319 MiB
+--- Trying ctx=262144 ---
+EXITED EARLY (ctx=262144):
+0.01.106.576 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.01.106.579 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.01.106.596 W model has unused tensor blk.40.ffn_down_exps.weight (size = 184549376 bytes) -- ignoring
+0.01.106.631 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 184549376 bytes) -- ignoring
+0.01.106.651 W model has unused tensor blk.40.ffn_up_exps.weight (size = 184549376 bytes) -- ignoring
+0.01.106.668 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.01.106.689 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 720896 bytes) -- ignoring
+0.01.106.707 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 720896 bytes) -- ignoring
+0.01.106.726 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 720896 bytes) -- ignoring
+0.01.106.744 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 5767168 bytes) -- ignoring
+0.01.106.765 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.01.106.769 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.01.106.772 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.01.106.775 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1441792 bytes) -- ignoring
+0.01.106.794 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1441792 bytes) -- ignoring
+0.04.792.154 I cmn          init: llama threadpool init, n_threads = 32
+0.04.915.214 I common_speculative_init_result: loading draft model '/srv/models/weights/coding/dflash2-qwen4-35b/dflash2-Qwen4-35B-A3B-BF16.gguf'
+0.05.162.734 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 753.91 MiB on device 0: cudaMalloc failed: out of memory
+0.05.162.744 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 790533120
+0.05.223.253 E llama_model_load: error loading model: unable to allocate CUDA0 buffer
+0.05.223.260 E llama_model_load_from_file_impl: failed to load model
+0.05.223.262 E common_speculative_init_result: failed to load draft model, '/srv/models/weights/coding/dflash2-qwen4-35b/dflash2-Qwen4-35B-A3B-BF16.gguf'
+0.05.223.272 E srv    load_model: failed to load draft model, '/srv/models/weights/coding/dflash2-qwen4-35b/dflash2-Qwen4-35B-A3B-BF16.gguf'
+0.05.223.307 I srv    operator(): operator(): cleaning up before exit...
+0.05.226.353 E srv  server_run_i: exiting due to model loading error
+--- Trying ctx=131072 ---
+READY (ctx=131072) in 6s
+0.00.309.055 I spec common_specu: auto-detected speculative type 'draft-dflash' from the draft model metadata
+0.00.889.307 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.00.926.711 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.04.638.917 I common_speculative_init_result: loading draft model '/srv/models/weights/coding/dflash2-qwen4-35b/dflash2-Qwen4-35B-A3B-BF16.gguf'
+0.04.963.480 W llama_context: DFlash draft has no rope sections but the target uses M-RoPE, using [64, 0, 0, 0]
+0.04.968.603 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 131072, kv_unified = 'true'
+0.04.968.642 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash2'
+0.04.968.643 I common_speculative_impl_draft_dflash: - n_max=3, n_min=0, p_min=0.00
+0.04.968.644 I common_speculative_impl_draft_dflash: - block_size=8, mask_token_id=248077, n_extract=5
+0.04.968.806 I init: DFlash target features via device buffer
+0.04.992.351 I srv  server_on_li: listening on http://localhost:18091
+=== GPU AFTER LOAD ===
+0, 20405 MiB
+1, 22335 MiB
+2, 20319 MiB
+MODEL_ID=/srv/models/weights/coding/Qwen4-35B-A3B-UD-IQ4_XS/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+=== SHORT CODE ===
+llamacpp-b13413-dflash2 прогон 1: 200.1 tok/s (600 ток. за 3.5с)
+llamacpp-b13413-dflash2 прогон 2: 204.0 tok/s (600 ток. за 3.0с)
+llamacpp-b13413-dflash2 прогон 3: 204.7 tok/s (600 ток. за 3.0с)
+ИТОГ llamacpp-b13413-dflash2: средний декод 203.0 tok/s (мин 200.1 / макс 204.7)
+=== BTREE ===
+llamacpp-b13413-dflash2: prompt=184 out=9492 | ttft=0.2с | декод 172.2 tok/s | компилируется=True | классов 10
+=== GPU PEAK/POST ===
+0, 20405 MiB
+1, 22423 MiB
+2, 20319 MiB
+=== GPU AFTER CLEANUP ===
+0, 20405 MiB
+1, 4 MiB
+2, 20319 MiB

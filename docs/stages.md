@@ -628,6 +628,12 @@ CUDA_VISIBLE_DEVICES=2 python3 terminal/serve/server.py --engine strata \
 3. **`llamAmpere v0.9.0.5` (`CUDA 12`, `sm_86`, сток `UD-IQ4_XS` + `dflash2-Qwen4-35B-A3B-BF16.gguf`, `SJ-KVaRN 4/4` KV, 262K, `-np 1`, `22 949 МиБ` VRAM):**
    - `short_code`: **`369,0 tok/s`** (`349,8 / 379,0 / 378,3`);
    - `btree`: **`351,5 tok/s`** (`9 444` ток., `ttft=0,37 с`, `compiles=True`, `10` классов) — на 69 % быстрее базового `llama.cpp b13004` (`208,0 tok/s`) ([`stage32_llamampere.txt`](../benchmarks/raw/logs/stage32_llamampere.txt)).
+4. **`llama.cpp b13413` (`1.2.0-dev`, CUDA 13.5, с фиксом DFlash2 из PR #33695):** на `262K` с `BF16` драфтером не влезла в 24 ГБ (`cudaMalloc failed: 753,91 MiB`), на `131K` (`n_slots=4`, `q8_0`, `22 423 МиБ`) выдала **`203,0 tok/s`** `short_code` и **`172,2 tok/s`** `btree` (`9 492` ток., `compiles=True`, `10` классов) ([`stage32_llamacpp_b13413.txt`](../benchmarks/raw/logs/stage32_llamacpp_b13413.txt)).
+5. **Добор `QEngine 2.4.0` на 3× RTX 3090 (`A-KF` с `FLASH_MAX_SEQS=8` и `HumanEval 164` на `TP3`):**
+   - `A-KF` `--replicas mixed` (`FLASH_MAX_SEQS=8`): **`830,6 tok/s`** соло, `1 091,1` `@4`, **`1 944,7` `@8`**, `1 876,3` `@16`, `1 949,6` `@24` (`0` ошибок);
+   - `A-KF` `--replicas 3` (`FLASH_MAX_SEQS=8`): **`576,9 tok/s`** соло, `1 637,5` `@8`, `2 363,9` `@16`, **`3 161,7` `@24`** (`0` ошибок) ([`stage32_qe240_akf_3gpu.txt`](../benchmarks/raw/logs/stage32_qe240_akf_3gpu.txt));
+   - **`TP3 B`** (`--replicas 0`): `btree` **`726,2 tok/s`** (`8 817` ток., **`compiles=True`**, `10` классов); **HumanEval (164 задачи):** **`149 / 164` (`90,9 %`)** при **`1 108,3 tok/s`** среднего декода (`737,0` wall, `66,3 мс` TTFT, `53,5 с` на всё);
+   - **`TP3 A-KF`** (`--replicas 0`): **HumanEval (164 задачи):** **`151 / 164` (`92,1 %`)** при **`1 041,6 tok/s`** среднего декода (`704,6` wall, `66,4 мс` TTFT, `50,2 с` на всё) ([`stage32_humaneval_qe240.txt`](../benchmarks/raw/logs/stage32_humaneval_qe240.txt)).
 
 ## Границы
 

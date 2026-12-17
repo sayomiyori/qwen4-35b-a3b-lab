@@ -8,7 +8,7 @@ Every engine I actually ran on this box, in the order it earned its place. Links
 | QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | **2.4.0** (`b6e103c`, CUDA 13.5) &amp; 2.2.0 (`ad5e020`) | 2026-12-17 | see repo | 1–3 GPU &amp; multi-stream leader (**674.3** 1× `B`, **1,819 @32** 1×, **915.9** TP3 `B`, **4,729.0** @48 `--replicas 3` stock) |
 | Strata (fork) | [alesha-pro/Strata](https://github.com/alesha-pro/Strata) | commit **`ead3842d1a8f8020e54ddaa24da26d77bce071ca`** (2026-12-07), `sm_86` build | 2026-12-09 | MIT (fork of MIT) | uncensored GGUF 512K &amp; 3-card layer split (`829.5` @8) |
 | Strata (upstream) | [Niko1221/Strata](https://github.com/Niko1221/Strata) | 0.2.28 / Control 0.1.75.1 | 2026-12-08 | MIT | base of the fork above |
-| llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | **b13004** | 2026-12-09 | MIT | fallback and reference (`213 tok/s` `MTP n=4`) |
+| llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | **b13413** (`DFlash2` 131K) &amp; **b13004** (`MTP n=4` 262K) | 2026-12-17 | MIT | fallback and reference (`203.0` `DFlash2` / `213.0` `MTP n=4`) |
 | llamAmpere | [JakeATX/llamAmpere](https://github.com/JakeATX/llamAmpere) | **v0.9.0.5** (`cuda12`, `sm_86`) | 2026-12-17 | MIT | Ampere-tuned `llama.cpp` fork (`369.0` short / `351.5` B-tree with `DFlash2` + `SJ-KVaRN 4/4`) |
 | Maya | [mw00/project-maya](https://github.com/mw00/project-maya) | **v1.2.8** (`maya-qwen4moe`), HEAD `78a5659` | 2026-12-09 | repo licenses, see `LICENSES.md` | tested, not adopted (`155 tok/s`) |
 | vLLM | [vllm-project/vllm](https://github.com/vllm-project/vllm) | **0.34.0**, torch 2.14.0+cu130 | 2026-12-09 | Apache-2.0 | 2-card W4A16 PP2 reference (`1,697.4` @24, 8K ctx) |

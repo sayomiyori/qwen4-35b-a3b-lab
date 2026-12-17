@@ -35,8 +35,10 @@ Single-card GGUF numbers (`seppia` `680.0–691.2 tok/s`, 512K–1M `seal2`) liv
 | `QEngine` 2.4.0 `TP2` (`0,1`, BAR1 P2P, `A-KF`) | 2 | `OK` | `KF4-INT8` / `DFlash2` adapt | **830.8** | — | 1,112.2 | 1,770.1 | 2,486.9 | 2,775.4 (@32) |
 | **`QEngine` 2.4.0 `TP2` (`0,1`, BAR1 P2P, `B`)** | **2** | **`OK`** | **`INT4-INT4` / `DFlash2` adapt** | **833.2** | **758.1** | **1,241.8** | **1,840.1** | **2,496.4** | **2,829.8** (@32) |
 | `QEngine` 2.4.0 `mixed 2+1` (`0,1,2`, `B`) | 3 | `OK` | `INT4-INT4` / `DFlash2` adapt | **845.1** | — | **1,268.4** | **2,014.1** | **2,781.4** | 2,953.4 (@32) · 3,183.1 (@48) |
-| `QEngine` 2.4.0 `TP3` (`0,1,2`, BAR1 P2P, `A-KF`) | 3 | `OK` | `KF4-INT8` / `DFlash2` adapt | 769.6 | — | 1,170.8 | **1,908.8** | **2,738.4** | 2,694.5 (@32) |
-| **`QEngine` 2.4.0 `TP3` (`0,1,2`, BAR1 P2P, `B`)** | **3** | **`OK`** | **`INT4-INT4` / `DFlash2` adapt** | **915.9** | — | **1,266.5** | 1,743.2 | **2,731.7** | **2,818.0** (@32) |
+| `QEngine` 2.4.0 `mixed 2+1` (`0,1,2`, `A-KF`, `MAX_SEQS=8`) | 3 | `OK` | `KF4-INT8` / `DFlash2` adapt | **830.6** | — | 1,091.1 | **1,944.7** | 1,876.3 | 1,949.6 (@24) |
+| `QEngine` 2.4.0 `TP3` (`0,1,2`, BAR1 P2P, `A-KF`) | 3 | `OK` | `KF4-INT8` / `DFlash2` adapt | 769.6 | — | 1,170.8 | **1,908.8** | **2,738.4** | 2,694.5 (@32) · **151/164 HE** (`1,041.6`) |
+| **`QEngine` 2.4.0 `TP3` (`0,1,2`, BAR1 P2P, `B`)** | **3** | **`OK`** | **`INT4-INT4` / `DFlash2` adapt** | **915.9** | **726.2** (`True`) | **1,266.5** | 1,743.2 | **2,731.7** | **2,818.0** (@32) · **149/164 HE** (`1,108.3`) |
+| `QEngine` 2.4.0 `--replicas 3` (`A-KF`, `MAX_SEQS=8`) | 3 | — | `KF4-INT8` / `DFlash2` adapt | 576.9 | — | — | 1,637.5 | 2,363.9 | 3,161.7 (@24) |
 | **`QEngine` 2.4.0 `--replicas 3` (`B`, 96 slots)** | **3** | — | **`INT4-INT4` / `DFlash2` adapt** | **677.2** | — | 1,127.5 | 1,791.6 | 2,666.0 | **3,585.0** (@24) · **3,859.1** (@32) · **4,729.0** (@48) · **4,040.6** (@64) |
 
 <sub>¹ `Strata` silently falls back from `DFlash2` to `MTP` under `--layer-split`. ² `vLLM` B-tree (`227.2 tok/s`) was measured on `TP2` at 262K ctx. ³ Dec 10 `QEngine` runs omitted `FLASH_DFLASH_MODEL`, falling back to `MTP` drafts ([Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1)). ⁴ `400`-token batch probe single-stream wave; 1-card 600-token short-code probe is `508.6` (`A-KF`) / `522.7 tok/s` (`B`). ⁵ On 1-GPU `B` only, B-tree printed `compiles=False`; `TP2 B` (`689.5`) and `TP3 B` (`586.6`) compiled cleanly (`compiles=True`).</sub>

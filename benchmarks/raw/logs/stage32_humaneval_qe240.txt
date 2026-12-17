@@ -1,0 +1,25 @@
+================ 3C: TP3 B B-tree + HumanEval 164 ================
+READY in 29s
+qe240-tp3-b: prompt=184 out=8817 | ttft=0.09с | декод 726.2 tok/s | компилируется=True | классов 10
+[qe240-tp3-b] 20/164 passed=20 (100.0%) | last=HumanEval/19 1174.5 tok/s
+[qe240-tp3-b] 40/164 passed=40 (100.0%) | last=HumanEval/39 1088.1 tok/s
+[qe240-tp3-b] 60/164 passed=59 (98.3%) | last=HumanEval/59 1181.9 tok/s
+[qe240-tp3-b] 80/164 passed=79 (98.8%) | last=HumanEval/79 1134.7 tok/s
+[qe240-tp3-b] 100/164 passed=94 (94.0%) | last=HumanEval/99 1109.7 tok/s
+[qe240-tp3-b] 120/164 passed=113 (94.2%) | last=HumanEval/119 842.9 tok/s
+[qe240-tp3-b] 140/164 passed=128 (91.4%) | last=HumanEval/139 1191.7 tok/s
+[qe240-tp3-b] 160/164 passed=146 (91.2%) | last=HumanEval/159 1059.3 tok/s
+[qe240-tp3-b] 164/164 passed=149 (90.9%) | last=HumanEval/163 1108.7 tok/s
+HUMANEVAL qe240-tp3-b: passed=149/164 (90.9%) | total_tok=39409 | wall=53.5s | mean_decode_tps=1108.3 | agg_wall_tps=737.0 | avg_ttft=66.3ms
+================ 3D: TP3 A-KF HumanEval 164 ================
+READY in 31s
+[qe240-tp3-akf] 20/164 passed=20 (100.0%) | last=HumanEval/19 1029.9 tok/s
+[qe240-tp3-akf] 40/164 passed=39 (97.5%) | last=HumanEval/39 1152.0 tok/s
+[qe240-tp3-akf] 60/164 passed=59 (98.3%) | last=HumanEval/59 1130.6 tok/s
+[qe240-tp3-akf] 80/164 passed=77 (96.2%) | last=HumanEval/79 1091.0 tok/s
+[qe240-tp3-akf] 100/164 passed=96 (96.0%) | last=HumanEval/99 1069.1 tok/s
+[qe240-tp3-akf] 120/164 passed=114 (95.0%) | last=HumanEval/119 1074.6 tok/s
+[qe240-tp3-akf] 140/164 passed=129 (92.1%) | last=HumanEval/139 1144.3 tok/s
+[qe240-tp3-akf] 160/164 passed=147 (91.9%) | last=HumanEval/159 958.8 tok/s
+[qe240-tp3-akf] 164/164 passed=151 (92.1%) | last=HumanEval/163 1037.7 tok/s
+HUMANEVAL qe240-tp3-akf: passed=151/164 (92.1%) | total_tok=35392 | wall=50.2s | mean_decode_tps=1041.6 | agg_wall_tps=704.6 | avg_ttft=66.4ms
