@@ -1,6 +1,6 @@
 # PROJECT-MAP.md
 
-Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 31-stage benchmark chronology, verified live `GPU 0` / host snapshot (`hardpro-llm-remote`), and full repository tree.
+Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 32-stage benchmark chronology, verified live `GPU 0` / host snapshot (`hardpro-llm-remote`), and full repository tree.
 
 ---
 
@@ -16,7 +16,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 31-sta
 
 ---
 
-## 2. Complete 31-Stage History Map (Dec 8–15, 2026)
+## 2. Complete 32-Stage History Map (Dec 8–17, 2026)
 
 | Stages | Focus | Headline Result | Primary Doc & Artifacts |
 |---:|---|---|---|
@@ -34,6 +34,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 31-sta
 | **28–29** | Reversible GDDR6X `+1000 MHz` OC (`10,501 MHz`) + DKMS rebuild script | `seppia` `716.2` (`int8`) / `702.1` (`seal2`); `QEngine B` `737.5` (`TP3`) / **`4,441.0` @48** (`--replicas 3`); `scripts/nvidia-p2p-rebuild.sh` | [`docs/single-rtx-3090-benchmarks.md`](docs/single-rtx-3090-benchmarks.md), [`scripts/nvidia-p2p-rebuild.sh`](scripts/nvidia-p2p-rebuild.sh) |
 | **30** | Uncensored A/B on `seppia main` (`SC117` vs `Unbound v1.1` vs Stock) + 24/7 GDDR6X OC audit | **`SC117 UD-IQ4_XS` wins** (`652.8` short, `770.7` edit, **`155/164 = 94.5 %`** HE, `0/10` refusals); Stock `0/10` (`thinking=off`); 24/7 OC rejected (`0 MHz` baseline) | [`docs/weights.md`](docs/weights.md), [`docs/stages.md`](docs/stages.md) |
 | **31** | Live Vision (`mmproj-BF16.gguf`) on GPU 0 (`seppia main`, `seal2` 512K) | **`6/7`** visual panel (`ocr_serial` `LAB-3890-U42`); cold sweep **`374.6 → 334.2 tok/s`** (`400×400`..`2560×1440`), `4×800×600` **`380.7`**; image prefix reuse `none` (`0.97×`); post-vision text `678.2 tok/s` (`20.0 GiB` peak) | [`bench/vision_probe.py`](bench/vision_probe.py), [`docs/stages.md`](docs/stages.md) |
+| **32** | `QEngine 2.4.0` (`b6e103c`, 1×/TP2/2+1/TP3/Rep3), `seppia main` (`9f594ce`, v0.7.0), `llamAmpere v0.9.0.5` | `QEngine 2.4.0 B` **674.3** (1×), **1,819.0 @32** (1×), **833.2** (TP2), **2,014 @8 / 2,781 @16** (`2+1`), **915.9** (TP3), **4,729.0 @48** (`--replicas 3` stock); `seppia 9f594ce` `957.6 @8` (`int8` 262K); `llamAmpere v0.9.0.5` **369.0 / 351.5** (`compiles=True`) | [`docs/stages.md`](docs/stages.md), [`docs/multi-card-3x3090.md`](docs/multi-card-3x3090.md) |
 
 ---
 

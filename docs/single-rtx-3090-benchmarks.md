@@ -84,6 +84,10 @@ Same Python B-tree prompt, greedy, thinking off, same host. Where the loaders al
 | Engine | Weights &amp; KV | Short code (~600 tok) | Long code (B-tree, 9–11K tok) | Batch `@8` (1 card) | TTFT |
 | :--- | :--- | ---: | ---: | ---: | ---: |
 | **seppia** `main` (`d1d7b4f`, cu135) | stock `UD-IQ4_XS` + `DFlash2`, `int8` 262K | **691.2** | **541.2**¹ | — | **66–80 ms** |
+| **seppia** `main` (`9f594ce`, v0.7.0 cu135) | stock `UD-IQ4_XS` + `DFlash2+Suffix`, `int8` 262K | 534.6 | — | **957.6** (`865.5 @4`) | 30–60 ms |
+| **seppia** `main` (`9f594ce`, v0.7.0 cu135) | stock `UD-IQ4_XS` + `DFlash2+Suffix`, `seal2` 512K | 474.1 (662.9 p1) | 488.8 (`False`) | fail (`cudaErrorIllegalAddress`) | 70 ms |
+| **QEngine** 2.4.0 (`B`, `b6e103c`) | `INT4-DenseINT4` + adaptive `DFlash2`, `fp8` 262K | **674.3** (691.5 peak) | — | **1,186.5** (`1,819.0 @32`) | 60–100 ms |
+| **QEngine** 2.4.0 (`A-KF`, `b6e103c`) | `KF4-DenseINT8` + adaptive `DFlash2`, `fp8` 262K | **571.1** | — | **1,029.5** (`1,685.1 @32`) | 80 ms |
 | **seppia** `main` (`d1d7b4f`, cu135) | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | **680.0** | **481.7** | — | **70–80 ms** |
 | **seppia** `main` (`--drafter hybrid`) | stock `UD-IQ4_XS` + `DFlash2+Suffix`, `seal2` 512K | 639.9 (**807.2** edit) | **500.4** | — | 60–80 ms |
 | **seppia** `main` (`2582038`, cu134) | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | 644.6 | 477.5 | — | 70 ms |
@@ -93,6 +97,7 @@ Same Python B-tree prompt, greedy, thinking off, same host. Where the loaders al
 | **QEngine** 2.2.0 (`B`, `ad5e020`) | `INT4-DenseINT4` (`B`) + `DFlash2`, `fp8` 262K | **522.7** | 576.7³ (`compiles=False`) | **1,134.5** | 50–80 ms |
 | **QEngine** 2.2.0 (`ad5e020`) | `KF4-DenseINT8` (`A-KF`) + `DFlash2`, `fp8` 262K | **508.6** | **470.7** | **1,004.1** | 80 ms |
 | **Strata** (`alesha-pro` fork) | `Unbound v1.1 IQ3_XXS` + `DFlash2`, `int8` 262K | 397.9 (404.5²) | 403.1 | 431.8 (`--batch 4`) | 60 ms |
+| **llamAmpere** `v0.9.0.5` (`cuda12`) | stock `UD-IQ4_XS` + `DFlash2`, `SJ-KVaRN` 262K | **369.0** | **351.5** (`True`) | — (`-np 1`) | ~370 ms |
 | **llama.cpp** `b13004`, `MTP n=4` | `Unbound v1.1 IQ3_XXS`, `q8_0` 262K | 213.0 (222.0²) | 208.0 | — | ~270 ms |
 | **Maya** `v1.2.8`, `auto` drafting | stock `UD-IQ4_XS`, `q8_0` 262K | 155.0 | 128.0 | — | — |
 | **llama.cpp**, `alesha` uncensored | `IQ3_XXS`, older MTP head | — | 139.9 | — | — |

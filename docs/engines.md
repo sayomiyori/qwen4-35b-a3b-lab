@@ -4,11 +4,12 @@ Every engine I actually ran on this box, in the order it earned its place. Links
 
 | Engine | Upstream | Version used | Verified | License | Role here |
 |---|---|---|---|---|---|
-| seppia | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) | **`main` `d1d7b4f`** (`sm_86`, CUDA 13.5 `l2_hints=ON`), plus `v0.6.4` / `v0.6.3` | 2026-12-12 | BUSL-1.1 | 1-GPU single-stream &amp; 512K–1M leader (**691.2 / 680.0 tok/s**) |
-| QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | **2.2.0** (`ad5e020`, CUDA 13.5) &amp; 2.1.0 (`7793da1`) | 2026-12-12 | see repo | multi-GPU TP2/TP3 &amp; 3-replica leader (**734.6** solo `A-KF` TP3, **689.5** B-tree `B` TP2, **2,704.3** @16 `B` TP3, **4,037.5** @48 `B` rep3 / **4,441.0** OC) |
+| seppia | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) | **`main` `d1d7b4f`** (live GPU 0) &amp; **`main` `9f594ce` (`v0.7.0`)** | 2026-12-17 | BUSL-1.1 | 1-GPU single-stream &amp; 512K–1M leader (**691.2 / 680.0 tok/s** on `d1d7b4f`; `957.6 @8` `int8` on `9f594ce`) |
+| QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | **2.4.0** (`b6e103c`, CUDA 13.5) &amp; 2.2.0 (`ad5e020`) | 2026-12-17 | see repo | 1–3 GPU &amp; multi-stream leader (**674.3** 1× `B`, **1,819 @32** 1×, **915.9** TP3 `B`, **4,729.0** @48 `--replicas 3` stock) |
 | Strata (fork) | [alesha-pro/Strata](https://github.com/alesha-pro/Strata) | commit **`ead3842d1a8f8020e54ddaa24da26d77bce071ca`** (2026-12-07), `sm_86` build | 2026-12-09 | MIT (fork of MIT) | uncensored GGUF 512K &amp; 3-card layer split (`829.5` @8) |
 | Strata (upstream) | [Niko1221/Strata](https://github.com/Niko1221/Strata) | 0.2.28 / Control 0.1.75.1 | 2026-12-08 | MIT | base of the fork above |
 | llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | **b13004** | 2026-12-09 | MIT | fallback and reference (`213 tok/s` `MTP n=4`) |
+| llamAmpere | [JakeATX/llamAmpere](https://github.com/JakeATX/llamAmpere) | **v0.9.0.5** (`cuda12`, `sm_86`) | 2026-12-17 | MIT | Ampere-tuned `llama.cpp` fork (`369.0` short / `351.5` B-tree with `DFlash2` + `SJ-KVaRN 4/4`) |
 | Maya | [mw00/project-maya](https://github.com/mw00/project-maya) | **v1.2.8** (`maya-qwen4moe`), HEAD `78a5659` | 2026-12-09 | repo licenses, see `LICENSES.md` | tested, not adopted (`155 tok/s`) |
 | vLLM | [vllm-project/vllm](https://github.com/vllm-project/vllm) | **0.34.0**, torch 2.14.0+cu130 | 2026-12-09 | Apache-2.0 | 2-card W4A16 PP2 reference (`1,697.4` @24, 8K ctx) |
 
@@ -32,7 +33,7 @@ Bare-metal C++20/CUDA engine, single binary, sm_86 build. Its edge is the block 
 
 Measured on `main` `d1d7b4f` (CUDA 13.5, `l2_hints: true`): **691.2** short code (`int8` 262K, stock `UD-IQ4_XS`), **680.0** short code and **481.7** B-tree (`seal2` 512K, stock `UD-IQ4_XS`), **297.2** greedy narrative (`244.0` @`temp=0.6`). Earlier `v0.6.3` / `v0.6.4` runs: **565 / 507.6** on `Unbound IQ4_XS`, **541.2** B-tree on stock `int8` 262K, prefill **7 688** at 100K (`int8`), real-text decode **246** at 132K and **231** at 484K (`seal2`), **136** at 974K (1M `seal2`, 2/2 needles), prefix-cache TTFT **0.00 s** on a repeated 5 098-token prompt.
 
-Known limits on this box: **1M on `int8` KV** crashes during generation (`qsa_indexer.cu:1409`, recovered via `nvidia-smi -r`; use `seal2` for 1M), and `seppia` has **no batch slots** — it serialises concurrent requests (use `QEngine` for 1-card or 3-card concurrency).
+Known limits on this box: on `d1d7b4f`, **1M on `int8` KV** crashes during generation (`qsa_indexer.cu:1409`, recovered via `nvidia-smi -r`; use `seal2` for 1M) and `seppia` has **no batch slots**. Testing `main` `9f594ce` (`v0.7.0`, Dec 17) adds `--max-batch` (`957.6 tok/s @8` on `int8` 262K with `slots=2`, and cleanly rejects `int8` 1M at startup), but drops 1-stream short code (`534.6` `int8`, `474.1` avg `seal2`) and hits `cudaErrorIllegalAddress` on `seal2` 512K at `@4` (`slots=12`, `verify_rows=48`). Live GPU 0 remains on `d1d7b4f`.
 
 ---
 
@@ -139,9 +140,24 @@ Aggregate ceiling is around **1,700 tok/s**; at 48 slots it does not grow (1,687
 
 ---
 
-## QEngine 2.2.0 (single-GPU, tensor parallel, and 3-replica fleet)
+## QEngine 2.4.0 / 2.2.0 (single-GPU, tensor parallel, mixed 2+1, and 3-replica fleet)
 
-**Link:** https://github.com/bpx03/QEngine · **build:** 2.2.0 (`ad5e020`, CUDA 13.5), checkpoint `bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine` (`A-KF`) + `RadixArk/Qwen4-35B-A3B-Dflash2` (`FLASH_DFLASH_MODEL=.../model.safetensors`).
+**Link:** https://github.com/bpx03/QEngine · **builds:** **2.4.0** (`b6e103c`, CUDA 13.5, adaptive DFlash2 `0..7`, FP16 DeltaNet state, 32 slots on 1–2 GPUs) and 2.2.0 (`ad5e020`), checkpoints `A-KF` &amp; `B` + `RadixArk/Qwen4-35B-A3B-Dflash2`.
+
+**QEngine 2.4.0 (`b6e103c`, stock clocks, BAR1 P2P OK):**
+
+| Layout (262K ctx) | Checkpoint | Short code | B-tree / `club` code (`0.6`) | `@8` | `@16` | `@32` | `@48` / `@64` |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1× 3090 (`--devices 0`) | `A-KF` | 571.1 | `479.3 / 487.7` (`club`) | 1,029.5 | 1,390.2 | **1,685.1** | — |
+| **1× 3090 (`--devices 0`)** | **`B`** | **674.3** (691.5 peak) | — | **1,186.5** | **1,550.5** | **1,819.0** | — |
+| TP2 (`0,1`, BAR1 P2P) | `A-KF` | **830.8** | `654.1 / 669.8` (`club`) | 1,770.1 | 2,486.9 | 2,775.4 | — |
+| **TP2 (`0,1`, BAR1 P2P)** | **`B`** | **833.2** (861.0 peak) | **758.1** (`compiles=False`) | **1,840.1** | **2,496.4** | **2,829.8** | — |
+| `--replicas mixed` (`2+1`) | `B` | **845.1** | — | **2,014.1** | **2,781.4** | 2,953.4 | 3,183.1 (@48) |
+| TP3 (`0,1,2`, `--replicas 0`) | `A-KF` | 769.6 | `698.0 / 715.0` (`club`) | 1,908.8 | **2,738.4** | 2,694.5 | — |
+| **TP3 (`0,1,2`, `--replicas 0`)** | **`B`** | **915.9** (953.2 peak) | — | 1,743.2 | **2,731.7** | **2,818.0** | — |
+| **`--replicas 3` (`0,1,2`)** | **`B`** | **677.2** | — | 1,791.6 | 2,666.0 | **3,859.1** | **4,729.0** (@48) · **4,040.6** (@64) |
+
+Earlier **QEngine 2.2.0 (`ad5e020`)** baseline:
 
 Unlike our initial Dec 10 run (which omitted `<model_dir>/dflash2` and fell back to `MTP` without PCIe P2P; see [Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1)), Qwen4-35B-A3B has its own native `DFlash2` drafter in `src/flash/flash_dfl.cuh` (`[flash] DFlash2 drafter: 0.27 GB per card`) across **1 card, TP2, TP3, and `--replicas 3`**:
 
@@ -169,6 +185,5 @@ Unlike our initial Dec 10 run (which omitted `<model_dir>/dflash2` and fell back
 | kaiLLM | [the-kaitchup/kaiLLM](https://github.com/the-kaitchup/kaiLLM) | W8A8 prefill kernels, `--dspark`, prefix caching claims (5.5–27× TTFT) |
 | NInfer-3090 | [ashalliants/ninfer-3090](https://github.com/ashalliants/ninfer-3090) | INT8 mixers, register gate/up kernels, MTP + DFlash2 |
 | NInfer (16 GB) | [Ryan-gsq/ninfer-…](https://github.com/Ryan-gsq/ninfer-16g-5070ti-5080-5090-qwen3.8-27b-gsq-rco) | upstream is 5070 Ti / 5080 / 5090 only |
-| llamAmpere | [JakeATX/llamAmpere](https://github.com/JakeATX/llamAmpere) | llama.cpp fork tuned for Ampere, DFlash2 auto-detect |
 | HyperQwen | [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) | skipped separate 43 GB NVFP4 Docker image (~11 min kernel compile for `≤8K` slots); superseded at 262K by `QEngine B --replicas 3` (**4,037.5–4,441.0 tok/s** @48) |
 | Mooncake | [kvcache-ai/Mooncake](https://github.com/kvcache-ai/Mooncake) | KV pool / disaggregated serving, conceptual only |

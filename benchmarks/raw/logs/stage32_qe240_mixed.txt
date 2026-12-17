@@ -1,0 +1,51 @@
+================ MIXED mixed_b ================
+READY (all workers up) in 46s
+0, 23433 MiB
+1, 23417 MiB
+2, 23763 MiB
+qe240-mixed_b прогон 1: 798.5 tok/s (600 ток. за 0.8с)
+qe240-mixed_b прогон 2: 868.4 tok/s (600 ток. за 0.7с)
+qe240-mixed_b прогон 3: 868.4 tok/s (600 ток. за 0.7с)
+ИТОГ qe240-mixed_b: средний декод 845.1 tok/s (мин 798.5 / макс 868.4)
+модель: qwen4-35b-a3b-qengine-int4
+qe240-mixed_b [4]: 1600 ток. за 1.26с | агрегат 1268.4 tok/s | по стриму [317.4, 317.7, 317.5, 318.2] | ttft [0.11, 0.11, 0.11, 0.11] | ошибок 0
+qe240-mixed_b [8]: 3200 ток. за 1.59с | агрегат 2014.1 tok/s | по стриму [251.8, 252.0, 253.4, 253.4, 253.7, 252.5, 278.6, 281.4] | ttft [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.16, 0.1] | ошибок 0
+qe240-mixed_b [16]: 6400 ток. за 2.3с | агрегат 2781.4 tok/s | по стриму [183.5, 181.8, 180.2, 184.5, 215.2, 180.4, 211.3, 181.4, 180.7, 174.3, 182.2, 211.3, 180.3, 174.3, 209.4, 180.7] | ttft [0.08, 0.25, 0.24, 0.08, 0.05, 0.24, 0.1, 0.24, 0.24, 0.44, 0.24, 0.14, 0.24, 0.44, 0.19, 0.24] | ошибок 0
+qe240-mixed_b [32]: 12800 ток. за 4.33с | агрегат 2953.4 tok/s | по стриму [163.9, 164.1, 158.0, 156.0, 158.5, 93.0, 140.1, 154.5, 140.3, 158.1, 153.1, 92.8, 140.2, 158.3, 158.7, 151.9, 140.2, 159.1, 92.9, 150.7, 140.5, 140.4, 93.0, 151.2, 159.0, 93.1, 92.5, 151.8, 158.6, 92.6, 92.6, 151.7] | ttft [0.06, 0.06, 0.29, 0.07, 0.3, 2.65, 0.6, 0.12, 0.59, 0.29, 0.16, 2.65, 0.6, 0.29, 0.3, 0.21, 0.59, 0.29, 2.5, 0.39, 0.59, 0.6, 2.5, 0.34, 0.29, 2.65, 2.64, 0.25, 0.29, 2.64, 2.64, 0.29] | ошибок 0
+qe240-mixed_b [48]: 19200 ток. за 6.03с | агрегат 3183.1 tok/s | по стриму [156.5, 166.9, 84.1, 167.2, 120.5, 120.5, 166.9, 84.1, 166.9, 84.0, 81.1, 116.5, 167.3, 81.2, 84.2, 119.5, 148.7, 81.2, 167.7, 116.1, 84.1, 81.1, 148.9, 115.9, 66.4, 84.2, 149.0, 118.2, 168.1, 84.2, 149.2, 118.6, 149.4, 81.3, 168.1, 116.8, 149.6, 66.5, 66.5, 84.3, 117.8, 81.3, 80.7, 149.2, 117.9, 66.5, 117.2, 81.4] | ttft [0.06, 0.21, 2.53, 0.21, 0.09, 0.17, 0.22, 2.54, 0.21, 2.53, 2.83, 0.43, 0.21, 2.83, 2.53, 0.21, 0.43, 2.82, 0.22, 0.59, 2.53, 2.82, 0.43, 0.55, 4.83, 2.53, 0.42, 0.3, 0.21, 2.53, 0.42, 0.25, 0.43, 2.82, 0.21, 0.5, 0.43, 4.83, 4.83, 2.53, 0.38, 2.82, 2.66, 0.42, 0.33, 4.83, 0.46, 2.81] | ошибок 0
+0, 23733 MiB
+1, 23717 MiB
+2, 23971 MiB
+================ MIXED mixed_akf ================
+SERVER TIMEOUT; health:
+[r1] engine parallel mode: tp (auto: one card)
+[r1] monitoring: http://127.0.0.1:9395/  (qetop, /api/stats, /metrics)
+[r1] graph warm-up: 0.0s
+[r1] [sched] queue-aware prefill split: prompts up to 4096 rows next: the decoders get 0.10 of the time after every pass; longer ones leave the decoders A / (A + W) of the time within [0.10, 0.50]; decoders' floor 0.10 over 2 s
+[r1] [sched] replies beyond 12 decoding sequences are parked in host memory after their first token (4 seats kept for prompts) and resume oldest first
+[r1] [sched] several queued prompts share prefill batches
+[replica] r1 ready after 38 s: context 262,144 tokens, 16 seats
+[r0] [flash] n-gram table shared with the other replicas (memfd): 20.8 GB, waited 0.0 s for the fill, registered in 5.3 s
+[r0] [comm] topology: numa -1,-1 (1 node), PCIe x16,x16, P2P rank 0-1:0
+[r0] [comm] link GPU0: trained 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe) after 5 ms of copies
+[r0] [comm] link GPU1: trained 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe) after 5 ms of copies
+[r0] [comm] probe: bandwidth and co-run tax from the start-up cache (measured 2026-12-17 10:37:02, same cards, links, driver and build; QE_COMM_CACHE=refresh measures again)
+[r0] [comm] P2P data check: SM loads, SM stores and copy engine ok on every pair (4 x 16 MB probe rounds + 52 MB of the comm buffers per pair and transport, 32 ms)
+[r0] [comm] probe GB/s (SM store / SM load by receiver / copy engine / host-staged; tax = local compute slowdown store/load/ce, median): 0->1 26.2/26.5/26.3/13.2 (tax 12.58/1.34/1.02), 1->0 26.2/26.5/26.3/13.2 (tax 14.80/1.33/1.02)
+[r0] [comm] decode collectives: auto, measured on real decode steps at the end of the start-up (P2P SM stores vs pinned host memory; that measurement picks the path, until then P2P, the rule's guess: the prefill rule keeps P2P: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[r0] [comm] prefill transfers: P2P SM loads / stores, pairs 1<-0:pull 0<-1:pull (FLASH_COMM=auto, auto: P2P tax 1.34 (median of 5 runs, 1.33-1.39; cap 1.30, 1 NUMA node cap 1.90 on a narrow link, severe 3.00, 1 NUMA node, narrowest link x16), CE tax 1.02, P2P 26 CE 26 host 13 GB/s: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[r0] [flash] host -> card link: 25.9 GB/s (slowest card)
+[r0] [qflash] cards: GPU0 NVIDIA GeForce RTX 3090 35.4 TFLOPS fp16-FMA, 877 GB/s, 3.5 / 25.3 GB free; GPU1 NVIDIA GeForce RTX 3090 34.4 TFLOPS fp16-FMA, 877 GB/s, 24.8 / 25.3 GB free; relative prefill/decode speed 1.00/1.00, 0.97/1.00 (uneven: the pipeline splits by them)
+[r0] [qflash] parallel mode: pp_prefill (auto; 2-card default: D3 (FLASH_PAR=tp: plain TP2)); probe: 2 cards, peer access yes, TP prefill exchanges P2P, decode collectives timed at the end of the start-up, host link 25.9 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.39 s / B 2.10 s, c=1 TP 3.88 s (205 tok/s) / B 6.37 s (120 tok/s), c=4 TP 3.05 s (308 tok/s) / B 3.86 s (291 tok/s), c=8 TP 2.53 s (446 tok/s) / B 3.65 s (330 tok/s)
+[r0] qflash: not enough GPU memory: GPU0 has 3.5 GB free; the model on 2 cards with 16 sequence slots needs about 6.6 GB per card even at a 8192-token context (dense weights, slot state, KV, buffers; the experts can all stay in host memory). Use more cards, fewer slots (FLASH_MAX_SEQS=1 needs about 5.3 GB), or cards with more memory
+[r0] qengine: the engine did not start for /srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine (see the message above)
+[replica] r0 (GPU 0,1, pid 986794) exited with 3 during start-up
+[replica] r0: failed 3 starts: left off (restart the server to try it again); serving on r1
+[replica] 1 of 2 replicas serving (GPUs 2) after 47 s; n-gram table shared
+[server] ready: model qwen4-35b-a3b-qengine, context 262144, max seats 16, kv vram, listening on 127.0.0.1:18080
+GPU 0 service RESTORED in 1s
+active
+active
+0, 20323 MiB
+1, 4 MiB
+2, 4 MiB

@@ -1,0 +1,130 @@
+=== Stopping GPU 0 service for TP2 ===
+0, 1 MiB
+1, 1 MiB
+2, 21863 MiB
+================ TP2 akf ================
+READY in 45s
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_DFLASH=1 FLASH_DFLASH_MODEL=/srv/models/weights/coding/dflash2-radix/model.safetensors
+[qflash] 2 cards: TP2 decode + context-parallel prefill of long prompts (D3; FLASH_PAR=tp: plain TP2)
+[qflash] 32 sequence slots (2 cards; above 16 decoding sequences one batched launch of up to 64 rows, FLASH_BATCH_ROWS; FLASH_MAX_SEQS sets the count)
+[qflash] expert tiers (plan before the load): ~256 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 0.4 GB of 0.4 GB host-backed (fits; host plan room 488.4 GB = MemTotal 540.7 - reserve 43.3 - server base 6.0 - engine buffers 3.0 (>= 48 GB: the host plan's rule, free now only warns)) -> 256 in RAM, 0 on disk
+[comm] topology: numa -1,-1 (1 node), PCIe x16,x16, P2P rank 0-1:0
+[comm] P2P data check: SM loads, SM stores and copy engine ok on every pair (4 x 16 MB probe rounds + 52 MB of the comm buffers per pair and transport, 33 ms)
+[comm] decode collectives: auto, measured on real decode steps at the end of the start-up (P2P SM stores vs pinned host memory; that measurement picks the path, until then P2P, the rule's guess: the prefill rule keeps P2P: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[comm] prefill transfers: P2P SM loads / stores, pairs 1<-0:pull 0<-1:pull (FLASH_COMM=auto, auto: P2P tax 1.34 (median of 5 runs, 1.33-1.39; cap 1.30, 1 NUMA node cap 1.90 on a narrow link, severe 3.00, 1 NUMA node, narrowest link x16), CE tax 1.02, P2P 26 CE 26 host 13 GB/s: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[qflash] parallel mode: pp_prefill (auto; 2-card default: D3 (FLASH_PAR=tp: plain TP2)); probe: 2 cards, peer access yes, TP prefill exchanges P2P, decode collectives timed at the end of the start-up, host link 25.8 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.56 s / B 2.23 s, c=1 TP 4.06 s (205 tok/s) / B 6.49 s (120 tok/s), c=4 TP 3.22 s (308 tok/s) / B 3.99 s (291 tok/s), c=8 TP 2.71 s (446 tok/s) / B 3.78 s (330 tok/s)
+[flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+[flash] DFlash2 drafter: 0.27 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 8 (0..7 drafts per step; FLASH_DFLASH_B, length per step from the drafter's confidence, FLASH_DFLASH_ADAPT=0: fixed), draft head 32768 rows
+[flash] GPU0 KV pool (2+ cards: sized from the VRAM left after full expert residency): 815 periods = 834560 tokens (context 262144), 5.07 GB
+[flash] GPU0 KV pool: the prefill-stage band (178 MB per array of 204 MB) replaces the big-batch tails (16 MB): prefill batches of 6144 rows
+[flash] GPU0 KV pool: 4.11 GB of the K / V arrays lendable to the prefill stage (178 MB per array, from 13 % of the pool's rows up)
+[flash] GPU1 KV pool (2+ cards: sized from the VRAM left after full expert residency): 815 periods = 834560 tokens (context 262144), 5.07 GB
+[flash] GPU1 KV pool: the prefill-stage band (178 MB per array of 204 MB) replaces the big-batch tails (16 MB): prefill batches of 6144 rows
+[flash] GPU1 KV pool: 4.11 GB of the K / V arrays lendable to the prefill stage (178 MB per array, from 13 % of the pool's rows up)
+[flash] 32 sequence slots: 43 MB of recurrent state per extra slot and card (lent to the expert cache while the slot holds no conversation)
+[qflash] 32 sequence slots over a pool of 815 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[qflash] dynamic slots: max 32, 32 claimed at start (no state-block lending here: every slot stays claimed, as 2.0)
+0, 23443 MiB
+1, 23443 MiB
+2, 21863 MiB
+--- SHORT CODE ---
+qe240-tp2-akf прогон 1: 787.2 tok/s (600 ток. за 0.8с)
+qe240-tp2-akf прогон 2: 853.1 tok/s (600 ток. за 0.7с)
+qe240-tp2-akf прогон 3: 852.1 tok/s (600 ток. за 0.7с)
+ИТОГ qe240-tp2-akf: средний декод 830.8 tok/s (мин 787.2 / макс 853.1)
+--- CLUB PROBE ---
+endpoint http://127.0.0.1:18080  model qwen4-35b-a3b-qengine
+warmups 3  measured 5
+
+club temp=0.6  narrative  out= 1000.0 wall_tps=  416.3 decode_tps=  421.6 fastest_wall=  2.35s
+club temp=0.6  code       out=  800.0 wall_tps=  654.1 decode_tps=  669.8 fastest_wall=  1.15s
+lab greedy T=0 narrative  out= 1000.0 wall_tps=  387.2 decode_tps=  391.2 fastest_wall=  2.58s
+lab greedy T=0 code       out=  800.0 wall_tps=  710.5 decode_tps=  727.1 fastest_wall=  1.12s
+
+json:
+[
+  {
+    "sampler": "club temp=0.6",
+    "prompt": "narrative",
+    "completion_tokens": 1000.0,
+    "wall_tps": 416.3,
+    "decode_tps": 421.57
+  },
+  {
+    "sampler": "club temp=0.6",
+    "prompt": "code",
+    "completion_tokens": 800.0,
+    "wall_tps": 654.06,
+    "decode_tps": 669.81
+  },
+  {
+    "sampler": "lab greedy T=0",
+    "prompt": "narrative",
+    "completion_tokens": 1000.0,
+    "wall_tps": 387.16,
+    "decode_tps": 391.23
+  },
+  {
+    "sampler": "lab greedy T=0",
+    "prompt": "code",
+    "completion_tokens": 800.0,
+    "wall_tps": 710.55,
+    "decode_tps": 727.12
+  }
+]
+--- BATCH 4 8 16 32 ---
+модель: qwen4-35b-a3b-qengine
+qe240-tp2-akf [4]: 1600 ток. за 1.44с | агрегат 1112.2 tok/s | по стриму [278.2, 279.8, 279.5, 279.8] | ttft [0.09, 0.09, 0.09, 0.09] | ошибок 0
+qe240-tp2-akf [8]: 3200 ток. за 1.81с | агрегат 1770.1 tok/s | по стриму [222.1, 222.2, 223.2, 222.3, 224.5, 223.5, 221.7, 224.7] | ttft [0.15, 0.15, 0.15, 0.15, 0.16, 0.15, 0.15, 0.16] | ошибок 0
+qe240-tp2-akf [16]: 6400 ток. за 2.57с | агрегат 2486.9 tok/s | по стриму [162.1, 162.6, 162.6, 162.3, 162.4, 162.5, 162.5, 162.6, 155.7, 155.9, 156.0, 155.9, 155.9, 155.9, 155.9, 155.9] | ttft [0.18, 0.18, 0.18, 0.18, 0.19, 0.19, 0.19, 0.19, 0.34, 0.34, 0.34, 0.34, 0.34, 0.34, 0.34, 0.34] | ошибок 0
+qe240-tp2-akf [32]: 12800 ток. за 4.61с | агрегат 2775.4 tok/s | по стриму [90.5, 90.6, 90.5, 90.6, 90.6, 90.6, 90.6, 90.6, 88.4, 88.4, 88.4, 88.3, 88.4, 88.4, 88.4, 88.4, 87.5, 87.5, 87.4, 87.5, 87.4, 87.4, 87.4, 87.4, 87.0, 87.0, 87.0, 86.9, 87.0, 87.0, 87.0, 87.0] | ttft [0.17, 0.17, 0.17, 0.17, 0.17, 0.17, 0.17, 0.17, 0.32, 0.32, 0.32, 0.32, 0.32, 0.32, 0.32, 0.32, 0.52, 0.52, 0.53, 0.52, 0.53, 0.53, 0.53, 0.53, 0.73, 0.73, 0.73, 0.73, 0.73, 0.73, 0.74, 0.73] | ошибок 0
+--- GPU PEAK/POST ---
+0, 23845 MiB
+1, 23845 MiB
+2, 21863 MiB
+================ TP2 b ================
+READY in 38s
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_DFLASH=1 FLASH_DFLASH_MODEL=/srv/models/weights/coding/dflash2-radix/model.safetensors
+[qflash] 2 cards: TP2 decode + context-parallel prefill of long prompts (D3; FLASH_PAR=tp: plain TP2)
+[qflash] 32 sequence slots (2 cards; above 16 decoding sequences one batched launch of up to 64 rows, FLASH_BATCH_ROWS; FLASH_MAX_SEQS sets the count)
+[qflash] expert tiers (plan before the load): ~256 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 0.4 GB of 0.4 GB host-backed (fits; host plan room 488.4 GB = MemTotal 540.7 - reserve 43.3 - server base 6.0 - engine buffers 3.0 (>= 48 GB: the host plan's rule, free now only warns)) -> 256 in RAM, 0 on disk
+[comm] topology: numa -1,-1 (1 node), PCIe x16,x16, P2P rank 0-1:0
+[comm] P2P data check: SM loads, SM stores and copy engine ok on every pair (4 x 16 MB probe rounds + 52 MB of the comm buffers per pair and transport, 33 ms)
+[comm] decode collectives: auto, measured on real decode steps at the end of the start-up (P2P SM stores vs pinned host memory; that measurement picks the path, until then P2P, the rule's guess: the prefill rule keeps P2P: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[comm] prefill transfers: P2P SM loads / stores, pairs 1<-0:pull 0<-1:pull (FLASH_COMM=auto, auto: P2P tax 1.34 (median of 5 runs, 1.33-1.39; cap 1.30, 1 NUMA node cap 1.90 on a narrow link, severe 3.00, 1 NUMA node, narrowest link x16), CE tax 1.02, P2P 26 CE 26 host 13 GB/s: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[qflash] parallel mode: pp_prefill (auto; 2-card default: D3 (FLASH_PAR=tp: plain TP2)); probe: 2 cards, peer access yes, TP prefill exchanges P2P, decode collectives timed at the end of the start-up, host link 26.5 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.39 s / B 2.10 s, c=1 TP 3.89 s (205 tok/s) / B 6.37 s (120 tok/s), c=4 TP 3.05 s (308 tok/s) / B 3.86 s (291 tok/s), c=8 TP 2.54 s (445 tok/s) / B 3.65 s (330 tok/s)
+[flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+[flash] DFlash2 drafter: 0.27 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 8 (0..7 drafts per step; FLASH_DFLASH_B, length per step from the drafter's confidence, FLASH_DFLASH_ADAPT=0: fixed), draft head 32768 rows
+[flash] GPU0 KV pool (2+ cards: sized from the VRAM left after full expert residency): 865 periods = 885760 tokens (context 262144), 5.38 GB
+[flash] GPU0 KV pool: 4.11 GB of the K / V arrays lendable to the prefill stage (178 MB per array, from 11 % of the pool's rows up)
+[flash] GPU1 KV pool (2+ cards: sized from the VRAM left after full expert residency): 865 periods = 885760 tokens (context 262144), 5.38 GB
+[flash] GPU1 KV pool: 4.11 GB of the K / V arrays lendable to the prefill stage (178 MB per array, from 11 % of the pool's rows up)
+[flash] big prefill batches: 10240 rows, rows 6144-10240 on the KV tails (156 of 176 chunks, 16.0 MB per K / V array; used while the pool's KV rows end below 93% of it)
+[flash] 32 sequence slots: 43 MB of recurrent state per extra slot and card (lent to the expert cache while the slot holds no conversation)
+[qflash] 32 sequence slots over a pool of 865 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[qflash] dynamic slots: max 32, 32 claimed at start (no state-block lending here: every slot stays claimed, as 2.0)
+[qflash] CP hybrid: GPU0 fit: 5.77 GB free after the TP rank's load, 4.50 GB needed (band in the KV pool)
+0, 23387 MiB
+1, 23355 MiB
+2, 21863 MiB
+--- SHORT CODE ---
+qe240-tp2-b прогон 1: 778.3 tok/s (600 ток. за 0.8с)
+qe240-tp2-b прогон 2: 861.0 tok/s (600 ток. за 0.7с)
+qe240-tp2-b прогон 3: 860.3 tok/s (600 ток. за 0.7с)
+ИТОГ qe240-tp2-b: средний декод 833.2 tok/s (мин 778.3 / макс 861.0)
+--- BTREE ---
+qe240-tp2-b: prompt=184 out=9030 | ttft=0.07с | декод 758.1 tok/s | компилируется=False | классов 10
+--- BATCH 4 8 16 32 ---
+модель: qwen4-35b-a3b-qengine-int4
+qe240-tp2-b [4]: 1600 ток. за 1.29с | агрегат 1241.8 tok/s | по стриму [311.0, 311.0, 310.9, 311.0] | ttft [0.11, 0.12, 0.11, 0.12] | ошибок 0
+qe240-tp2-b [8]: 3200 ток. за 1.74с | агрегат 1840.1 tok/s | по стриму [230.1, 232.1, 232.1, 232.1, 233.3, 233.3, 234.6, 234.7] | ttft [0.22, 0.22, 0.22, 0.22, 0.22, 0.22, 0.22, 0.22] | ошибок 0
+qe240-tp2-b [16]: 6400 ток. за 2.56с | агрегат 2496.4 tok/s | по стриму [158.5, 158.6, 158.4, 158.6, 158.5, 158.5, 158.6, 156.3, 158.6, 156.3, 156.4, 156.5, 156.4, 156.4, 156.5, 156.4] | ttft [0.32, 0.33, 0.33, 0.33, 0.33, 0.33, 0.33, 0.56, 0.33, 0.56, 0.56, 0.56, 0.57, 0.57, 0.57, 0.57] | ошибок 0
+qe240-tp2-b [32]: 12800 ток. за 4.52с | агрегат 2829.8 tok/s | по стриму [90.1, 90.1, 90.0, 90.1, 90.0, 90.0, 90.0, 90.0, 90.7, 90.8, 90.8, 90.7, 90.7, 90.8, 90.7, 90.7, 89.1, 89.1, 89.1, 89.1, 89.1, 89.1, 89.2, 89.1, 88.7, 88.8, 88.7, 88.7, 88.8, 88.8, 88.7, 88.7] | ttft [0.19, 0.19, 0.19, 0.19, 0.19, 0.19, 0.19, 0.19, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.35, 0.55, 0.55, 0.56, 0.56, 0.56, 0.56, 0.56, 0.56, 0.79, 0.79, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8] | ошибок 0
+--- GPU PEAK/POST ---
+0, 23681 MiB
+1, 23649 MiB
+2, 21863 MiB
+=== Restoring GPU 0 service ===
+0, 18813 MiB
+1, 4 MiB
+2, 21863 MiB

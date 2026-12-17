@@ -1,0 +1,53 @@
+=== GPU BEFORE ===
+0, 20405 MiB
+1, 4 MiB
+2, 20319 MiB
+READY in 13s
+0.00.164.760 I common_ink_kv44_default: Qwen4: SJ-KVaRN 4/4 KV cache (default; LLAMA_INK_KV44=0 = F16)
+0.00.339.492 I srv  server_prepa: Qwen4: n_parallel defaults to 1 slot (pass -np N for multiple concurrent users)
+0.00.394.404 I spec common_specu: auto-detected speculative type 'draft-dflash' from the draft model metadata
+0.00.399.314 I draft-dflash: GGML_SJKVARN_COMPACT_W78=1 (verify widths 7/8 on the compact tile)
+0.00.512.543 I speculative: Qwen4 DFlash 2 tuning enabled for explicit draft-dflash (/srv/models/weights/coding/dflash2-qwen4-35b/dflash2-Qwen4-35B-A3B-BF16.gguf): n-max 7, sampling probabilistic, vocab map auto:q4df49k, copy-json on, copy-first 7 (LLAMA_QWEN4_DFLASH2_TUNE=0 disables)
+0.00.522.690 I copy-first snapshot form (LLAMA_RTB_GDNSNAP): not engaged (needs the built-in MTP head alone, one slot, and copy-first on: --spec-copy-first N, LLAMA_SPEC_COPY_FIRST=N or LLAMA_RTB_COPYCTL=1)
+0.00.575.840 I spec common_specu: auto-detected speculative type 'draft-dflash' from the draft model metadata
+0.00.579.414 I srv  server_prepa: [spec] auto-selected CUDA0 as the primary draft device
+0.01.682.616 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.02.355.525 I common_params_fit_impl: MoE placement: all experts, weights and KV at ctx 262144 fit on the GPU (2450 MiB left): stock GPU placement, expert arena and MoE cache off (LLAMA_MOEPLACE=0 restores them)
+0.02.907.750 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.04.596.770 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.05.287.760 I common_params_fit_impl: MoE placement: all experts, weights and KV at ctx 262144 fit on the GPU (1202 MiB left): stock GPU placement, expert arena and MoE cache off (LLAMA_MOEPLACE=0 restores them)
+0.05.849.029 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.06.541.390 I cmn  common_fit_a: KV on the card: qwen4exp QSA KV keeps every cell on the GPU at ctx 262144 (-np 1, same placement as host spill; --kv-gpu-tokens N or LLAMA_KVGPU_AUTO=0 seals older cells into host RAM)
+0.06.541.403 I cmn  common_fit_a: drafter at ctx 262144: 1418 MiB of VRAM (fit measurement) stay out of the auto-sized expert cache
+0.06.541.421 I speculative: Qwen4 DFlash 2 tuning defaults active (nucleus=1, pipe=1, lattice=1, copy-first-min=16, copy-first-start=4, copy-json-min=16; LLAMA_QWEN4_DFLASH2_TUNE=0 disables)
+0.09.595.243 W create: [PLEWARM] table already resident (100% of 10986 MiB); skipping warm-up threads and periodic checks
+0.09.766.505 W   [ON      ] KV cache                   sjkvarn4/sjkvarn4            SJ-KVaRN 4/4 ship config
+0.09.766.506 W   [ON      ] drafter                    draft-dflash dflash2-Qwen4-35B-A3B-BF16.gguf DFlash 2 companion beside model at -np 1 when present & VRAM fits (draft-dflash, auto:q4df49k, copy-json, copy-first 7), else built-in MTP head (spec-defaults.cpp row qwen4exp: draft-mtp-adaptive, n-max 7 on 24 GB 1u / 3 on -np > 1 or small cards, vocab map auto 65K)
+0.09.766.506 W   [ON      ] draft KV                   resolver/resolver            resolver: quantized draft KV over SJ-KVaRN trunk or MTP, else trunk type
+0.09.766.506 W   [ON      ] parallel                   1                            best -np 1 (one user)
+0.09.766.506 W   [ON      ] LLAMA_SPEC_COPY_FIRST_INDEX unset                        flat 2-token bigram index for copy-first src=all (default ON in code)
+0.09.766.507 W   [ON      ] LLAMA_PLE_HINT             unset                        early async PLE page prefetch when falling back to on-demand disk reads (no-op when RAM-resident)
+0.09.766.507 W   [ON      ] GGML_CUDA_Q4_SJKVARN_COMPACT_DIRECT_SEL unset                        auto direct-sel O(K*T) compact union above 224K ctx (=1 forces always, =0 off)
+=== GPU AFTER LOAD ===
+0, 20405 MiB
+1, 22949 MiB
+2, 20319 MiB
+MODEL_ID=/srv/models/weights/coding/Qwen4-35B-A3B-UD-IQ4_XS/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+=== SHORT CODE ===
+llamampere-0905 прогон 1: 349.8 tok/s (600 ток. за 2.2с)
+llamampere-0905 прогон 2: 379.0 tok/s (600 ток. за 1.7с)
+llamampere-0905 прогон 3: 378.3 tok/s (600 ток. за 1.6с)
+ИТОГ llamampere-0905: средний декод 369.0 tok/s (мин 349.8 / макс 379.0)
+=== BTREE ===
+llamampere-0905: prompt=184 out=9444 | ttft=0.37с | декод 351.5 tok/s | компилируется=True | классов 10
+=== BATCH 4 ===
+модель: /srv/models/weights/coding/Qwen4-35B-A3B-UD-IQ4_XS/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+llamampere-0905 [4]: 1600 ток. за 4.96с | агрегат 322.4 tok/s | по стриму [265.0, 150.4, 105.0, 80.6] | ttft [0.4, 1.54, 2.7, 3.85] | ошибок 0
+=== GPU PEAK/POST ===
+0, 20405 MiB
+1, 22699 MiB
+2, 20319 MiB
+=== GPU AFTER CLEANUP ===
+0, 20405 MiB
+1, 4 MiB
+2, 20319 MiB

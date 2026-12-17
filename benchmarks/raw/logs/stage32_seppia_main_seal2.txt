@@ -1,0 +1,47 @@
+[10:17:11.150] [info] qwen4: PLE io=ram (UVA pinned 10.73 GiB, zero-copy GPU gather)
+[10:17:11.305] [info] dflash2: loaded 5 layers, block=8, ring=2048, format=int8, codebooks=vram(123.1 MiB), draft_ws=17.75 MiB, commit_ws=46.00 MiB, scratch=46.00 MiB, heap=361.0 MiB
+[10:17:11.748] [info] engine: batch pool slots=12 ckpt=1 verify_rows=48 neural=12 suffix=12 kv_pages=32768/32768 (free=4693 MiB floor=700 MiB reserve=1102 MiB)
+  . : = +###   sfumato - seppia v0.7.0  ready in 26.8 s
+   : = +####   model      qwen4-35b-a3b | dense=q5_k expert=iq4_xs/q4_k | kv seal2
+  . : = +###   gpu        RTX 3090 (sm_86, 23.6 GB) | 524,288 tok
+   : = +####   drafter    DFlash2 + Suffix drafter | parking 32.0 GB
+  . : = +###   listen     http://127.0.0.1:18003
+               license    BUSL-1.1 (free < $1M) | enterprise@scrapegraphai.com
+[10:17:26.189] [info] seppia serve: ready model=qwen4-35b-a3b url=http://127.0.0.1:18003 ready_s=26.768352
+[10:17:26.189] [info] sampling defaults (gguf general.sampling): temperature=1.00 top_p=0.95 top_k=20 min_p=0.00 presence_penalty=0.00 frequency_penalty=0.00 repeat_penalty=1.00 repeat_last_n=0
+start id=chatcmpl-a5dfece58fb0ee7ae24f9de2dab4e188 prompt=61
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=99) l2_hints=OFF(runtime 13.2, needs 13.4+) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=61 generated=600 accept=5.10/rnd prefill=0.044s decode=0.904s ttft=0.044s total=0.949s vram=20.73/23.56GiB
+request id=chatcmpl-a5dfece58fb0ee7ae24f9de2dab4e188 reuse=none reused=0 prefilled=61 generated=600 prefill_s=0.044 decode_s=0.904
+chat id=chatcmpl-a5dfece58fb0ee7ae24f9de2dab4e188 prompt=61 completion=600 finish=length queued_s=0.000 ttft_s=0.045 tok_s=662.1
+start id=chatcmpl-3fd270401a19670353db22190eb00919 prompt=61
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=164) l2_hints=OFF(runtime 13.2, needs 13.4+) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=61 generated=600 accept=2.66/rnd prefill=0.032s decode=1.558s ttft=0.032s total=1.590s vram=20.73/23.56GiB
+request id=chatcmpl-3fd270401a19670353db22190eb00919 reuse=none reused=0 prefilled=61 generated=600 prefill_s=0.032 decode_s=1.558
+chat id=chatcmpl-3fd270401a19670353db22190eb00919 prompt=61 completion=600 finish=length queued_s=0.000 ttft_s=0.032 tok_s=384.4
+start id=chatcmpl-e6a25219701cd85fe554f9cdd390697a prompt=61
+[seppia:perf] decode_graph=N/A spec_graph=ON(replays=169) l2_hints=OFF(runtime 13.2, needs 13.4+) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=61 generated=600 accept=2.55/rnd prefill=0.032s decode=1.601s ttft=0.032s total=1.633s vram=20.73/23.56GiB
+request id=chatcmpl-e6a25219701cd85fe554f9cdd390697a reuse=none reused=0 prefilled=61 generated=600 prefill_s=0.032 decode_s=1.601
+chat id=chatcmpl-e6a25219701cd85fe554f9cdd390697a prompt=61 completion=600 finish=length queued_s=0.000 ttft_s=0.032 tok_s=374.0
+start id=chatcmpl-6befeadf8c44ccb085c310463b5cf23a prompt=184
+chat id=chatcmpl-6befeadf8c44ccb085c310463b5cf23a prompt=184 completion=7349 finish=stop queued_s=0.000 ttft_s=0.055 tok_s=488.7
+[seppia:perf] decode_graph=ON(replays=1) spec_graph=ON(replays=1568) l2_hints=OFF(runtime 13.2, needs 13.4+) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=184 generated=7349 accept=3.69/rnd prefill=0.055s decode=15.035s ttft=0.055s total=15.090s vram=20.73/23.56GiB
+request id=chatcmpl-6befeadf8c44ccb085c310463b5cf23a reuse=none reused=0 prefilled=184 generated=7349 prefill_s=0.055 decode_s=15.035
+start id=chatcmpl-7cb650141437cf390a0bacf1f8fedda7 prompt=61
+start id=chatcmpl-af3a08574ff25f336511a6c0639f669f prompt=61
+start id=chatcmpl-37dbd5cac5ba5fdcf2ee2c778d0a924e prompt=61
+start id=chatcmpl-58772788efb5c73521c6eccd8ed0e154 prompt=61
+[10:17:47.329] [error] generation failed: /srv/models/seppia-src/src/core/cuda_check.h:21: cudaStreamSynchronize: cudaErrorIllegalAddress: an illegal memory access was encountered
+[10:17:47.329] [error] generation failed: /srv/models/seppia-src/src/core/cuda_check.h:21: cudaStreamSynchronize: cudaErrorIllegalAddress: an illegal memory access was encountered
+[10:17:47.329] [error] generation failed: /srv/models/seppia-src/src/core/cuda_check.h:21: cudaStreamSynchronize: cudaErrorIllegalAddress: an illegal memory access was encountered
+[10:17:47.329] [error] generation failed: /srv/models/seppia-src/src/core/cuda_check.h:21: cudaStreamSynchronize: cudaErrorIllegalAddress: an illegal memory access was encountered
+chat id=chatcmpl-58772788efb5c73521c6eccd8ed0e154 prompt=61 completion=336 finish=length queued_s=0.000 ttft_s=0.049 tok_s=242.7
+chat id=chatcmpl-37dbd5cac5ba5fdcf2ee2c778d0a924e prompt=61 completion=339 finish=length queued_s=0.000 ttft_s=0.050 tok_s=244.8
+chat id=chatcmpl-af3a08574ff25f336511a6c0639f669f prompt=61 completion=338 finish=length queued_s=0.000 ttft_s=0.050 tok_s=244.0
+chat id=chatcmpl-7cb650141437cf390a0bacf1f8fedda7 prompt=61 completion=336 finish=length queued_s=0.000 ttft_s=0.050 tok_s=242.6
+start id=chatcmpl-92a96aebb40d0431e76b87e09f22ef12 prompt=61
+start id=chatcmpl-38634e329ec1406f580d7f53daaec7ff prompt=61
+start id=chatcmpl-25d4a5d5b2b50500ed9a52fd07c37971 prompt=61
+start id=chatcmpl-2b96ec97dbae5ba8401894e905e52d6c prompt=61
+start id=chatcmpl-3e94bd8603d85211ccab126d9ba30161 prompt=61
+start id=chatcmpl-b170c6e55fd06631f4215cd922ca1cbb prompt=61
+start id=chatcmpl-d8393d9a99fdd29c8ca17374e0529f51 prompt=61
+start id=chatcmpl-ec4151629133fa51bb601ef1c3ebe50c prompt=61

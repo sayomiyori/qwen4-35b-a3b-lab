@@ -1,0 +1,266 @@
+=== Masking and stopping GPU 0 and GPU 2 services for 3-GPU bench ===
+0, 1 MiB
+1, 1 MiB
+2, 1 MiB
+================ 3GPU mixed_akf (--replicas mixed) ================
+READY in 43s
+argv: /srv/models/qengine-build/QEngine/server/app.py --host 127.0.0.1 --port 18080 --devices 0,1,2 --replicas mixed --model /srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine --max-ctx 262144
+env: CUDA_VISIBLE_DEVICES=0,1,2 FLASH_DFLASH=1 FLASH_DFLASH_MODEL=/srv/models/weights/coding/dflash2-radix/model.safetensors
+[replica] mixed replica set: r0 TP2 on GPUs 0, 1; r1 one card on GPU 2 behind port 18080 (peer access GPU 0 <-> 1: yes)
+[replica] placement: by estimated time to the first token (uncached tokens / prefill rate 10,700/15,400/19,000 tok/s + 0.75 s x in flight / weight, weights 3:1): short new conversations fill r0 first, a conversation stays where its cache is unless another worker is 0.75 s faster; prompts above a worker's context go to a larger one; --replicas 0: tensor parallel over all 3 cards
+[replica] r0: GPU 0,1 (TP2), pid 900997, socket /run/user/1000/qengine-replicas-900718/r0.sock
+[replica] r1: GPU 2, pid 901003, socket /run/user/1000/qengine-replicas-900718/r1.sock
+monitoring: http://127.0.0.1:9393/  (qetop, /api/stats, /metrics; all replicas; each replica's own: r0 :9394, r1 :9395)
+[r1] [qflash] replica r1 of 2: host RAM plan over 302.4 GB of 540.7 GB (reserve and the shared n-gram table once), default archive / prefix budgets / 2 (FLASH_KV_ARCHIVE_GB / FLASH_PREFIX_GB: per replica)
+[r1] [qflash] expert tiers (plan before the load): ~4389 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 7.1 GB of 7.1 GB host-backed (fits; host plan room 250.6 GB = MemTotal 302.4 - reserve 43.3 - server base 6.0 - engine buffers 2.5 (>= 48 GB: the host plan's rule, free now only warns)) -> 4389 in RAM, 0 on disk
+[r1] [comm] prefill transfers: P2P SM loads / stores (FLASH_COMM=auto, one GPU)
+[r0] [qflash] replica r0 of 2: host RAM plan over 302.4 GB of 540.7 GB (reserve and the shared n-gram table once), default archive / prefix budgets / 2 (FLASH_KV_ARCHIVE_GB / FLASH_PREFIX_GB: per replica)
+[r0] [qflash] expert tiers (plan before the load): ~256 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 0.4 GB of 0.4 GB host-backed (fits; host plan room 250.5 GB = MemTotal 302.4 - reserve 43.3 - server base 6.0 - engine buffers 2.6 (>= 48 GB: the host plan's rule, free now only warns)) -> 256 in RAM, 0 on disk
+[r0] [comm] topology: numa -1,-1 (1 node), PCIe x16,x16, P2P rank 0-1:0
+[r0] [comm] P2P data check: SM loads, SM stores and copy engine ok on every pair (4 x 16 MB probe rounds + 52 MB of the comm buffers per pair and transport, 32 ms)
+[r0] [comm] decode collectives: auto, measured on real decode steps at the end of the start-up (P2P SM stores vs pinned host memory; that measurement picks the path, until then P2P, the rule's guess: the prefill rule keeps P2P: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[r0] [comm] prefill transfers: P2P SM loads / stores, pairs 1<-0:pull 0<-1:pull (FLASH_COMM=auto, auto: P2P tax 1.34 (median of 5 runs, 1.33-1.39; cap 1.30, 1 NUMA node cap 1.90 on a narrow link, severe 3.00, 1 NUMA node, narrowest link x16), CE tax 1.02, P2P 26 CE 26 host 13 GB/s: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[r0] [qflash] parallel mode: pp_prefill (auto; 2-card default: D3 (FLASH_PAR=tp: plain TP2)); probe: 2 cards, peer access yes, TP prefill exchanges P2P, decode collectives timed at the end of the start-up, host link 26.5 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.39 s / B 2.10 s, c=1 TP 3.89 s (204 tok/s) / B 6.38 s (120 tok/s), c=4 TP 3.05 s (307 tok/s) / B 3.86 s (291 tok/s), c=8 TP 2.54 s (445 tok/s) / B 3.66 s (329 tok/s)
+[r0] [flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+0, 6333 MiB
+1, 16169 MiB
+2, 23789 MiB
+qe240-mixed_akf: ОШИБКА HTTPError: HTTP Error 503: Service Unavailable
+модель: qwen4-35b-a3b-qengine
+qe240-mixed_akf [4]: 0 ток. за 0.0с | агрегат 0.0 tok/s | по стриму [] | ttft [] | ошибок 4
+     HTTPError: HTTP Error 503: Service Unavailable
+qe240-mixed_akf [8]: 0 ток. за 0.0с | агрегат 0.0 tok/s | по стриму [] | ttft [] | ошибок 8
+     HTTPError: HTTP Error 503: Service Unavailable
+qe240-mixed_akf [16]: 0 ток. за 0.01с | агрегат 0.0 tok/s | по стриму [] | ttft [] | ошибок 16
+     HTTPError: HTTP Error 503: Service Unavailable
+qe240-mixed_akf [32]: 0 ток. за 0.02с | агрегат 0.0 tok/s | по стриму [] | ttft [] | ошибок 32
+     HTTPError: HTTP Error 503: Service Unavailable
+qe240-mixed_akf [48]: 0 ток. за 0.02с | агрегат 0.0 tok/s | по стриму [] | ttft [] | ошибок 48
+     HTTPError: HTTP Error 503: Service Unavailable
+--- GPU PEAK/POST ---
+0, 6333 MiB
+1, 16161 MiB
+2, 23793 MiB
+================ 3GPU mixed_b (--replicas mixed) ================
+READY in 44s
+argv: /srv/models/qengine-build/QEngine/server/app.py --host 127.0.0.1 --port 18080 --devices 0,1,2 --replicas mixed --model /srv/models/qengine-build/models/Qwen4-35B-A3B-INT4-DenseINT4-QEngine --max-ctx 262144
+env: CUDA_VISIBLE_DEVICES=0,1,2 FLASH_DFLASH=1 FLASH_DFLASH_MODEL=/srv/models/weights/coding/dflash2-radix/model.safetensors
+[replica] mixed replica set: r0 TP2 on GPUs 0, 1; r1 one card on GPU 2 behind port 18080 (peer access GPU 0 <-> 1: yes)
+[replica] placement: by estimated time to the first token (uncached tokens / prefill rate 10,700/15,400/19,000 tok/s + 0.75 s x in flight / weight, weights 3:1): short new conversations fill r0 first, a conversation stays where its cache is unless another worker is 0.75 s faster; prompts above a worker's context go to a larger one; --replicas 0: tensor parallel over all 3 cards
+[replica] r0: GPU 0,1 (TP2), pid 909987, socket /run/user/1000/qengine-replicas-909833/r0.sock
+[replica] r1: GPU 2, pid 909992, socket /run/user/1000/qengine-replicas-909833/r1.sock
+monitoring: http://127.0.0.1:9393/  (qetop, /api/stats, /metrics; all replicas; each replica's own: r0 :9394, r1 :9395)
+[r1] [qflash] replica r1 of 2: host RAM plan over 302.4 GB of 540.7 GB (reserve and the shared n-gram table once), default archive / prefix budgets / 2 (FLASH_KV_ARCHIVE_GB / FLASH_PREFIX_GB: per replica)
+[r1] [qflash] expert tiers (plan before the load): ~4389 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 7.1 GB of 7.1 GB host-backed (fits; host plan room 250.6 GB = MemTotal 302.4 - reserve 43.3 - server base 6.0 - engine buffers 2.5 (>= 48 GB: the host plan's rule, free now only warns)) -> 4389 in RAM, 0 on disk
+[r1] [comm] prefill transfers: P2P SM loads / stores (FLASH_COMM=auto, one GPU)
+[r0] [qflash] replica r0 of 2: host RAM plan over 302.4 GB of 540.7 GB (reserve and the shared n-gram table once), default archive / prefix budgets / 2 (FLASH_KV_ARCHIVE_GB / FLASH_PREFIX_GB: per replica)
+[r0] [qflash] expert tiers (plan before the load): ~256 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 0.4 GB of 0.4 GB host-backed (fits; host plan room 250.5 GB = MemTotal 302.4 - reserve 43.3 - server base 6.0 - engine buffers 2.6 (>= 48 GB: the host plan's rule, free now only warns)) -> 256 in RAM, 0 on disk
+[r0] [comm] topology: numa -1,-1 (1 node), PCIe x16,x16, P2P rank 0-1:0
+[r0] [comm] P2P data check: SM loads, SM stores and copy engine ok on every pair (4 x 16 MB probe rounds + 52 MB of the comm buffers per pair and transport, 32 ms)
+[r0] [comm] decode collectives: auto, measured on real decode steps at the end of the start-up (P2P SM stores vs pinned host memory; that measurement picks the path, until then P2P, the rule's guess: the prefill rule keeps P2P: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[r0] [comm] prefill transfers: P2P SM loads / stores, pairs 1<-0:pull 0<-1:pull (FLASH_COMM=auto, auto: P2P tax 1.34 (median of 5 runs, 1.33-1.39; cap 1.30, 1 NUMA node cap 1.90 on a narrow link, severe 3.00, 1 NUMA node, narrowest link x16), CE tax 1.02, P2P 26 CE 26 host 13 GB/s: P2P kept: tax over the cap, under the 1 NUMA node cap)
+[r0] [qflash] parallel mode: pp_prefill (auto; 2-card default: D3 (FLASH_PAR=tp: plain TP2)); probe: 2 cards, peer access yes, TP prefill exchanges P2P, decode collectives timed at the end of the start-up, host link 26.4 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.39 s / B 2.10 s, c=1 TP 3.88 s (205 tok/s) / B 6.37 s (120 tok/s), c=4 TP 3.05 s (308 tok/s) / B 3.86 s (291 tok/s), c=8 TP 2.53 s (446 tok/s) / B 3.65 s (330 tok/s)
+[r1] [flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+0, 23563 MiB
+1, 23547 MiB
+2, 23739 MiB
+qe240-mixed_b: ОШИБКА HTTPError: HTTP Error 503: Service Unavailable
+модель: qwen4-35b-a3b-qengine-int4
+qe240-mixed_b [4]: 0 ток. за 0.0с | агрегат 0.0 tok/s | по стриму [] | ttft [] | ошибок 4
+     HTTPError: HTTP Error 503: Service Unavailable
+qe240-mixed_b [8]: 0 ток. за 0.0с | агрегат 0.0 tok/s | по стриму [] | ttft [] | ошибок 8
+     HTTPError: HTTP Error 503: Service Unavailable
+qe240-mixed_b [16]: 0 ток. за 0.01с | агрегат 0.0 tok/s | по стриму [] | ttft [] | ошибок 16
+     HTTPError: HTTP Error 503: Service Unavailable
+qe240-mixed_b [32]: 0 ток. за 0.02с | агрегат 0.0 tok/s | по стриму [] | ttft [] | ошибок 32
+     HTTPError: HTTP Error 503: Service Unavailable
+qe240-mixed_b [48]: 0 ток. за 0.02с | агрегат 0.0 tok/s | по стриму [] | ttft [] | ошибок 48
+     HTTPError: HTTP Error 503: Service Unavailable
+--- GPU PEAK/POST ---
+0, 23563 MiB
+1, 23547 MiB
+2, 23743 MiB
+================ 3GPU tp3_akf (--replicas 0) ================
+READY in 30s
+argv: /srv/models/qengine-build/QEngine/server/app.py --host 127.0.0.1 --port 18080 --devices 0,1,2 --replicas 0 --model /srv/models/qengine-build/models/Qwen4-35B-A3B-KF4-DenseINT8-QEngine --max-ctx 262144
+env: CUDA_VISIBLE_DEVICES=0,1,2 FLASH_DFLASH=1 FLASH_DFLASH_MODEL=/srv/models/weights/coding/dflash2-radix/model.safetensors
+[qflash] expert tiers (plan before the load): ~256 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 0.4 GB of 0.4 GB host-backed (fits; host plan room 488.6 GB = MemTotal 540.7 - reserve 43.3 - server base 6.0 - engine buffers 2.8 (>= 48 GB: the host plan's rule, free now only warns)) -> 256 in RAM, 0 on disk
+[comm] topology: numa -1,-1,-1 (1 node), PCIe x16,x16,x16, P2P rank 0-1:0 0-2:0 1-2:0
+[comm] P2P data check: SM loads, SM stores and copy engine ok on every pair (4 x 16 MB probe rounds + 54 MB of the comm buffers per pair and transport, 115 ms)
+[comm] decode collectives: auto, measured on real decode steps at the end of the start-up (P2P SM stores vs pinned host memory; that measurement picks the path, until then host memory, the rule's guess: the prefill rule leaves P2P: P2P tax severe (any NUMA layout))
+[comm] prefill transfers: copy engine (FLASH_COMM=auto, auto: P2P tax 14.66 (median of 5 runs, 14.25-14.82; cap 1.30, 1 NUMA node cap 1.90 on a narrow link, severe 3.00, 1 NUMA node, narrowest link x16), CE tax 1.04, P2P 26 CE 26 host 13 GB/s: -> copy engine (P2P tax severe (any NUMA layout)))
+[flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+[flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 8 (0..7 drafts per step; FLASH_DFLASH_B, length per step from the drafter's confidence, FLASH_DFLASH_ADAPT=0: fixed), draft head 21846 rows
+[flash] GPU2 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2000 periods = 3072000 tokens (context 262144), 12.44 GB
+[flash] GPU1 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2085 periods = 3202560 tokens (context 262144), 12.96 GB
+[flash] GPU0 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2007 periods = 3082752 tokens (context 262144), 12.48 GB
+[flash] 16 sequence slots: 28 MB of recurrent state per extra slot and card (lent to the expert cache while the slot holds no conversation)
+[qflash] 16 sequence slots over a pool of 2000 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[qflash] dynamic slots: max 16, 16 claimed at start (no state-block lending here: every slot stays claimed, as 2.0)
+[comm] decode collectives (QE_DECODE_COMM=auto, real decode steps, median of 4 interleaved rounds of 12): single sequence: P2P SM stores (P2P 6.51, host memory 7.99 ms/step, host faster in 0/4); batched (4 sequences): P2P SM stores (P2P 7.20, host memory 8.11 ms/step, host faster in 0/4); calibration 4539 ms
+[qflash] parallel mode tp, decode collectives: single sequence P2P SM stores, batched P2P SM stores
+[qflash 25s] ready, context 262144, max seats 16, kv vram
+0, 22107 MiB
+1, 22099 MiB
+2, 22119 MiB
+qe240-tp3_akf прогон 1: 723.9 tok/s (600 ток. за 0.9с)
+qe240-tp3_akf прогон 2: 792.5 tok/s (600 ток. за 0.8с)
+qe240-tp3_akf прогон 3: 792.4 tok/s (600 ток. за 0.8с)
+ИТОГ qe240-tp3_akf: средний декод 769.6 tok/s (мин 723.9 / макс 792.5)
+endpoint http://127.0.0.1:18080  model qwen4-35b-a3b-qengine
+warmups 3  measured 5
+
+club temp=0.6  narrative  out=  979.6 wall_tps=  433.4 decode_tps=  439.0 fastest_wall=  2.13s
+club temp=0.6  code       out=  800.0 wall_tps=  698.0 decode_tps=  715.0 fastest_wall=  1.11s
+lab greedy T=0 narrative  out= 1000.0 wall_tps=  428.9 decode_tps=  432.7 fastest_wall=  2.33s
+lab greedy T=0 code       out=  800.0 wall_tps=  684.5 decode_tps=  696.9 fastest_wall=  1.17s
+
+json:
+[
+  {
+    "sampler": "club temp=0.6",
+    "prompt": "narrative",
+    "completion_tokens": 979.6,
+    "wall_tps": 433.42,
+    "decode_tps": 438.98
+  },
+  {
+    "sampler": "club temp=0.6",
+    "prompt": "code",
+    "completion_tokens": 800.0,
+    "wall_tps": 697.97,
+    "decode_tps": 714.99
+  },
+  {
+    "sampler": "lab greedy T=0",
+    "prompt": "narrative",
+    "completion_tokens": 1000.0,
+    "wall_tps": 428.86,
+    "decode_tps": 432.69
+  },
+  {
+    "sampler": "lab greedy T=0",
+    "prompt": "code",
+    "completion_tokens": 800.0,
+    "wall_tps": 684.48,
+    "decode_tps": 696.94
+  }
+]
+модель: qwen4-35b-a3b-qengine
+qe240-tp3_akf [4]: 1600 ток. за 1.37с | агрегат 1170.8 tok/s | по стриму [292.8, 293.0, 293.3, 293.3] | ttft [0.09, 0.09, 0.09, 0.09] | ошибок 0
+qe240-tp3_akf [8]: 3200 ток. за 1.68с | агрегат 1908.8 tok/s | по стриму [238.8, 238.9, 239.1, 238.9, 238.9, 239.3, 239.2, 239.3] | ttft [0.17, 0.17, 0.17, 0.17, 0.17, 0.18, 0.18, 0.18] | ошибок 0
+qe240-tp3_akf [16]: 6400 ток. за 2.34с | агрегат 2738.4 tok/s | по стриму [174.2, 174.1, 174.3, 174.3, 174.2, 174.4, 174.3, 174.4, 171.5, 171.7, 171.6, 171.6, 171.6, 171.7, 171.9, 171.8] | ttft [0.21, 0.21, 0.21, 0.21, 0.21, 0.21, 0.21, 0.22, 0.36, 0.36, 0.36, 0.36, 0.36, 0.36, 0.36, 0.36] | ошибок 0
+qe240-tp3_akf [32]: 12800 ток. за 4.75с | агрегат 2694.5 tok/s | по стриму [150.9, 151.2, 151.2, 151.0, 151.0, 151.2, 151.0, 151.2, 151.1, 151.1, 151.1, 151.2, 145.0, 145.0, 145.2, 145.1, 85.9, 85.9, 85.9, 85.9, 85.9, 85.9, 85.9, 85.9, 85.9, 84.4, 85.9, 85.9, 85.9, 84.4, 84.5, 84.5] | ttft [0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.33, 0.18, 0.18, 0.32, 0.33, 0.32, 0.33, 0.33, 0.33, 0.33, 0.43, 0.43, 0.43, 0.43, 0.53, 0.53, 0.53, 0.53, 0.62, 0.7, 0.62, 0.62, 0.62, 0.7, 0.71, 0.7] | ошибок 0
+--- GPU PEAK/POST ---
+0, 22513 MiB
+1, 22505 MiB
+2, 22525 MiB
+================ 3GPU tp3_b (--replicas 0) ================
+READY in 32s
+argv: /srv/models/qengine-build/QEngine/server/app.py --host 127.0.0.1 --port 18080 --devices 0,1,2 --replicas 0 --model /srv/models/qengine-build/models/Qwen4-35B-A3B-INT4-DenseINT4-QEngine --max-ctx 262144
+env: CUDA_VISIBLE_DEVICES=0,1,2 FLASH_DFLASH=1 FLASH_DFLASH_MODEL=/srv/models/weights/coding/dflash2-radix/model.safetensors
+[qflash] expert tiers (plan before the load): ~256 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 0.4 GB of 0.4 GB host-backed (fits; host plan room 488.6 GB = MemTotal 540.7 - reserve 43.3 - server base 6.0 - engine buffers 2.8 (>= 48 GB: the host plan's rule, free now only warns)) -> 256 in RAM, 0 on disk
+[comm] topology: numa -1,-1,-1 (1 node), PCIe x16,x16,x16, P2P rank 0-1:0 0-2:0 1-2:0
+[comm] P2P data check: SM loads, SM stores and copy engine ok on every pair (4 x 16 MB probe rounds + 54 MB of the comm buffers per pair and transport, 115 ms)
+[comm] decode collectives: auto, measured on real decode steps at the end of the start-up (P2P SM stores vs pinned host memory; that measurement picks the path, until then host memory, the rule's guess: the prefill rule leaves P2P: P2P tax severe (any NUMA layout))
+[comm] prefill transfers: copy engine (FLASH_COMM=auto, auto: P2P tax 14.66 (median of 5 runs, 14.25-14.82; cap 1.30, 1 NUMA node cap 1.90 on a narrow link, severe 3.00, 1 NUMA node, narrowest link x16), CE tax 1.04, P2P 26 CE 26 host 13 GB/s: -> copy engine (P2P tax severe (any NUMA layout)))
+[flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+[flash] GPU1 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2130 periods = 3271680 tokens (context 262144), 13.24 GB
+[flash] GPU2 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2044 periods = 3139584 tokens (context 262144), 12.71 GB
+[flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 8 (0..7 drafts per step; FLASH_DFLASH_B, length per step from the drafter's confidence, FLASH_DFLASH_ADAPT=0: fixed), draft head 21846 rows
+[flash] GPU0 KV pool (2+ cards: sized from the VRAM left after full expert residency): 2053 periods = 3153408 tokens (context 262144), 12.76 GB
+[flash] 16 sequence slots: 28 MB of recurrent state per extra slot and card (lent to the expert cache while the slot holds no conversation)
+[qflash] 16 sequence slots over a pool of 2044 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[qflash] dynamic slots: max 16, 16 claimed at start (no state-block lending here: every slot stays claimed, as 2.0)
+[comm] decode collectives (QE_DECODE_COMM=auto, real decode steps, median of 4 interleaved rounds of 12): single sequence: P2P SM stores (P2P 5.48, host memory 6.12 ms/step, host faster in 0/4); batched (4 sequences): P2P SM stores (P2P 6.50, host memory 7.51 ms/step, host faster in 0/4); calibration 4316 ms
+[qflash] parallel mode tp, decode collectives: single sequence P2P SM stores, batched P2P SM stores
+context: requested 262144 tokens, KV pool 3139584 tokens, served 262144 tokens per conversation
+0, 22101 MiB
+1, 22175 MiB
+2, 22097 MiB
+qe240-tp3_b прогон 1: 842.4 tok/s (600 ток. за 0.8с)
+qe240-tp3_b прогон 2: 953.2 tok/s (600 ток. за 0.7с)
+qe240-tp3_b прогон 3: 952.2 tok/s (600 ток. за 0.7с)
+ИТОГ qe240-tp3_b: средний декод 915.9 tok/s (мин 842.4 / макс 953.2)
+модель: qwen4-35b-a3b-qengine-int4
+qe240-tp3_b [4]: 1600 ток. за 1.26с | агрегат 1266.5 tok/s | по стриму [317.0, 317.1, 317.4, 317.2] | ttft [0.12, 0.12, 0.12, 0.12] | ошибок 0
+qe240-tp3_b [8]: 3200 ток. за 1.84с | агрегат 1743.2 tok/s | по стриму [218.1, 218.0, 218.1, 222.9, 222.8, 222.9, 224.1, 224.2] | ttft [0.31, 0.31, 0.31, 0.31, 0.31, 0.31, 0.31, 0.31] | ошибок 0
+qe240-tp3_b [16]: 6400 ток. за 2.34с | агрегат 2731.7 tok/s | по стриму [171.5, 171.5, 171.6, 171.6, 171.7, 171.8, 171.7, 171.7, 171.3, 171.3, 171.1, 171.2, 171.2, 171.4, 171.2, 171.4] | ttft [0.35, 0.35, 0.35, 0.36, 0.36, 0.36, 0.36, 0.36, 0.5, 0.5, 0.5, 0.5, 0.51, 0.51, 0.51, 0.51] | ошибок 0
+qe240-tp3_b [32]: 12800 ток. за 4.54с | агрегат 2818.0 tok/s | по стриму [153.8, 153.8, 153.8, 153.6, 153.6, 153.8, 153.8, 153.9, 153.8, 153.9, 153.9, 153.8, 148.1, 148.2, 148.2, 148.2, 88.7, 88.8, 88.8, 88.8, 88.8, 88.8, 88.7, 88.8, 88.8, 88.8, 88.8, 88.8, 88.3, 88.3, 88.3, 88.3] | ttft [0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.18, 0.33, 0.33, 0.33, 0.33, 0.33, 0.33, 0.33, 0.33, 0.48, 0.48, 0.48, 0.48, 0.58, 0.58, 0.67, 0.58, 0.59, 0.67, 0.67, 0.67, 0.75, 0.76, 0.76, 0.76] | ошибок 0
+--- GPU PEAK/POST ---
+0, 22353 MiB
+1, 22427 MiB
+2, 22349 MiB
+================ 3GPU rep3_b (--replicas 3) ================
+READY in 48s
+argv: /srv/models/qengine-build/QEngine/server/app.py --host 127.0.0.1 --port 18080 --devices 0,1,2 --replicas 3 --model /srv/models/qengine-build/models/Qwen4-35B-A3B-INT4-DenseINT4-QEngine --max-ctx 262144
+env: CUDA_VISIBLE_DEVICES=0,1,2 FLASH_DFLASH=1 FLASH_DFLASH_MODEL=/srv/models/weights/coding/dflash2-radix/model.safetensors
+[replica] replica mode: 3 one-card engines on GPUs 0, 1, 2 behind port 18080 (--replicas 0: tensor parallel over the cards)
+[replica] r0: GPU 0, pid 937115, socket /run/user/1000/qengine-replicas-936991/r0.sock
+[replica] r1: GPU 1, pid 937120, socket /run/user/1000/qengine-replicas-936991/r1.sock
+[replica] r2: GPU 2, pid 937125, socket /run/user/1000/qengine-replicas-936991/r2.sock
+monitoring: http://127.0.0.1:9393/  (qetop, /api/stats, /metrics; all replicas; each replica's own: r0 :9394, r1 :9395, r2 :9396)
+[r1] [qflash] replica r1 of 3: host RAM plan over 222.9 GB of 540.7 GB (reserve and the shared n-gram table once), default archive / prefix budgets / 3 (FLASH_KV_ARCHIVE_GB / FLASH_PREFIX_GB: per replica)
+[r1] [qflash] expert tiers (plan before the load): ~4389 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 7.1 GB of 7.1 GB host-backed (fits; host plan room 171.2 GB = MemTotal 222.9 - reserve 43.3 - server base 6.0 - engine buffers 2.5 (>= 48 GB: the host plan's rule, free now only warns)) -> 4389 in RAM, 0 on disk
+[r2] [qflash] replica r2 of 3: host RAM plan over 222.9 GB of 540.7 GB (reserve and the shared n-gram table once), default archive / prefix budgets / 3 (FLASH_KV_ARCHIVE_GB / FLASH_PREFIX_GB: per replica)
+[r2] [qflash] expert tiers (plan before the load): ~4389 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 7.1 GB of 7.1 GB host-backed (fits; host plan room 171.2 GB = MemTotal 222.9 - reserve 43.3 - server base 6.0 - engine buffers 2.5 (>= 48 GB: the host plan's rule, free now only warns)) -> 4389 in RAM, 0 on disk
+[r0] [qflash] replica r0 of 3: host RAM plan over 222.9 GB of 540.7 GB (reserve and the shared n-gram table once), default archive / prefix budgets / 3 (FLASH_KV_ARCHIVE_GB / FLASH_PREFIX_GB: per replica)
+[r0] [qflash] expert tiers (plan before the load): ~4390 routed experts host-backed (estimate, 40 trunk layers + the MTP block's VRAM); RAM tier 7.1 GB of 7.1 GB host-backed (fits; host plan room 171.2 GB = MemTotal 222.9 - reserve 43.3 - server base 6.0 - engine buffers 2.5 (>= 48 GB: the host plan's rule, free now only warns)) -> 4390 in RAM, 0 on disk
+[r1] [comm] prefill transfers: P2P SM loads / stores (FLASH_COMM=auto, one GPU)
+[r2] [comm] prefill transfers: P2P SM loads / stores (FLASH_COMM=auto, one GPU)
+[r0] [comm] prefill transfers: P2P SM loads / stores (FLASH_COMM=auto, one GPU)
+[replica] n-gram table copied to shared memory: 20.8 GB in 7.6 s
+[r2] [flash] n-gram table shared with the other replicas (memfd): 20.8 GB, waited 4.5 s for the fill, registered in 5.5 s
+0, 23759 MiB
+1, 23757 MiB
+2, 23761 MiB
+qe240-rep3_b прогон 1: 643.6 tok/s (600 ток. за 1.0с)
+qe240-rep3_b прогон 2: 694.5 tok/s (600 ток. за 0.9с)
+qe240-rep3_b прогон 3: 693.5 tok/s (600 ток. за 0.9с)
+ИТОГ qe240-rep3_b: средний декод 677.2 tok/s (мин 643.6 / макс 694.5)
+модель: qwen4-35b-a3b-qengine-int4
+qe240-rep3_b [4]: 1600 ток. за 1.42с | агрегат 1127.5 tok/s | по стриму [293.1, 291.9, 285.0, 282.4] | ttft [0.05, 0.1, 0.07, 0.14] | ошибок 0
+qe240-rep3_b [8]: 3200 ток. за 1.79с | агрегат 1791.6 tok/s | по стриму [227.4, 227.8, 224.2, 224.7, 284.4, 281.6, 224.4, 224.8] | ttft [0.07, 0.07, 0.12, 0.11, 0.08, 0.13, 0.16, 0.16] | ошибок 0
+qe240-rep3_b [16]: 6400 ток. за 2.4с | агрегат 2666.0 tok/s | по стриму [172.1, 186.6, 187.0, 170.2, 184.6, 181.7, 167.1, 183.9, 169.3, 185.2, 182.1, 182.9, 167.1, 183.4, 183.8, 167.1] | ttft [0.07, 0.06, 0.07, 0.12, 0.11, 0.25, 0.3, 0.15, 0.16, 0.12, 0.25, 0.21, 0.25, 0.2, 0.16, 0.2] | ошибок 0
+qe240-rep3_b [24]: 9600 ток. за 2.68с | агрегат 3585.0 tok/s | по стриму [156.0, 154.8, 154.7, 154.5, 153.4, 153.2, 153.4, 151.9, 149.6, 151.9, 151.0, 152.0, 150.1, 152.6, 152.0, 150.6, 149.9, 150.2, 151.7, 150.8, 150.7, 151.4, 150.7, 151.2] | ttft [0.06, 0.06, 0.07, 0.14, 0.13, 0.13, 0.18, 0.17, 0.41, 0.3, 0.22, 0.17, 0.35, 0.22, 0.25, 0.31, 0.39, 0.36, 0.33, 0.3, 0.26, 0.37, 0.26, 0.21] | ошибок 0
+qe240-rep3_b [32]: 12800 ток. за 3.32с | агрегат 3859.1 tok/s | по стриму [126.3, 125.0, 125.0, 132.4, 126.5, 130.0, 125.2, 123.9, 130.7, 124.0, 121.5, 120.8, 129.6, 122.9, 128.3, 121.5, 122.2, 127.2, 123.2, 122.9, 122.7, 128.8, 124.6, 129.3, 122.6, 121.3, 128.0, 122.3, 121.1, 127.7, 123.5, 122.1] | ttft [0.05, 0.07, 0.15, 0.07, 0.13, 0.16, 0.17, 0.2, 0.2, 0.3, 0.24, 0.48, 0.24, 0.22, 0.36, 0.44, 0.46, 0.44, 0.28, 0.42, 0.32, 0.31, 0.25, 0.27, 0.37, 0.4, 0.39, 0.5, 0.52, 0.48, 0.33, 0.35] | ошибок 0
+qe240-rep3_b [48]: 19200 ток. за 4.06с | агрегат 4729.0 tok/s | по стриму [104.8, 104.2, 104.5, 104.5, 103.8, 103.0, 103.9, 100.4, 102.6, 102.5, 102.6, 98.9, 100.8, 98.8, 100.4, 99.8, 102.1, 102.1, 98.8, 102.1, 99.2, 100.6, 100.8, 100.9, 101.8, 101.6, 101.7, 99.7, 99.1, 99.5, 101.6, 100.4, 100.3, 101.3, 101.3, 101.2, 99.6, 99.5, 100.3, 98.9, 100.2, 99.6, 100.1, 102.0, 99.7, 99.0, 101.5, 101.4] | ttft [0.06, 0.14, 0.06, 0.06, 0.14, 0.18, 0.14, 0.42, 0.18, 0.23, 0.18, 0.63, 0.5, 0.78, 0.41, 0.69, 0.23, 0.23, 0.73, 0.27, 0.68, 0.55, 0.45, 0.46, 0.31, 0.27, 0.27, 0.64, 0.64, 0.58, 0.45, 0.5, 0.49, 0.41, 0.36, 0.36, 0.72, 0.68, 0.59, 0.76, 0.54, 0.77, 0.53, 0.36, 0.59, 0.71, 0.31, 0.31] | ошибок 0
+qe240-rep3_b [64]: 25600 ток. за 6.34с | агрегат 4040.6 tok/s | по стриму [97.8, 100.0, 99.5, 99.0, 97.3, 98.4, 98.5, 96.4, 98.0, 95.5, 97.5, 96.6, 95.5, 97.1, 65.0, 90.4, 65.1, 96.2, 94.9, 96.1, 91.5, 89.5, 91.8, 91.6, 90.2, 96.2, 95.7, 94.1, 92.1, 63.5, 94.1, 94.3, 65.0, 63.4, 95.6, 65.5, 95.1, 92.6, 65.0, 63.7, 95.6, 95.8, 92.2, 94.2, 94.5, 92.0, 63.9, 94.7, 90.1, 95.0, 95.2, 63.3, 65.4, 64.9, 63.4, 94.0, 92.5, 93.3, 65.6, 91.6, 94.0, 65.7, 64.8, 93.7] | ttft [0.08, 0.08, 0.08, 0.15, 0.15, 0.19, 0.14, 0.19, 0.17, 0.23, 0.23, 0.28, 0.28, 0.22, 0.91, 0.64, 1.01, 0.26, 0.32, 0.32, 0.72, 0.79, 0.78, 0.67, 0.69, 0.36, 0.3, 0.37, 0.73, 0.93, 0.53, 0.59, 0.81, 1.02, 0.46, 0.91, 0.4, 0.59, 0.86, 0.88, 0.4, 0.35, 0.67, 0.41, 0.48, 0.61, 0.83, 0.54, 0.73, 0.49, 0.44, 1.06, 0.95, 0.94, 0.97, 0.57, 0.62, 0.54, 0.86, 0.75, 0.45, 0.81, 0.99, 0.49] | ошибок 0
+--- GPU PEAK/POST ---
+0, 24075 MiB
+1, 24021 MiB
+2, 24021 MiB
+================ 3GPU rep3_akf (--replicas 3) ================
+SERVER EXITED EARLY:
+[r0] [flash] verify head: no INT8 head (0.51 GB free for experts / KV): every head row takes the two-stage head (FLASH_HEAD_INT8=1 keeps it)
+[r2] [flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+[r1] [flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+[r0] [flash] DFlash2 drafter: /srv/models/weights/coding/dflash2-radix/model.safetensors
+[r1] [flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 8 (0..7 drafts per step; FLASH_DFLASH_B, length per step from the drafter's confidence, FLASH_DFLASH_ADAPT=0: fixed), draft head 65536 rows
+[r2] [flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 8 (0..7 drafts per step; FLASH_DFLASH_B, length per step from the drafter's confidence, FLASH_DFLASH_ADAPT=0: fixed), draft head 65536 rows
+[r0] [flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 8 (0..7 drafts per step; FLASH_DFLASH_B, length per step from the drafter's confidence, FLASH_DFLASH_ADAPT=0: fixed), draft head 65536 rows
+[r1] [flash] 16 sequence slots: 86 MB of recurrent state per extra slot and card (lent to the expert cache while the slot holds no conversation)
+[r1] [flash] GEMM + DeltaNet workspaces reserved at load: 94.0 MB per card
+[r2] [flash] 16 sequence slots: 86 MB of recurrent state per extra slot and card (lent to the expert cache while the slot holds no conversation)
+[r2] [flash] GEMM + DeltaNet workspaces reserved at load: 94.0 MB per card
+[r1] [flash] expert budget: 37 MB per card kept for the GPU mappings of 18.7 GB of host memory registered after load (archive + pinned prefixes)
+[r1] [flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[r2] [flash] expert budget: 37 MB per card kept for the GPU mappings of 18.7 GB of host memory registered after load (archive + pinned prefixes)
+[r2] [flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[r0] [flash] 16 sequence slots: 86 MB of recurrent state per extra slot and card (lent to the expert cache while the slot holds no conversation)
+[r0] [flash] GEMM + DeltaNet workspaces reserved at load: 94.0 MB per card
+[r0] [flash] expert budget: 37 MB per card kept for the GPU mappings of 18.7 GB of host memory registered after load (archive + pinned prefixes)
+[r0] [flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[r0] [flash] GPU0: out of device memory at load: 267.6 MB requested, 157.9 MB free, 16.11 GB loaded so far. The settings need more VRAM than this card has: lower FLASH_MAX_SEQS (16 slots, ~103 MB of state per slot and card on 2 GPUs), the context (--max-ctx), or use FLASH_KV=ram (KV in host RAM); FLASH_EC_MARGIN_MB applies only to the expert cache
+[replica] r0 (GPU 0, pid 956014) exited with 3 during start-up
+[replica] a replica failed to start: stopping the server
+[replica] r1 stopped (exit -15)
+[replica] r2 stopped (exit -15)
+[replica] stopped: {"replicas": 3, "gpus": ["0", "1", "2"], "up": [false, false, false], "in_flight": [0, 0, 0], "served": [0, 0, 0], "new_conversations": [0, 0, 0], "sticky": 0, "moves": 0, "keys": 0, "restarts": [0, 0, 0], "vision_ok": [true, true, true], "workers": [{"id": "r0", "gpus": "0", "tp": 1, "weight": 1.0, "up": false, "in_flight": 0, "served": 0, "max_model_len": null, "max_num_seqs": null, "kv_pool_tokens": null}, {"id": "r1", "gpus": "1", "tp": 1, "weight": 1.0, "up": false, "in_flight": 0, "served": 0, "max_model_len": null, "max_num_seqs": null, "kv_pool_tokens": null}, {"id": "r2", "gpus": "2", "tp": 1, "weight": 1.0, "up": false, "in_flight": 0, "served": 0, "max_model_len": null, "max_num_seqs": null, "kv_pool_tokens": null}]}
+=== Restoring all production services ===
+GPU 0 service RESTORED in 1s
+active
+active
+0, 9361 MiB
+1, 6 MiB
+2, 6 MiB

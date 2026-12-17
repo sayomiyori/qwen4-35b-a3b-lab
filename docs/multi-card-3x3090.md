@@ -29,7 +29,15 @@ Single-card GGUF numbers (`seppia` `680.0–691.2 tok/s`, 512K–1M `seal2`) liv
 | **`QEngine` 2.2.0 `TP3` (`0,1,2`, BAR1 P2P, `A-KF`)** | **3** | **`OK`** | **`KF4-INT8` / `DFlash2`** | **734.6** | 571.8 | 1,063.8 | 1,889.7 | 2,610.3 | — |
 | **`QEngine` 2.2.0 `TP3` (`0,1,2`, BAR1 P2P, `B`)** | **3** | **`OK`** | **`INT4-INT4` / `DFlash2`** | **714.4** | **586.6** | **1,144.7** | **1,933.5** | **2,704.3** | — |
 | `QEngine` 2.2.0 `--replicas 3` (`A-KF`, 48 slots) | 3 | — | `KF4-INT8` / `DFlash2` | 439.4⁴ | — | 1,053.2 | 1,666.9 | 2,320.8 | 3,026.8 (@24) · 3,425.6 (@32) |
-| **`QEngine` 2.2.0 `--replicas 3` (`B`, 48 slots)** | **3** | — | **`INT4-INT4` / `DFlash2`** | 425.0⁴ | — | **1,190.8** | **1,793.6** | **2,536.3** | **3,362.7** (@24) · **3,703.4** (@32) · **4,037.5** (@48) |
+| `QEngine` 2.2.0 `--replicas 3` (`B`, 48 slots) | 3 | — | `INT4-INT4` / `DFlash2` | 425.0⁴ | — | 1,190.8 | 1,793.6 | 2,536.3 | 3,362.7 (@24) · 3,703.4 (@32) · 4,037.5 (@48) |
+| `QEngine` 2.4.0 (`--devices 0`, `A-KF`) | 1 | — | `KF4-INT8` / `DFlash2` adapt | 571.1 | — | 719.2 | 1,029.5 | 1,390.2 | **1,685.1** (@32) |
+| **`QEngine` 2.4.0 (`--devices 0`, `B`)** | **1** | — | **`INT4-INT4` / `DFlash2` adapt** | **674.3** | — | **833.8** | **1,186.5** | **1,550.5** | **1,819.0** (@32) |
+| `QEngine` 2.4.0 `TP2` (`0,1`, BAR1 P2P, `A-KF`) | 2 | `OK` | `KF4-INT8` / `DFlash2` adapt | **830.8** | — | 1,112.2 | 1,770.1 | 2,486.9 | 2,775.4 (@32) |
+| **`QEngine` 2.4.0 `TP2` (`0,1`, BAR1 P2P, `B`)** | **2** | **`OK`** | **`INT4-INT4` / `DFlash2` adapt** | **833.2** | **758.1** | **1,241.8** | **1,840.1** | **2,496.4** | **2,829.8** (@32) |
+| `QEngine` 2.4.0 `mixed 2+1` (`0,1,2`, `B`) | 3 | `OK` | `INT4-INT4` / `DFlash2` adapt | **845.1** | — | **1,268.4** | **2,014.1** | **2,781.4** | 2,953.4 (@32) · 3,183.1 (@48) |
+| `QEngine` 2.4.0 `TP3` (`0,1,2`, BAR1 P2P, `A-KF`) | 3 | `OK` | `KF4-INT8` / `DFlash2` adapt | 769.6 | — | 1,170.8 | **1,908.8** | **2,738.4** | 2,694.5 (@32) |
+| **`QEngine` 2.4.0 `TP3` (`0,1,2`, BAR1 P2P, `B`)** | **3** | **`OK`** | **`INT4-INT4` / `DFlash2` adapt** | **915.9** | — | **1,266.5** | 1,743.2 | **2,731.7** | **2,818.0** (@32) |
+| **`QEngine` 2.4.0 `--replicas 3` (`B`, 96 slots)** | **3** | — | **`INT4-INT4` / `DFlash2` adapt** | **677.2** | — | 1,127.5 | 1,791.6 | 2,666.0 | **3,585.0** (@24) · **3,859.1** (@32) · **4,729.0** (@48) · **4,040.6** (@64) |
 
 <sub>¹ `Strata` silently falls back from `DFlash2` to `MTP` under `--layer-split`. ² `vLLM` B-tree (`227.2 tok/s`) was measured on `TP2` at 262K ctx. ³ Dec 10 `QEngine` runs omitted `FLASH_DFLASH_MODEL`, falling back to `MTP` drafts ([Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1)). ⁴ `400`-token batch probe single-stream wave; 1-card 600-token short-code probe is `508.6` (`A-KF`) / `522.7 tok/s` (`B`). ⁵ On 1-GPU `B` only, B-tree printed `compiles=False`; `TP2 B` (`689.5`) and `TP3 B` (`586.6`) compiled cleanly (`compiles=True`).</sub>
 
@@ -71,6 +79,9 @@ To compare directly against `@bpx03`'s published `QEngine` numbers (`607.7 tok/s
 | **`QEngine` 2.2.0 `TP3` + `DFlash2` (`A-KF`)** | **3** | **`OK`** | **422.2 / 426.1** | **625.7 / 636.9** | **431.0 / 435.0** | **626.0 / 636.7** |
 | `QEngine` 2.2.0 `TP3` + `DFlash2` (`B` `INT4`) | 3 | `OK` | **453.6 / 458.6** | **687.7 / 703.6** | **467.7 / 472.6** | **664.7 / 677.6** |
 | `QEngine` 2.2.0 `TP3` + `B` (+1000 MHz OC) | 3 | `OK` | 472.9 / 478.0 | 692.6 / 707.1 | 480.9 / 486.0 | 679.8 / 692.8 |
+| `QEngine` 2.4.0 (`--devices 0`, `A-KF`) | 1 | — | 303.1 / 306.4 | 479.3 / 487.7 | 307.9 / 310.7 | 484.2 / 491.9 |
+| `QEngine` 2.4.0 `TP2` (`A-KF`, BAR1 P2P) | 2 | `OK` | 416.3 / 421.6 | 654.1 / 669.8 | 387.2 / 391.2 | 710.5 / 727.1 |
+| **`QEngine` 2.4.0 `TP3` (`A-KF`, BAR1 P2P)** | **3** | **`OK`** | **433.4 / 439.0** | **698.0 / 715.0** | **428.9 / 432.7** | **684.5 / 696.9** |
 
 **Verdict on `@bpx03`'s published `396.3 / 607.7` TP2 claim:** **100 % reproduced** once `DFlash2` and BAR1 P2P are active (`398.7` wall / `402.8` decode on narrative, `601.6` wall / `613.8` decode on code — within 1 % of upstream on wall clock and slightly higher on pure decode; TP3 pushes further to `422.2 / 625.7` wall and `426.1 / 636.9` decode). Our earlier `414.2 / 458.7` figures were caused entirely by missing `<model_dir>/dflash2` (`MTP` fallback) plus stock `CNS` non-P2P driver modules.
 

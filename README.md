@@ -61,10 +61,11 @@ On **one RTX 3090** (stock clocks), single-stream short-code decode reaches **69
 | **1× 3090**, code-edit probe (`--drafter hybrid`) | **807.2 tok/s** (vs `790.8`) | `seppia` `seal2` 512K + `DFlash2` + `37M` suffix corpus (`500.4` B-tree, `639.9` short) |
 | **1× 3090**, short code, uncensored (`0/10` refusals) | **652.8 tok/s** `SC117` (`617.0` `v1.1`) | `seppia main` `d1d7b4f`, `SC117 UD-IQ4_XS` (`770.7` edit, **155/164 = 94.5 %** HE @ `775.6`, `-4.0 %` vs Stock) |
 | **1× 3090**, long code (9–11.4K B-tree, compiles) | **541.2** (`int8`) / **500.4 tok/s** (`hybrid` 512K) | `seppia` stock `UD-IQ4_XS` (`507.6` on `Unbound`; `481.7` `dflash2` `seal2`; `470.7` on `QEngine A-KF`) |
-| **1× 3090**, 8 concurrent streams (262K ctx) | **1,134.5 tok/s** `B` (`1,004.1` `A-KF`) | `QEngine` 2.2.0 (`--devices 0`, `522.7` solo `B` stock / `543.5` OC; `1,165.6` `@8` OC) |
-| **2× 3090**, tensor parallel (`TP2` + BAR1 P2P) | **686.0** `A-KF` · **689.5** B-tree `B` · **2,308.1** @16 | `QEngine` 2.2.0 + `DFlash2`, 262K (`B`: `666.5` short / `689.5` B-tree / `2,084.0` @16) |
-| **3× 3090**, tensor parallel (`TP3` + BAR1 P2P) | **734.6** `A-KF` (`737.5` `B`+OC) · **2,704.3** @16 `B` | `QEngine` 2.2.0 + `DFlash2`, 3.1M shared KV (`B` stock: `714.4` short, `586.6` B-tree, `1,933.5` @8) |
-| **3× 3090**, 3-replica fleet (`--replicas 3`, 262K/card) | **4,037.5** @48 (`4,441.0` OC) · **3,703.4** @32 | `QEngine` 2.2.0 `B` (`3,425.6` @32 on `A-KF`), 48 slots, shared 20.8 GB pinned host n-gram |
+| **1× 3090**, 8 / 32 concurrent streams (262K ctx) | **1,186.5** `@8` · **1,819.0** `@32` `B` (`1,685.1` `A-KF`) | `QEngine` 2.4.0 (`--devices 0`, `674.3` solo `B` / `571.1` `A-KF`, 32 slots) |
+| **2× 3090**, tensor parallel (`TP2` + BAR1 P2P) | **833.2** `B` (`830.8` `A-KF`) · **2,496.4** `@16` · **2,829.8** `@32` | `QEngine` 2.4.0 + `DFlash2`, 262K (`B`: `758.1` B-tree, `1,840.1` `@8`; `A-KF`: `2,775.4` `@32`) |
+| **3× 3090**, mixed `2+1` (`--replicas mixed`) | **845.1** solo · **2,014.1** `@8` · **2,781.4** `@16` · **3,183.1** `@48` | `QEngine` 2.4.0 `B` (TP2 + 1-card behind one port; fastest aggregate at 8–16 streams) |
+| **3× 3090**, tensor parallel (`TP3` + BAR1 P2P) | **915.9** `B` (`953.2` peak) · **2,738.4** `@16` `A-KF` · **2,818.0** `@32` `B` | `QEngine` 2.4.0 + `DFlash2`, 3.1M shared KV (`A-KF`: `769.6` solo, `698.0/715.0` `club` code) |
+| **3× 3090**, 3-replica fleet (`--replicas 3`, 262K/card) | **4,729.0** `@48` · **3,859.1** `@32` · **4,040.6** `@64` | `QEngine` 2.4.0 `B` (`677.2` solo, `3,585.0` `@24`), stock `0 MHz`, `0` errors |
 | **Public HumanEval** (164 tasks, `python -I` `pass@1`) | **155/164 (94.5 %)** `SC117` · **153/164** | `SC117` (`775.6`) &gt; Stock `seppia` (**791.3**), `A-KF TP3` (**813.0**), `Unbound v1.1` (**707.8**); `B` **151/164** |
 | Single stream, free text (800-word essay, `T=0`) | **297.2** (1× 3090) · **431.0 tok/s** (3× 3090) | `seppia` `main` `cu135` (`244.0` @`temp=0.6`) · `QEngine` TP3 P2P (`422.2` @`temp=0.6`) |
 | Prefill at 100K prompt (1× 3090) | **7,688 tok/s** (`int8`) · **7,069** (`seal2`) | `seppia`, 2/2 needles recalled |
@@ -95,9 +96,13 @@ Same short-code (~600 tok LRU cache) and long-code (9–11.4K tok Python B-tree 
 | **seppia** `main` (`d1d7b4f`, cu135) | `SC117 UD-IQ4_XS` (uncensored) + `DFlash2` · `seal2` 512K | **652.8** (**770.7** edit) | 518.6 (`compiles=False`⁴) | — | 60–80 ms |
 | **seppia** `main` (`d1d7b4f`, cu135) | `Unbound v1.1 IQ4_XS` + `DFlash2` · `seal2` 512K | 617.0 (`712.2` edit) | 498.9 (`compiles=False`⁴) | — | 60–80 ms |
 | **seppia** v0.6.3 / v0.6.4 | `Unbound v1.1 IQ4_XS` + `DFlash2` · `int8` 262K | 565.0 | 507.6 | — | 50–66 ms |
+| **QEngine** `2.4.0` (`B`, `b6e103c`) | `INT4-DenseINT4` (`B`) + adaptive `DFlash2` · `fp8` 262K | **674.3** | — | **1,186.5** (`1,819.0 @32`) | 60–100 ms |
+| **QEngine** `2.4.0` (`A-KF`, `b6e103c`) | `KF4-DenseINT8` (`A-KF`) + adaptive `DFlash2` · `fp8` 262K | **571.1** | — | **1,029.5** (`1,685.1 @32`) | 80 ms |
+| **seppia** `main` (`9f594ce`, v0.7.0) | Stock `UD-IQ4_XS` + `DFlash2+Suffix` · `int8` 262K | 534.6 | — | **957.6** (`865.5 @4`) | 30–60 ms |
 | **QEngine** `2.2.0` (`B`, `ad5e020`) | `INT4-DenseINT4` (`B`) + `DFlash2` · `fp8` 262K | **522.7** | 576.7³ (fail) | **1,134.5** | 50–80 ms |
 | **QEngine** `2.2.0` (`A-KF`, `ad5e020`) | `KF4-DenseINT8` (`A-KF`) + `DFlash2` · `fp8` 262K | **508.6** | **470.7** | **1,004.1** | 80 ms |
 | **Strata** (`alesha-pro` fork) | `Unbound v1.1 IQ3_XXS` + `DFlash2` · `int8` 262K | 397.9 (404.5²) | 403.1 | 431.8 (`--batch 4`) | 60 ms |
+| **llamAmpere** `v0.9.0.5` (`cuda12`) | Stock `UD-IQ4_XS` + `DFlash2` · `SJ-KVaRN` 262K | **369.0** | **351.5** (`True`) | — (`-np 1`) | ~370 ms |
 | **llama.cpp** `b13004` (`MTP n=4`) | `Unbound v1.1 IQ3_XXS` · `q8_0` 262K | 213.0 (222.0²) | 208.0 | — | ~270 ms |
 | **Maya** `v1.2.8` (`auto` draft) | Stock `UD-IQ4_XS` · `q8_0` 262K | 155.0 | 128.0 | — | — |
 | **llama.cpp** (`alesha` uncensored) | `IQ3_XXS` (older MTP head) | — | 139.9 | — | — |

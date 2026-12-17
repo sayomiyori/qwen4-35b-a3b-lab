@@ -2,7 +2,7 @@
   "_meta": {
     "repo": "https://github.com/sayomiyori/qwen4-35b-a3b-lab",
     "author": "sayomiyori",
-    "measured": "2026-12-08 / 2026-12-15",
+    "measured": "2026-12-08 / 2026-12-17",
     "description": "Machine-readable copy of the measured numbers in README.md and docs/. Every record names the engine, weights, drafter, KV type, context window and workload, because none of those can be inferred from a tok/s figure.",
     "units": {
       "decode_tps": "generated tokens per second, TTFT excluded",
@@ -23,9 +23,9 @@
     },
     "not_claimed": [
       "Public benchmark suites beyond 164-task OpenAI HumanEval (SWE-bench, MMLU, GPQA were not run)",
-      "1M context on int8 KV (loads on sm_86, crashes in qsa_indexer.cu:1409; verified on seal2 KV at 974K-1,021K)",
+      "1M context on int8 KV (loads on sm_86, crashes in qsa_indexer.cu:1409 on d1d7b4f; cleanly rejected at startup on 9f594ce; verified on seal2 KV at 974K-1,021K)",
       "Vision on QEngine / Strata / vLLM (tested on live seppia GPU 0 with mmproj-BF16.gguf; multimodal prefix-cache reuse is not supported in seppia d1d7b4f)",
-      "multi-stream batching on seppia (seppia has 1 slot; QEngine 2.2.0 reaches 1,134.5 tok/s @8 streams on 1 card)",
+      "multi-stream batching on seppia seal2 512K (d1d7b4f has 1 slot; main 9f594ce adds slots=12 on seal2 but hits cudaErrorIllegalAddress at @4, while int8 262K slots=2 reaches 957.6 tok/s @8)",
       "1M context on vLLM (KV capacity is 487,709 tokens at a 262,144 window)",
       "HyperQwen NVFP4 runtime (43 GB separate Docker checkpoint skipped; superseded at 262K ctx by 3-card QEngine --replicas 3)"
     ]
@@ -2041,6 +2041,214 @@
       ],
       "verdict": "higher on decode (680-691 short, 482-541 B-tree), parity on prefill",
       "source": "README.md#claims-vs-measured"
+    },
+    {
+      "id": "stage32-seppia-main-9f594ce-seal2-512k",
+      "date": "2026-12-17",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "thread-safe LRU cache with TTL, hit metrics, unit tests (~600 tok out)",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "main 9f594ce (v0.7.0, cu135, sm_86)",
+      "drafter": "DFlash2 + Suffix",
+      "kv": "seal2",
+      "context_window": 524288,
+      "decode_tps": 474.1,
+      "notes": "3 runs: 662.9 / 384.9 / 374.6; B-tree 488.8 tok/s (compiles=False); batch@4 failed with cudaErrorIllegalAddress",
+      "vram_gib": 23.0,
+      "runs": 3,
+      "verified": true,
+      "source": "docs/stages.md#stage-32, benchmarks/raw/logs/stage32_seppia_main_seal2.txt"
+    },
+    {
+      "id": "stage32-seppia-main-9f594ce-int8-262k",
+      "date": "2026-12-17",
+      "gpu_count": 1,
+      "workload": "batch",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "main 9f594ce (v0.7.0, cu135, sm_86)",
+      "drafter": "DFlash2 + Suffix",
+      "kv": "int8",
+      "context_window": 262144,
+      "streams": 8,
+      "decode_tps": 957.6,
+      "aggregate": true,
+      "notes": "slots=2; 1-stream short_code=534.6 tok/s; batch@4=865.5 tok/s (0 errors)",
+      "vram_gib": 22.86,
+      "runs": 1,
+      "verified": true,
+      "source": "docs/stages.md#stage-32, benchmarks/raw/logs/stage32_seppia_main_int8_262k.txt"
+    },
+    {
+      "id": "stage32-qe240-1gpu-akf",
+      "date": "2026-12-17",
+      "gpu_count": 1,
+      "workload": "batch",
+      "weights": "bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine (A-KF)",
+      "engine": "QEngine",
+      "engine_version": "2.4.0 (b6e103c, CUDA 13.5, adaptive DFlash2 0..7, FP16 state)",
+      "drafter": "DFlash2 (Radix, adaptive 0..7)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "streams": 32,
+      "decode_tps": 1685.1,
+      "aggregate": true,
+      "notes": "1-stream short_code=571.1; club temp=0.6 303.1/479.3 wall (306.4/487.7 dec); @4=719.2, @8=1029.5, @16=1390.2, @32=1685.1",
+      "vram_gib": 23.5,
+      "runs": 1,
+      "verified": true,
+      "source": "docs/stages.md#stage-32, benchmarks/raw/logs/stage32_qe240_1gpu_akf.txt"
+    },
+    {
+      "id": "stage32-qe240-1gpu-b",
+      "date": "2026-12-17",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.4.0 (b6e103c, CUDA 13.5, adaptive DFlash2 0..7, FP16 state)",
+      "drafter": "DFlash2 (Radix, adaptive 0..7)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 674.3,
+      "notes": "3 runs (640.9 / 691.5 / 690.6); batch @4=833.8, @8=1186.5, @16=1550.5, @32=1819.0 (0 errors)",
+      "vram_gib": 23.45,
+      "runs": 3,
+      "verified": true,
+      "source": "docs/stages.md#stage-32, benchmarks/raw/logs/stage32_qe240_1gpu_b.txt"
+    },
+    {
+      "id": "stage32-qe240-tp2-akf",
+      "date": "2026-12-17",
+      "gpu_count": 2,
+      "workload": "short_code",
+      "weights": "bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine (A-KF)",
+      "engine": "QEngine",
+      "engine_version": "2.4.0 (b6e103c, TP2, BAR1 P2P OK)",
+      "drafter": "DFlash2 (Radix, adaptive 0..7)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 830.8,
+      "notes": "club temp=0.6 416.3/654.1 wall (421.6/669.8 dec); batch @4=1112.2, @8=1770.1, @16=2486.9, @32=2775.4",
+      "vram_gib": 23.29,
+      "runs": 3,
+      "verified": true,
+      "source": "docs/stages.md#stage-32, benchmarks/raw/logs/stage32_qe240_tp2.txt"
+    },
+    {
+      "id": "stage32-qe240-tp2-b",
+      "date": "2026-12-17",
+      "gpu_count": 2,
+      "workload": "short_code",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.4.0 (b6e103c, TP2, BAR1 P2P OK)",
+      "drafter": "DFlash2 (Radix, adaptive 0..7)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 833.2,
+      "notes": "B-tree 758.1 tok/s (9030 tok, compiles=False); batch @4=1241.8, @8=1840.1, @16=2496.4, @32=2829.8",
+      "vram_gib": 23.13,
+      "runs": 3,
+      "verified": true,
+      "source": "docs/stages.md#stage-32, benchmarks/raw/logs/stage32_qe240_tp2.txt"
+    },
+    {
+      "id": "stage32-qe240-mixed-b",
+      "date": "2026-12-17",
+      "gpu_count": 3,
+      "workload": "batch",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.4.0 (b6e103c, --replicas mixed 2+1, BAR1 P2P OK)",
+      "drafter": "DFlash2 (Radix, adaptive 0..7)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "streams": 48,
+      "decode_tps": 3183.1,
+      "aggregate": true,
+      "notes": "1-stream=845.1; @4=1268.4, @8=2014.1, @16=2781.4, @32=2953.4, @48=3183.1 (0 errors)",
+      "vram_gib": 23.41,
+      "runs": 1,
+      "verified": true,
+      "source": "docs/stages.md#stage-32, benchmarks/raw/logs/stage32_qe240_mixed.txt"
+    },
+    {
+      "id": "stage32-qe240-tp3-akf",
+      "date": "2026-12-17",
+      "gpu_count": 3,
+      "workload": "short_code",
+      "weights": "bpx03/Qwen4-35B-A3B-KF4-DenseINT8-QEngine (A-KF)",
+      "engine": "QEngine",
+      "engine_version": "2.4.0 (b6e103c, TP3 --replicas 0, BAR1 P2P OK)",
+      "drafter": "DFlash2 (Radix, adaptive 0..7)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 769.6,
+      "notes": "club temp=0.6 433.4/698.0 wall (439.0/715.0 dec); batch @4=1170.8, @8=1908.8, @16=2738.4, @32=2694.5",
+      "vram_gib": 21.99,
+      "runs": 3,
+      "verified": true,
+      "source": "docs/stages.md#stage-32, benchmarks/raw/logs/stage32_qe240_3gpu.txt"
+    },
+    {
+      "id": "stage32-qe240-tp3-b",
+      "date": "2026-12-17",
+      "gpu_count": 3,
+      "workload": "short_code",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.4.0 (b6e103c, TP3 --replicas 0, BAR1 P2P OK)",
+      "drafter": "DFlash2 (Radix, adaptive 0..7)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 915.9,
+      "notes": "3 runs (842.4 / 953.2 / 952.2); batch @4=1266.5, @8=1743.2, @16=2731.7, @32=2818.0",
+      "vram_gib": 21.9,
+      "runs": 3,
+      "verified": true,
+      "source": "docs/stages.md#stage-32, benchmarks/raw/logs/stage32_qe240_3gpu.txt"
+    },
+    {
+      "id": "stage32-qe240-rep3-b",
+      "date": "2026-12-17",
+      "gpu_count": 3,
+      "workload": "batch",
+      "weights": "bpx03/Qwen4-35B-A3B-INT4-DenseINT4-QEngine (B)",
+      "engine": "QEngine",
+      "engine_version": "2.4.0 (b6e103c, --replicas 3, FP16 DeltaNet state)",
+      "drafter": "DFlash2 (Radix, adaptive 0..7)",
+      "kv": "fp8",
+      "context_window": 262144,
+      "streams": 48,
+      "decode_tps": 4729.0,
+      "aggregate": true,
+      "notes": "1-stream=677.2 (694.5 peak); @4=1127.5, @8=1791.6, @16=2666.0, @24=3585.0, @32=3859.1, @48=4729.0, @64=4040.6 (0 errors)",
+      "vram_gib": 23.51,
+      "runs": 1,
+      "verified": true,
+      "source": "docs/stages.md#stage-32, benchmarks/raw/logs/stage32_qe240_3gpu.txt"
+    },
+    {
+      "id": "stage32-llamampere-0905-1gpu",
+      "date": "2026-12-17",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "thread-safe LRU cache with TTL, hit metrics, unit tests (~600 tok out)",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "llamAmpere",
+      "engine_version": "v0.9.0.5 (CUDA 12, sm_86)",
+      "drafter": "DFlash2 (dflash2-Qwen4-35B-A3B-BF16.gguf)",
+      "kv": "sjkvarn4",
+      "context_window": 262144,
+      "decode_tps": 369.0,
+      "notes": "3 runs (349.8 / 379.0 / 378.3); B-tree 351.5 tok/s (9444 tok, compiles=True, ttft=0.37s); default -np 1",
+      "vram_gib": 22.41,
+      "runs": 3,
+      "verified": true,
+      "source": "docs/stages.md#stage-32, benchmarks/raw/logs/stage32_llamampere.txt"
     }
   ],
   "dashboard": {
@@ -2059,15 +2267,15 @@
         },
         {
           "label": "TP3 BAR1 P2P SOLO",
-          "value": "735",
+          "value": "916",
           "unit": "tok/s",
-          "note": "A-KF stock · 738 B+OC"
+          "note": "QEngine 2.4 B (953 peak)"
         },
         {
           "label": "3× 3090 FLEET @48",
-          "value": "4,038",
+          "value": "4,729",
           "unit": "tok/s",
-          "note": "B --replicas 3 · 4,441 OC"
+          "note": "QEngine 2.4 B --replicas 3"
         },
         {
           "label": "HUMANEVAL (164)",
@@ -2076,22 +2284,22 @@
           "note": "155 SC117 · 153 stock/A-KF"
         }
       ],
-      "footer": "Every figure backed by raw logs in benchmarks/raw/ · Dec 8–15, 2026 · 31 stages · BAR1 P2P DKMS",
+      "footer": "Every figure backed by raw logs in benchmarks/raw/ · Dec 8–17, 2026 · 32 stages · BAR1 P2P DKMS",
       "cards": [
         {
           "slot": "GPU 0 · RTX 3090 24G",
-          "headline": "691 / 680 tok/s",
-          "detail": "seppia cu135 · 807 hybrid · 94.5% SC117 · 1M seal2"
+          "headline": "691 / 680 · 674 QEng",
+          "detail": "seppia cu135 · QEngine 2.4 B 674 (1,819 @32) · 1M seal2"
         },
         {
           "slot": "GPU 1 · RTX 3090 24G",
-          "headline": "686 / 667 · 2,308 @16",
-          "detail": "QEngine TP2 BAR1 P2P · 689.5 B-tree (B) · 591.6 (A-KF)"
+          "headline": "833 / 758 · 2,830 @32",
+          "detail": "QEngine 2.4 TP2 BAR1 P2P · 831 A-KF · 670 club code"
         },
         {
           "slot": "GPU 2 · RTX 3090 24G",
-          "headline": "735 solo · 4,038 @48",
-          "detail": "TP3 (2,704 @16) · Rep×3 (4,441 OC) · Strata :8095"
+          "headline": "916 solo · 4,729 @48",
+          "detail": "QEngine 2.4 TP3 (2,738 @16) · Rep×3 · 2+1 2,781 @16"
         }
       ]
     },
@@ -2102,29 +2310,29 @@
         "value": "691",
         "unit": "tok/s",
         "title": "1× RTX 3090 short-code decode",
-        "line1": "seppia main cu135 · 680 @512K · 807 hybrid edit",
-        "line2": "TP3 P2P: 734.6 (A-KF) · 714.4 (B) · 737.5 B+OC",
-        "aria": "691 tok/s 1-GPU short code on seppia cu135 (807.2 hybrid edit, 734.6 on QEngine A-KF TP3 P2P, 737.5 on B+OC)"
+        "line1": "seppia cu135 (680 @512K) · QEngine 2.4 B 674.3 (692 peak)",
+        "line2": "TP3 P2P: 915.9 (B, 953 peak) · 769.6 (A-KF) · 845 (2+1)",
+        "aria": "691 tok/s 1-GPU short code on seppia cu135; 674.3 on QEngine 2.4 B; 915.9 on QEngine 2.4 TP3 P2P"
       },
       {
         "filename": "badge-long-code.svg",
         "accent": false,
-        "value": "690",
+        "value": "758",
         "unit": "tok/s",
-        "title": "8.7K–10.9K B-tree long-code",
-        "line1": "QEngine B TP2 BAR1 P2P (689.5 · 586.6 TP3, compiles)",
+        "title": "9K–11K B-tree long-code",
+        "line1": "QEngine 2.4 B TP2 BAR1 P2P (758.1 · 689.5 on v2.2)",
         "line2": "1× 3090: 541.2 int8 / 500.4 hybrid / 481.7 seal2",
-        "aria": "689.5 tok/s B-tree long code on QEngine B TP2 P2P; 541.2 int8 and 500.4 hybrid 512K on 1x 3090 seppia"
+        "aria": "758.1 tok/s B-tree long code on QEngine 2.4 B TP2 P2P; 541.2 int8 and 500.4 hybrid 512K on 1x 3090 seppia"
       },
       {
         "filename": "badge-batch-8.svg",
         "accent": true,
-        "value": "4,038",
+        "value": "4,729",
         "unit": "tok/s",
         "title": "3-GPU fleet aggregate (@48)",
-        "line1": "QEngine B --replicas 3 · 3,703 @32 · 4,441 OC",
-        "line2": "TP3 P2P: 2,704 @16 (B) · 2,610 @16 (A-KF)",
-        "aria": "4,037.5 tok/s stock aggregate over 48 streams on QEngine B 3 replicas (4,441.0 with +1000 MHz mem OC); 2,704.3 @16 on TP3 P2P"
+        "line1": "QEngine 2.4 B --replicas 3 · 3,859 @32 · 4,041 @64",
+        "line2": "1×3090 @32: 1,819 (B) · 2+1 @16: 2,781 · TP3 @16: 2,738",
+        "aria": "4,729.0 tok/s stock aggregate over 48 streams on QEngine 2.4 B 3 replicas; 1,819.0 @32 on 1x 3090"
       },
       {
         "filename": "badge-prefill.svg",
@@ -2191,6 +2399,19 @@
         "btree": 507.6
       },
       {
+        "engine": "QEngine 2.4.0 (B)",
+        "weights": "INT4-DenseINT4 + adaptive DFlash2 · fp8 262K (1,819 @32)",
+        "short": 674.3,
+        "btree": null,
+        "accent": true
+      },
+      {
+        "engine": "QEngine 2.4.0 (A-KF)",
+        "weights": "KF4-DenseINT8 + adaptive DFlash2 · fp8 262K (1,685 @32)",
+        "short": 571.1,
+        "btree": null
+      },
+      {
         "engine": "QEngine 2.2.0 (B)",
         "weights": "INT4-DenseINT4 + DFlash2 · fp8 262K (1,135 @8)",
         "short": 522.7,
@@ -2207,6 +2428,12 @@
         "weights": "Unbound v1.1 IQ3_XXS + DFlash2 · int8 262K",
         "short": 397.9,
         "btree": 403.1
+      },
+      {
+        "engine": "llamAmpere v0.9.0.5",
+        "weights": "stock UD-IQ4_XS + DFlash2 · SJ-KVaRN 262K",
+        "short": 369.0,
+        "btree": 351.5
       },
       {
         "engine": "llama.cpp b13004",
@@ -2289,7 +2516,68 @@
       ],
       "series": [
         {
-          "label": "QEngine 2.2 B (INT4) --replicas 3 (3× 3090, 262K/card; 4,441 OC)",
+          "label": "QEngine 2.4 B --replicas 3 (3× 3090, 262K/card, 4,041 @64)",
+          "values": [
+            677.2,
+            1127.5,
+            1791.6,
+            2666.0,
+            3585.0,
+            3859.1,
+            4729.0
+          ],
+          "accent": true
+        },
+        {
+          "label": "QEngine 2.4 B mixed 2+1 (3× 3090, 3,183 @48)",
+          "values": [
+            845.1,
+            1268.4,
+            2014.1,
+            2781.4,
+            null,
+            2953.4,
+            3183.1
+          ]
+        },
+        {
+          "label": "QEngine 2.4 B TP3 + BAR1 P2P (3× 3090, 3.1M pool)",
+          "values": [
+            915.9,
+            1266.5,
+            1743.2,
+            2731.7,
+            null,
+            2818.0,
+            null
+          ]
+        },
+        {
+          "label": "QEngine 2.4 B TP2 + BAR1 P2P (2× 3090, 886K pool)",
+          "values": [
+            833.2,
+            1241.8,
+            1840.1,
+            2496.4,
+            null,
+            2829.8,
+            null
+          ]
+        },
+        {
+          "label": "QEngine 2.4 B 1× 3090 + adaptive DFlash2 (262K)",
+          "values": [
+            674.3,
+            833.8,
+            1186.5,
+            1550.5,
+            null,
+            1819.0,
+            null
+          ]
+        },
+        {
+          "label": "QEngine 2.2 B --replicas 3 (3× 3090, 4,441 OC)",
           "values": [
             425.0,
             1190.8,
@@ -2298,43 +2586,6 @@
             3362.7,
             3703.4,
             4037.5
-          ],
-          "accent": true
-        },
-        {
-          "label": "QEngine 2.2 A-KF --replicas 3 (3× 3090, 262K/card)",
-          "values": [
-            439.4,
-            1053.2,
-            1666.9,
-            2320.8,
-            3026.8,
-            3425.6,
-            null
-          ]
-        },
-        {
-          "label": "QEngine 2.2 B TP3 + BAR1 P2P (3× 3090, 3.1M pool; 92.1% HE)",
-          "values": [
-            714.4,
-            1144.7,
-            1933.5,
-            2704.3,
-            null,
-            null,
-            null
-          ]
-        },
-        {
-          "label": "QEngine 2.2 A-KF TP3 + BAR1 P2P (3× 3090, 3.1M pool; 93.3% HE)",
-          "values": [
-            734.6,
-            1063.8,
-            1889.7,
-            2610.3,
-            null,
-            null,
-            null
           ]
         },
         {
@@ -2349,18 +2600,6 @@
             null
           ],
           "dashed": true
-        },
-        {
-          "label": "QEngine 2.2 B 1× 3090 + DFlash2 (262K)",
-          "values": [
-            522.7,
-            816.8,
-            1134.5,
-            null,
-            null,
-            null,
-            null
-          ]
         }
       ]
     },
