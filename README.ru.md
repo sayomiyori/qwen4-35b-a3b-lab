@@ -12,6 +12,7 @@
   <a href="docs/stages.md"><img src="https://img.shields.io/badge/%D0%9B%D0%BE%D0%B3-31%20%D1%8D%D1%82%D0%B0%D0%BF-3A262B?style=flat-square&labelColor=140F11" alt="Лог 31 этапа" /></a>
   <a href="docs/setup.md"><img src="https://img.shields.io/badge/%D0%94%D0%BE%D0%BA-%D0%97%D0%B0%D0%BF%D1%83%D1%81%D0%BA-3A262B?style=flat-square&labelColor=140F11" alt="Запуск" /></a>
   <a href="docs/faq.md"><img src="https://img.shields.io/badge/Docs-FAQ-3A262B?style=flat-square&labelColor=140F11" alt="FAQ" /></a>
+  <a href="https://github.com/sayomiyori/rtx3090-llm-benchmarks"><img src="https://img.shields.io/badge/%D0%A5%D0%B0%D0%B1-rtx3090--llm--benchmarks-DC2626?style=flat-square&logo=github&logoColor=F4EEEC&labelColor=140F11" alt="rtx3090-llm-benchmarks" /></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/Index-llms.txt-3A262B?style=flat-square&labelColor=140F11" alt="llms.txt" /></a>
   <a href="https://github.com/sayomiyori/3x3090-ai-lab"><img src="https://img.shields.io/badge/%D0%A1%D1%82%D0%B5%D0%BD%D0%B4-3x3090--ai--lab-3A262B?style=flat-square&logo=github&logoColor=F4EEEC&labelColor=140F11" alt="3x3090-ai-lab" /></a>
 </p>

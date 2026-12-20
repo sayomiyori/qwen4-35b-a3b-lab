@@ -12,6 +12,7 @@
   <a href="docs/stages.md"><img src="https://img.shields.io/badge/Log-31%20Stages-3A262B?style=flat-square&labelColor=140F11" alt="31-stage log" /></a>
   <a href="docs/setup.md"><img src="https://img.shields.io/badge/Docs-Setup-3A262B?style=flat-square&labelColor=140F11" alt="Setup" /></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/Index-llms.txt-3A262B?style=flat-square&labelColor=140F11" alt="llms.txt" /></a>
+  <a href="https://github.com/sayomiyori/rtx3090-llm-benchmarks"><img src="https://img.shields.io/badge/Hub-rtx3090--llm--benchmarks-DC2626?style=flat-square&logo=github&logoColor=F4EEEC&labelColor=140F11" alt="rtx3090-llm-benchmarks" /></a>
   <a href="https://github.com/sayomiyori/3x3090-ai-lab"><img src="https://img.shields.io/badge/Host%20Rig-3x3090--ai--lab-3A262B?style=flat-square&logo=github&logoColor=F4EEEC&labelColor=140F11" alt="3x3090-ai-lab" /></a>
 </p>
 
