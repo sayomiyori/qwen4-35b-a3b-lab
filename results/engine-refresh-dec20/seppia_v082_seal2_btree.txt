@@ -1,0 +1,1 @@
+seppia_v082_seal2: prompt=184 out=10056 | ttft=0.07с | декод 360.2 tok/s | компилируется=False | классов 10

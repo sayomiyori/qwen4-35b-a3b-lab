@@ -1,0 +1,1 @@
+seppia_v082_solo_int8: prompt=184 out=9439 | ttft=0.07с | декод 385.3 tok/s | компилируется=True | классов 10

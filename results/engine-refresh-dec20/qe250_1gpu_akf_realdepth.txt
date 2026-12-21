@@ -1,0 +1,6 @@
+prompt=104056 tok  out=300 tok  prefill=11.2s (9315 tok/s)  decode=270.6 tok/s  wall=12.3s
+--- начало ответа ---
+Документ — технический отчёт о сервере **3× RTX 3090 (72 GiB VRAM, EPYC 7543, 503 GiB RAM)** для инференса LLM. Сравниваются движки (seppia, QEngine, Strata, llama.cpp, vLLM, Maya) на модели Qwen4-35B-A3B и Qwen3.8 Flash Next.
+
+**Ключевые числа:**
+- **seppia** (1 карта): 691 tok/s одиночный поток, 1

@@ -1,0 +1,22 @@
+PASS a1-merge-intervals     2.2s tools= 4 repairs=0 tok=404
+PASS a2-chunk-compress     2.7s tools= 5 repairs=0 tok=730
+PASS a3-parse-duration     6.8s tools= 5 repairs=0 tok=1982
+PASS b1-inventory-paging     1.7s tools= 4 repairs=0 tok=430
+PASS b2-csv-quotes     8.8s tools=11 repairs=1 tok=3770
+PASS b3-ttl-cache     2.4s tools= 7 repairs=0 tok=724
+PASS c1-price-rename     7.6s tools= 8 repairs=0 tok=2477
+PASS c2-pagination     7.5s tools=11 repairs=0 tok=2378
+PASS c3-validators     8.8s tools=12 repairs=0 tok=3644
+{
+ "label": "seppia_v082_seal2",
+ "parallel": 1,
+ "tasks": 9,
+ "passed": 9,
+ "success_rate": 1.0,
+ "wall_s": 48.4,
+ "total_completion_tokens": 16539,
+ "aggregate_tokens_per_s": 341.6,
+ "mean_e2e_s": 5.4,
+ "mean_repairs": 0.11,
+ "tool_calls": 67
+}

@@ -1,0 +1,4 @@
+seppia_v082_solo_seal2 прогон 1: 464.7 tok/s (600 ток. за 1.4с)
+seppia_v082_solo_seal2 прогон 2: 465.4 tok/s (600 ток. за 1.3с)
+seppia_v082_solo_seal2 прогон 3: 465.0 tok/s (600 ток. за 1.3с)
+ИТОГ seppia_v082_solo_seal2: средний декод 465.0 tok/s (мин 464.7 / макс 465.4)

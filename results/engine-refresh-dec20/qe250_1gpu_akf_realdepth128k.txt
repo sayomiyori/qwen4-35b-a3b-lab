@@ -1,0 +1,3 @@
+prompt=171156 tok  out=300 tok  prefill=10.0s (17199 tok/s)  decode=243.9 tok/s  wall=11.2s
+--- начало ответа ---
+Документ — технический отчёт о локальном AI-сервере на 3× RTX 3090 (72 ГиБ VRAM, EPYC 7543, 503 ГиБ RAM, без NVLink). Описаны бенчмарки движков инференса (seppia, QEngine, Strata, llama.cpp, vLLM, Maya) для модели Qwen4-35B-A3B, а также инфраструктура: PCIe P2P, NCCL, RAG, интеграция с 1С, покупател

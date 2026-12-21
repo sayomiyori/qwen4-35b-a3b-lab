@@ -1,0 +1,7 @@
+prompt=104056 tok  out=300 tok  prefill=10.8s (9622 tok/s)  decode=263.1 tok/s  wall=12.0s
+--- начало ответа ---
+Документ — технический лог и бенчмарки сервера **3× RTX 3090 (72 GiB VRAM)** на платформе AMD EPYC 7543 для запуска LLM (Qwen4-35B-A3B, Qwen3.8-27B, Qwen3.8 Flash Next).
+
+**Ключевые решения и числа:**
+
+- **Одна карта:** движок `seppia` (main d1d7b4f, CUDA 13.5) выдаёт **691 tok/s** (int8 262K) и **6

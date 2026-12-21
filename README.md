@@ -433,6 +433,23 @@ Three non-obvious traps that cost real debugging time:
 
 ---
 
+## Dec 20–21 Engine Refresh (`seppia v0.8.2`, `QEngine 2.5.0`, `llamAmpere v0.9.1.2`)
+
+Stock clocks (`0 MHz`), raw sanitized logs: [`results/engine-refresh-dec20/`](results/engine-refresh-dec20/).
+
+| Engine / Profile | GPUs | `short_code` | `btree` | `batch 1 / 4 / 8 / 32` (agg) | `realdepth` (~104K) prefill / decode | Notes |
+|---|---:|---:|---:|---:|---:|---|
+| `seppia v0.8.2` (`int8`) | 1× | 475.1 (`474.5` solo) | 386.5 (`True`, 10 cls) | 478.2 / 481.0 / 481.1 / - | **10,407** / 288.1 | Fastest cold 104K prefill |
+| `seppia v0.8.2` (`seal2`) | 1× | 464.2 (`514.3` `low`) | 360.2 (`False`, 10 cls) | 439.2 / 576.1 / **791.9** / - | 9,622 / 263.1 | `@8` `seal2` fix; `low` HE `151/164` (`474.7` wall), agent `9/9, 5.4s` |
+| **`QEngine 2.5.0` (`B`)** | 1× | **680.7** (`697.1` warm) | 613.0 (`False`, 10 cls) | **612.1 / 835.4 / 1,198.2 / 1,655.5** | 8,337 / 259.6 | `0` errors across all batches |
+| `QEngine 2.5.0` (`A-KF`) | 1× | 576.9 (`586.6` warm) | - | 501.7 / - / 1,036.7 / - | - | `0` errors |
+| `QEngine 2.5.0` (`B`, TP2) | 2× | 676.9 (`709.2` warm) | 562.4 (`True`, 10 cls) | 620.1 / - / 1,399.8 / 2,065.5 (`1,849.4` @16) | - | Host-staged fallback: P2P check failed on `[1,2]`, root cause not isolated vs `2.4.0` `[0,1,2]` |
+| `llamAmpere v0.9.1.2` | 1× | 375.5 (`384.4` warm) | 360.8 (`True`, 10 cls) | - | 3,319 / 208.2 | `cuda12` build |
+
+Note: `qe250_tp2_b_realdepth.txt` was empty (0 bytes) and was omitted from the synced logs.
+
+---
+
 ## License
 
 MIT — see [`LICENSE`](LICENSE). Third-party engines, quantizations, and weights keep their own licenses; links are in [`docs/engines.md`](docs/engines.md) and [`docs/weights.md`](docs/weights.md).
