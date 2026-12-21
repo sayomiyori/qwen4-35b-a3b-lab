@@ -1,0 +1,22 @@
+PASS a1-merge-intervals     1.9s tools= 4 repairs=0 tok=466
+PASS a2-chunk-compress     7.5s tools= 9 repairs=0 tok=2669
+PASS a3-parse-duration     4.6s tools= 5 repairs=0 tok=1236
+PASS b1-inventory-paging     1.7s tools= 4 repairs=0 tok=336
+PASS b2-csv-quotes     5.1s tools= 9 repairs=1 tok=1487
+PASS b3-ttl-cache     3.5s tools= 7 repairs=0 tok=855
+PASS c1-price-rename    11.3s tools=11 repairs=0 tok=3636
+PASS c2-pagination     7.4s tools= 8 repairs=0 tok=2017
+PASS c3-validators    10.8s tools=11 repairs=1 tok=3520
+{
+ "label": "qwen4_fast_low",
+ "parallel": 1,
+ "tasks": 9,
+ "passed": 9,
+ "success_rate": 1.0,
+ "wall_s": 53.7,
+ "total_completion_tokens": 16222,
+ "aggregate_tokens_per_s": 301.8,
+ "mean_e2e_s": 6.0,
+ "mean_repairs": 0.22,
+ "tool_calls": 68
+}

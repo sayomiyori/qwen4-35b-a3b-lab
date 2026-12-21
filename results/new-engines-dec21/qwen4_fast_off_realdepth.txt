@@ -1,0 +1,5 @@
+prompt=104056 tok  out=300 tok  prefill=20.4s (5096 tok/s)  decode=280.8 tok/s  wall=21.5s
+--- начало ответа ---
+Документ — технический отчёт о production-стенде для инференса LLM на 3× RTX 3090 (72 GiB VRAM, EPYC 7543, 503 GiB RAM, Ubuntu 24.04). Охватывает сравнение движков (seppia, QEngine, Strata, llama.cpp, vLLM, Maya), квантований весов, многокарточных конфигураций и интеграцию с 1С.
+
+**Ключевые числа:**

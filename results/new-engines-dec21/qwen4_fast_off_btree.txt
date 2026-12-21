@@ -1,0 +1,1 @@
+qwen4_fast_off: prompt=184 out=10405 | ttft=0.09с | декод 466.8 tok/s | компилируется=True | классов 10

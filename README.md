@@ -448,6 +448,22 @@ Stock clocks (`0 MHz`), raw sanitized logs: [`results/engine-refresh-dec20/`](re
 
 Note: `qe250_tp2_b_realdepth.txt` was empty (0 bytes) and was omitted from the synced logs.
 
+### New Dec 21 Engine: [`qwen4_fast v0.4.1`](https://github.com/chenwainuo/qwen4_fast) (`UD-IQ4_XS` `.q4iq`, `hybrid`, 262K `int8`)
+
+1× RTX 3090 stock (`0 MHz`), single-client run (`GPU1=23513MiB`). Sanitized raw logs: [`results/new-engines-dec21/`](results/new-engines-dec21/).
+
+| Probe | Effort | Result |
+|---|---|---|
+| `short_code` | `off` / `low` | 633.5 (632.9–634.2) / 455.6 (455.3–455.7) tok/s |
+| `btree` | `off` | 466.8 tok/s (`compiles=True`, 10 cls, `ttft=0.09s`, `out=10405`) |
+| `club` T=0.6 / T=0 (`wall_tps`) | `off` | **308.3 / 505.2** \| **299.5 / 510.7** (new 1× Qwen4 records) |
+| `batch 1 / 4 / 8` (1-slot serialized) | `off` | **564.9** / 563.8 / 564.2 tok/s (`0` errors) |
+| `realdepth @104,056` | `off` | 5,096 prefill / 280.8 decode (`20.4s` prefill) |
+| **HumanEval (`max=16384`, `conc=1`)** | `off` | **155/164 (94.5 %) in `50.3s` — `666.5` agg wall / `981.8` mean decode** (`avg_ttft=70.3ms`) |
+| `agent_loop serial` (9 tasks) | `low` | 9/9, 6.0 s/task (`301.8 tok/s`, 68 tool calls, 0.22 repairs, `wall=53.7s`) |
+
+Packed existing `UD-IQ4_XS` shard 1 locally via `tools/pack_gguf_iq.py` into `.q4iq` (v0.4.1 prebuilt rejects raw GGUF).
+
 ---
 
 ## License

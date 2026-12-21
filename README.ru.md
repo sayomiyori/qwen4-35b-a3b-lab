@@ -465,6 +465,22 @@ CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf 
 
 Примечание: `qe250_tp2_b_realdepth.txt` оказался пустым (0 байт) и не включён в логи.
 
+### Новый движок Dec 21: [`qwen4_fast v0.4.1`](https://github.com/chenwainuo/qwen4_fast) (`UD-IQ4_XS` `.q4iq`, `hybrid`, 262K `int8`)
+
+1× RTX 3090 сток (`0 МГц`), чистый однопоточный прогон (`GPU1=23513MiB`). Сырые санитизированные логи: [`results/new-engines-dec21/`](results/new-engines-dec21/).
+
+| Проба | Уровень | Результат |
+|---|---|---|
+| `short_code` | `off` / `low` | 633,5 (632,9–634,2) / 455,6 (455,3–455,7) ток/с |
+| `btree` | `off` | 466,8 ток/с (`compiles=True`, 10 кл., `ttft=0,09с`, `out=10405`) |
+| `club` T=0,6 / T=0 (`wall_tps`) | `off` | **308,3 / 505,2** \| **299,5 / 510,7** (новые рекорды 1× Qwen4) |
+| `batch 1 / 4 / 8` (1-slot serialized) | `off` | **564,9** / 563,8 / 564,2 ток/с (`0` ошибок) |
+| `realdepth @104,056` | `off` | 5 096 префилл / 280,8 декод (`20,4с` префилл) |
+| **HumanEval (`max=16384`, `conc=1`)** | `off` | **155/164 (94,5 %) за `50,3с` — `666,5` agg wall / `981,8` mean decode** (`avg_ttft=70,3ms`) |
+| `agent_loop serial` (9 задач) | `low` | 9/9, 6,0 с/задача (`301,8 tok/s`, 68 вызовов, 0,22 ремонта, `wall=53,7с`) |
+
+Существующий шард 1 `UD-IQ4_XS` локально упакован через `tools/pack_gguf_iq.py` в `.q4iq` (prebuilt v0.4.1 не принимает сырой GGUF).
+
 ---
 
 ## Лицензия
