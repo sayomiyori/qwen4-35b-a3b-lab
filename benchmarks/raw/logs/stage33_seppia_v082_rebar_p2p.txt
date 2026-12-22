@@ -1,0 +1,115 @@
+=== Stage 33: ReBAR 3x 32 GiB + ACS c0:03.1 fix + seppia v0.8.2 (ddf065c, CUDA 13.4) A/B on GPU 0 ===
+Date: 2026-12-22
+Host: hard-pro-llm (3x RTX 3090 24 GiB sm_86, EPYC 7543, Supermicro H12SSL-i BIOS 3.3, 503 GiB RAM, driver 580.196.07 nvidia-open-p2p)
+
+--- Hardware fixes ---
+- GPU 1 (0000:82:00.0): permanent 32768 MiB BAR1 via Cinderella-Man/geforce-bar1-resize (commit 0fe3e4b2, --layout off --driver-option off --enable --yes).
+  GPU 0 (0000:81:00.0): 32768 MiB BAR1; GPU 1 (0000:82:00.0): 32768 MiB BAR1; GPU 2 (0000:c1:00.0): 32768 MiB BAR1.
+- ACS root-port typo fixed: 0000:c0:01.1 -> 0000:c0:03.1 in nvidia-p2p-acs-setup.sh and nvidia-p2p-rebuild.sh.
+  All 3 root ports (80:01.1, 80:03.1, c0:03.1) ACS=0000.
+- BAR1 P2P HEALTH CHECK: OK, owner_verify --peer 6/6 PASS (guard_errors=0), dmesg clean.
+
+--- Raw p2pBandwidthLatencyTest ---
+[P2P (Peer-to-Peer) GPU Bandwidth Latency Test]
+Device: 0, NVIDIA GeForce RTX 3090, pciBusID: 81, pciDeviceID: 0, pciDomainID:0
+Device: 1, NVIDIA GeForce RTX 3090, pciBusID: 82, pciDeviceID: 0, pciDomainID:0
+Device: 2, NVIDIA GeForce RTX 3090, pciBusID: c1, pciDeviceID: 0, pciDomainID:0
+Device=0 CAN Access Peer Device=1
+Device=0 CAN Access Peer Device=2
+Device=1 CAN Access Peer Device=0
+Device=1 CAN Access Peer Device=2
+Device=2 CAN Access Peer Device=0
+Device=2 CAN Access Peer Device=1
+
+***NOTE: In case a device doesn't have P2P access to other one, it falls back to normal memcopy procedure.
+So you can see lesser Bandwidth (GB/s) and unstable Latency (us) in those cases.
+
+P2P Connectivity Matrix
+     D\D     0     1     2
+     0	     1     1     1
+     1	     1     1     1
+     2	     1     1     1
+Unidirectional P2P=Disabled Bandwidth Matrix (GB/s)
+   D\D     0      1      2 
+     0 831.19  11.39  11.26 
+     1  11.28 833.33  11.33 
+     2  11.77  11.72 836.46 
+Unidirectional P2P=Enabled Bandwidth (P2P Writes) Matrix (GB/s)
+   D\D     0      1      2 
+     0 832.89  26.39  26.30 
+     1  26.39 835.17  26.40 
+     2  26.39  26.39 835.11 
+Bidirectional P2P=Disabled Bandwidth Matrix (GB/s)
+   D\D     0      1      2 
+     0 839.83  14.97  16.40 
+     1  14.92 840.00  16.37 
+     2  16.55  16.52 840.05 
+Bidirectional P2P=Enabled Bandwidth Matrix (GB/s)
+   D\D     0      1      2 
+     0 839.60  52.13  51.96 
+     1  52.13 840.05  52.13 
+     2  52.14  52.13 839.32 
+P2P=Disabled Latency Matrix (us)
+   GPU     0      1      2 
+     0   1.52  15.25  14.33 
+     1  16.02   1.53  12.74 
+     2  11.44  12.79   1.54 
+
+   CPU     0      1      2 
+     0   2.41   7.30   7.01 
+     1   7.15   2.31   7.11 
+     2   7.10   7.04   2.27 
+P2P=Enabled Latency (P2P Writes) Matrix (us)
+   GPU     0      1      2 
+     0   1.55   1.05   1.04 
+     1   1.05   1.48   1.06 
+     2   1.03   1.03   1.57 
+
+   CPU     0      1      2 
+     0   2.32   1.87   1.89 
+     1   2.02   2.33   1.92 
+     2   1.96   1.96   2.41 
+
+NOTE: The CUDA Samples are not meant for performance measurements. Results may vary when GPU Boost is enabled.
+
+--- seppia A/B on GPU 0 (Qwen4-35B-A3B-UD-IQ4_XS, dflash2-radix, kv=seal2, --embed-host, --ctx 524288) ---
+1. seppia v0.6.4 (cu132, dflash2 int8, dense=int8, 40/40 VRAM, l2_hints=OFF, moe_mma=OFF):
+   think_1: prompt=133 completion=800 wall=3.26s wall_tps=245.7 tok_s=255.6 accept=1.02/rnd prefill=0.113s decode=3.125s
+   think_2: prompt=133 completion=800 wall=3.08s wall_tps=259.4 tok_s=259.2 accept=1.02/rnd prefill=0.000s decode=3.082s
+   code_1:  prompt=80 completion=600 wall=1.41s wall_tps=426.5 tok_s=438.8 accept=3.02/rnd prefill=0.041s decode=1.365s
+   code_2:  prompt=80 completion=600 wall=1.37s wall_tps=437.7 tok_s=437.6 accept=3.02/rnd prefill=0.000s decode=1.369s
+   VRAM: 20755 MiB (20.27 GiB)
+   Note (real agentic request @106889 tok): completion=1866 accept=2.22/rnd ttft=0.691s tok_s=238.6
+
+2. seppia-v0.8.2/bin/seppia (cu134, dense=q5_k, moe-cache 256/256 x 6/40 host RAM, l2_hints=ON, moe_mma=ON):
+   2a. --drafter dflash2 (auto-selected int4):
+       think_1: wall=3.23s wall_tps=248.0; think_2: wall=3.23s wall_tps=247.8 tok_s=248.3 accept=0.82/rnd
+       code_1: wall=1.38s wall_tps=433.8 tok_s=446.8 accept=2.29/rnd; code_2: wall=1.42s wall_tps=421.9 tok_s=425.8 accept=2.09/rnd
+       VRAM: 22.89/23.56 GiB (23435 MiB)
+   2b. --drafter hybrid (auto-selected int4):
+       think_1: wall=3.17s wall_tps=252.2; think_2: wall=3.22s wall_tps=248.1 tok_s=248.7 accept=0.82/rnd
+       code_1: wall=1.38s wall_tps=435.2 tok_s=448.2 accept=2.29/rnd; code_2: wall=1.42s wall_tps=423.0 tok_s=426.8 accept=2.09/rnd
+       VRAM: 22.89/23.56 GiB (23435 MiB)
+   2c. --drafter hybrid --quant kv=seal2,drafter=int8:
+       think_1: wall=3.13s wall_tps=255.4; think_2: wall=3.35s wall_tps=238.6 tok_s=239.1 accept=0.72/rnd
+       code_1: wall=1.39s wall_tps=431.9 tok_s=444.9 accept=2.29/rnd; code_2: wall=1.39s wall_tps=431.4 tok_s=435.6 accept=2.20/rnd
+       VRAM: 22.84/23.56 GiB (23387 MiB)
+
+3. seppia-src/build/seppia (v0.8.2 git ddf065c + cu134, dense=q5_k, resident 40/40 VRAM, l2_hints=ON, moe_mma=ON, mega_graph=ON, PR #507):
+   3a. --drafter hybrid --quant kv=seal2,drafter=int8 --draft-tokens 4 (DFlash2 int8 T<=5 + Suffix):
+       think_1: wall=3.41s wall_tps=234.7; think_2: wall=3.47s wall_tps=230.7 tok_s=231.2 accept=1.04/rnd
+       code_1: wall=1.43s wall_tps=419.2 tok_s=430.1 accept=2.78/rnd; code_2: wall=1.44s wall_tps=415.5 tok_s=419.1 accept=2.72/rnd
+       40k_think_1: prompt=42012 completion=600 ttft=4.191s decode=2.445s tok_s=244.9 accept=1.48/rnd wall=6.66s
+       40k_think_2: prompt=42012 completion=600 ttft=0.276s decode=2.348s tok_s=255.0 accept=1.28/rnd wall=2.63s (parked reuse=42000)
+       VRAM: 22.06/23.56 GiB (22589 MiB)
+   3b. --drafter hybrid --quant kv=seal2,drafter=int8 (Tree-DFlash2 int8 T<=8 + Suffix, DEPLOYED):
+       think_1: wall=3.51s wall_tps=228.2; think_2: wall=3.55s wall_tps=225.2 tok_s=225.6 accept=1.01/rnd
+       code_1: wall=1.20s wall_tps=498.6 tok_s=514.8 accept=3.72/rnd (+17.3% vs v0.6.4); code_2: wall=1.29s wall_tps=465.1 tok_s=469.8 accept=3.31/rnd
+       40k_think_1: prompt=42012 completion=600 ttft=4.212s decode=2.475s tok_s=242.0 accept=1.46/rnd wall=6.72s
+       40k_think_2: prompt=42012 completion=600 ttft=0.266s decode=2.433s tok_s=246.1 accept=1.21/rnd wall=2.71s (parked reuse=42000)
+       VRAM: 22.02/23.56 GiB (22547 MiB)
+
+--- GPU 0 power limit tuning (on deployed seppia-src Tree-DFlash2) ---
+- 350W (default): think_2 tok_s=225.6, 55C, 348.20W, 1965 MHz
+- 300W: think_1 tok_s=232.1 (accept=1.16), think_2 tok_s=218.6 (accept=1.01), 54C, 298.72W, 1935 MHz
+- 320W (kept runtime-only): think_1 tok_s=221.5, think_2 tok_s=221.4 (accept=1.01), 56C, 317.99W, 1965 MHz

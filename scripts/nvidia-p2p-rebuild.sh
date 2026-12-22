@@ -11,7 +11,7 @@ set -euo pipefail
 
 PATCH_URL_DEFAULT="https://github.com/NVIDIA/open-gpu-kernel-modules/compare/580.105.08...aikitoria:open-gpu-kernel-modules:580.105.08-p2p.patch"
 PATCH_URL="${P2P_PATCH_URL:-$PATCH_URL_DEFAULT}"
-ACS_PORTS=("0000:80:01.1" "0000:80:03.1" "0000:c0:01.1")
+ACS_PORTS=("0000:80:01.1" "0000:80:03.1" "0000:c0:03.1")
 OWNER_VERIFY="${OWNER_VERIFY_BIN:-/usr/local/bin/owner_verify}"
 [ -x "$OWNER_VERIFY" ] || OWNER_VERIFY="/home/${SUDO_USER:-${USER:-root}}/p2p-q35-lab/owner_verify"
 

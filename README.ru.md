@@ -52,6 +52,8 @@
 
 ---
 
+> **22.12.2026 (Этап 33):** Включён постоянный **BAR1 32 GiB** на всех 3 картах (`geforce-bar1-resize`) и исправлена опечатка порта ACS (`0000:c0:01.1` на `0000:c0:03.1` в `scripts/nvidia-p2p-rebuild.sh`): **`26,30–26,40 GB/s`** uni, **`51,96–52,14 GB/s`** bi, **`1,03–1,06 мкс`** P2P (`6/6` pass, чистый `dmesg`). Боевой GPU 0 (`hardpro-seppia-brain.service`) переведён с `seppia v0.6.4` (`cu132`) на **`seppia v0.8.2` (`ddf065c`, CUDA 13.4, `l2_hints=ON`, `moe_mma=ON`, `mega_graph=ON`, `Tree-DFlash2 int8 + Suffix`)**: код **`514,8 / 469,8 ток/с`** (**+17,3 %** к `v0.6.4` `438,8`), `40K` think **`242,0 / 246,1 ток/с`** (`22,02 ГиБ`, лимит `320 W`). Подробности: [`docs/stages.md`](docs/stages.md#этап-33--rebar-3-32-gib-фикс-acs-0000c0031-и-обновление-seppia-до-v082-ddf065c-cuda-134-22-декабря-2026).
+
 ## Одна RTX 3090
 
 Второй карты нет — почти всё из репозитория работает на одной 24-гигабайтной карте. Подробная страница по одной карте: [**docs/single-rtx-3090-benchmarks.md**](docs/single-rtx-3090-benchmarks.md).
