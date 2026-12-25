@@ -1,6 +1,6 @@
 # PROJECT-MAP.md
 
-Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 32-stage benchmark chronology, verified live `GPU 0` / host snapshot (`hardpro-llm-remote`), and full repository tree.
+Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 34-stage benchmark chronology, verified live `GPU 0` / host snapshot (`hardpro-llm-remote`), and full repository tree.
 
 ---
 
@@ -16,7 +16,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 32-sta
 
 ---
 
-## 2. Complete 32-Stage History Map (Dec 8–17, 2026)
+## 2. Complete 34-Stage History Map (Dec 8–25, 2026)
 
 | Stages | Focus | Headline Result | Primary Doc & Artifacts |
 |---:|---|---|---|
@@ -36,18 +36,19 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 32-sta
 | **31** | Live Vision (`mmproj-BF16.gguf`) on GPU 0 (`seppia main`, `seal2` 512K) | **`6/7`** visual panel (`ocr_serial` `LAB-3890-U42`); cold sweep **`374.6 → 334.2 tok/s`** (`400×400`..`2560×1440`), `4×800×600` **`380.7`**; image prefix reuse `none` (`0.97×`); post-vision text `678.2 tok/s` (`20.0 GiB` peak) | [`bench/vision_probe.py`](bench/vision_probe.py), [`docs/stages.md`](docs/stages.md) |
 | **32** | `QEngine 2.4.0` (`b6e103c`, 1×/TP2/2+1/TP3/Rep3 + HE), `seppia main` (`9f594ce`, v0.7.0), `llamAmpere v0.9.0.5`, `llama.cpp b13413` | `QEngine 2.4.0 B` **674.3** (1×), **1,819.0 @32** (1×), **833.2** (TP2), **2,014 @8 / 2,781 @16** (`2+1`), **915.9** (TP3, `726.2` B-tree `True`, `149/164` HE @ `1,108`), **4,729.0 @48** (`--replicas 3`); `A-KF` `151/164` HE @ `1,042`; `seppia 9f594ce` `957.6 @8` (`int8`); `llamAmpere v0.9.0.5` **369.0 / 351.5**; `llama.cpp b13413` `203.0 / 172.2` | [`docs/stages.md`](docs/stages.md), [`docs/multi-card-3x3090.md`](docs/multi-card-3x3090.md) |
 | **33** | `ReBAR 3× 32 GiB`, ACS `0000:c0:03.1` fix & `seppia v0.8.2` (`ddf065c`, CUDA 13.4) A/B on GPU 0 | **`51.96–52.14 GB/s`** bi / **`26.30–26.40 GB/s`** uni / **`1.03–1.06 us`** P2P (`6/6` pass, clean `dmesg`); `seppia-src ddf065c` `Tree-DFlash2 int8 + Suffix` **`514.8 / 469.8`** code (+17.3 % vs `v0.6.4`), **`242.0 / 246.1`** @40K think (`22.02 GiB`, `l2_hints=ON`, `moe_mma=ON`, `mega_graph=ON`, PR #507) | [`docs/stages.md`](docs/stages.md), [`benchmarks/raw/logs/stage33_seppia_v082_rebar_p2p.txt`](benchmarks/raw/logs/stage33_seppia_v082_rebar_p2p.txt) |
+| **34** | `seppia v0.8.5` (`cu134`) & SealKV matrix (`seal2`/`seal3`/`seal4`/`seal42` vs `v0.8.2`) on GPU 1 | Short decode **`631.8 / 681.1`** (`seal2`), `int8` **`1,330.4 @8`** (+176 %), `seal2` HE **`155/164` (`41.1 s`, `800.4` wall)**; **9.1–9.4× SealKV prefill regression** across all 4 formats (`102.6–103.8 s` vs `10.9–11.4 s` @104K; `int8` unaffected at `10.65 s`); reported in [sfumato-ai/seppia#605](https://github.com/sfumato-ai/seppia/issues/605); GPU 0 kept on `v0.8.2` | [`docs/stages.md`](docs/stages.md), [`benchmarks/raw/logs/stage34_seppia_v085_sealkv.txt`](benchmarks/raw/logs/stage34_seppia_v085_sealkv.txt), [`results/seppia-v085-dec25/`](results/seppia-v085-dec25/) |
 
 ---
 
-## 3. Verified Live `GPU 0` & Host Snapshot (`hardpro-llm-remote`, 2026-12-22)
+## 3. Verified Live `GPU 0` & Host Snapshot (`hardpro-llm-remote`, 2026-12-25)
 
 - **Host:** `hard-pro-llm` (`Ubuntu 24.04.5 LTS`, AMD EPYC 7543, 503 GiB RAM, driver `580.196.07` `nvidia-open-p2p`, **permanent `32 768 MiB` BAR1 on all 3 GPUs** via `geforce-bar1-resize`, ACS root ports `80:01.1`/`80:03.1`/`c0:03.1` disabled, `BAR1 P2P` `OK` 6/6, `26.30–26.40 GB/s` uni / `51.96–52.14 GB/s` bi / `1.03–1.06 us`, `memlock unlimited`).
-- **GPU 0 (`22,547 / 24,576 MiB`, `320 W` runtime PL):** managed by user systemd unit `hardpro-seppia-brain.service` (`~/hardpro/bin/seppia-brain.sh`):
+- **GPU 0 (`22,731 / 24,576 MiB`, `320 W` runtime PL):** managed by user systemd unit `hardpro-seppia-brain.service` (`~/hardpro/bin/seppia-brain.sh`), **kept on `v0.8.2` pending fix for [sfumato-ai/seppia#605](https://github.com/sfumato-ai/seppia/issues/605)**:
   - **Binary:** `/srv/models/seppia-src/build/seppia` (`v0.8.2`, git `ddf065c`) with `LD_LIBRARY_PATH=/srv/models/seppia-v0.8.2/lib` (CUDA 13.4, `l2_hints=ON`, `moe_mma=ON`, `mega_graph=ON`, PR #507 SealKV fix).
   - **Weights & flags:** Stock `UD-IQ4_XS` (`Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf`) + `--drafter hybrid --drafter-path /srv/models/weights/coding/dflash2-radix --quant kv=seal2,drafter=int8 --embed-host --ctx 524288 --model-id qwen4-35b-a3b --device 0 --host 0.0.0.0 --port 8003`.
   - **Stage 33 A/B verification (`2026-12-22`, [`stage33_seppia_v082_rebar_p2p.txt`](benchmarks/raw/logs/stage33_seppia_v082_rebar_p2p.txt)):** `code` **`514.8 / 469.8 tok/s`** (`accept=3.72/3.31`, +17.3 % vs `v0.6.4`), `40K think` (`42,012` tok) **`242.0` cold / `246.1` warm `parked`** (`ttft 4.21 s / 0.27 s`), short RU `think` `228.2 / 225.6 tok/s`, `22.02 / 23.56 GiB`.
-- **GPU 1 (`4 / 24,576 MiB`):** idle (used on demand for isolated A/B runs).
-- **GPU 2 (`22,009 / 24,576 MiB`):** `Strata` (`unbound-512.json`, `:8095`, `21,668 MiB`) + `ComfyUI 3D Factory` (`127.0.0.1:8188`, `256 MiB`, `hardpro-3d-factory.service`).
+- **GPU 1 (`4 / 24,576 MiB`):** idle (used on demand for isolated A/B runs, including Stage 34 `seppia v0.8.5` matrix).
+- **GPU 2 (`17,459 / 24,576 MiB`):** `hardpro-media-edserver`, `hardpro-media-tela`, `hardpro-media-upscaler`, `miyori-studioflow-worker`.
 
 ---
 

@@ -53,6 +53,8 @@ Every figure below was measured on this server. Unverified or failing regimes �
 ---
 
 > **2026-12-22 (Stage 33):** Enabled permanent **32 GiB BAR1** on all 3 GPUs (`geforce-bar1-resize`) and fixed ACS root-port typo (`0000:c0:01.1` → `0000:c0:03.1` in `scripts/nvidia-p2p-rebuild.sh`) → **`26.30–26.40 GB/s`** uni / **`51.96–52.14 GB/s`** bi / **`1.03–1.06 us`** P2P (`6/6` pass, clean `dmesg`). Upgraded live GPU 0 `hardpro-seppia-brain.service` from `seppia v0.6.4` (`cu132`) to **`seppia v0.8.2` (`ddf065c`, CUDA 13.4, `l2_hints=ON`, `moe_mma=ON`, `mega_graph=ON`, `Tree-DFlash2 int8 + Suffix`)**: code **`514.8 / 469.8 tok/s`** (**+17.3 %** vs `v0.6.4` `438.8`), `40K` think **`242.0 / 246.1 tok/s`** (`22.02 GiB`, `320 W` runtime PL). Details: [`docs/stages.md`](docs/stages.md#этап-33--rebar-3-32-gib-фикс-acs-0000c0031-и-обновление-seppia-до-v082-ddf065c-cuda-134-22-декабря-2026).
+>
+> **2026-12-25 (Stage 34):** Tested **`seppia v0.8.5` (`cu134`)** on isolated GPU 1: big decode/batch gains (`seal2` `short_off` **`631.8`**, `low` **`681.1`**, HE **`155/164` in `41.1 s`**, `int8` **`1,330.4 @8`** +176 % vs `v0.8.2`), but **all four SealKV formats (`seal2`/`seal3`/`seal4`/`seal42`) regress 9.1–9.4× on 104K prefill** (`102.6–103.8 s` vs `10.9–11.4 s` on `v0.8.2`; `int8` unaffected at **`10.65 s`**). Reported in [sfumato-ai/seppia#605](https://github.com/sfumato-ai/seppia/issues/605); live GPU 0 stays on `v0.8.2`. Details: [`docs/stages.md`](docs/stages.md).
 
 ## TL;DR
 
@@ -465,6 +467,29 @@ Note: `qe250_tp2_b_realdepth.txt` was empty (0 bytes) and was omitted from the s
 | `agent_loop serial` (9 tasks) | `low` | 9/9, 6.0 s/task (`301.8 tok/s`, 68 tool calls, 0.22 repairs, `wall=53.7s`) |
 
 Packed existing `UD-IQ4_XS` shard 1 locally via `tools/pack_gguf_iq.py` into `.q4iq` (v0.4.1 prebuilt rejects raw GGUF).
+
+### Dec 25 (Stage 34): `seppia v0.8.5` (`cu134`) & SealKV Matrix vs `v0.8.2`
+
+1× RTX 3090 stock (`0 MHz`, isolated GPU 1, `40/40 resident`). Sanitized logs: [`results/seppia-v085-dec25/`](results/seppia-v085-dec25/) and [`stage34_seppia_v085_sealkv.txt`](benchmarks/raw/logs/stage34_seppia_v085_sealkv.txt). Bug report: [sfumato-ai/seppia#605](https://github.com/sfumato-ai/seppia/issues/605).
+
+| Profile (ctx) | `short_code` (`off` / `low`) | `btree` (`off`) | `batch 1 / 4 / 8` (agg) | `realdepth` (~104K / 214K) prefill / decode | Notes |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| **`seppia v0.8.5` (`seal2` 512K)** | **631.8** / **681.1** | **405.5** (`True`, 10 cls) | 584.1 / **909.5** / 882.0 | **102.585 s** (1,017) / 238.9 | `club T=0.6`: `269.8 / 450.8` wall (`T=0`: `298.6 / 512.1`); **HE `155/164` (`41.1 s`, `800.4` wall)**; agent serial `9/9, 56.8 s`, p4 `7/9, 33.2 s` |
+| **`seppia v0.8.5` (`int8` 262K)** | **621.7** / — | **407.9** (`True`, 11 cls) | 593.9 / **1,105.4** / **1,330.4** | **10.647 s** (9,800, `cpu_misses=0`) / 221.3 | Beats `QEngine 2.5.0 B` `@8` (`1,198.2`); unaffected by `#605` |
+| **`seppia v0.8.5` (`seal2` 1M)** | **627.6** / — | — | — | **262.434 s** (817 @214K) / 187.9 | `23.43 GiB` VRAM, `cpu_misses=0` |
+
+**SealKV prefill matrix at 104,339 tokens (`ctx=524288`, `40/40 resident`):**
+
+| KV Format | `v0.8.5` `short_off` | `v0.8.5` `42K` (`reuse=none`) | `v0.8.5` `104K` prefill | `v0.8.2` `104K` prefill | Slowdown |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `int8` (262K, control) | 621.7 | — | **10.647 s** (`reuse=none`, 9,800 tok/s) | — | baseline |
+| `seal2` (512K) | 631.8 | 19.390 s (2,167 tok/s) | **102.585 s** (`reuse=none`, 1,017 tok/s) | **10.880 s** (9,590 tok/s) | **9.4×** |
+| `seal2` (`--kv-resident off`) | — | — | **102.794 s** (`reuse=none`, 1,015 tok/s) | — | **9.4×** |
+| `seal3` (512K) | 625.7 | 19.690 s (2,134 tok/s) | **84.155 s** (+62,339 tok, 741 tok/s; sum 103.8 s) | **11.355 s** (9,189 tok/s) | **9.1×** |
+| `seal4` (512K) | 640.6 | 19.476 s (2,157 tok/s) | **83.434 s** (+62,339 tok, 747 tok/s; sum 102.9 s) | **11.168 s** (9,343 tok/s) | **9.2×** |
+| `seal42` (512K) | 635.1 | 19.480 s (2,157 tok/s) | **83.610 s** (+62,339 tok, 746 tok/s; sum 103.1 s) | **11.047 s** (9,445 tok/s) | **9.3×** |
+
+Live GPU 0 stays on `seppia v0.8.2` (`ddf065c`, `seal2 512K`) until `#605` is resolved.
 
 ---
 

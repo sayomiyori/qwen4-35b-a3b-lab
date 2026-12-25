@@ -1,0 +1,7 @@
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=1048576 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=14
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.33 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=3400.0 MiB), scratch=3290.7 MiB, floor=512.0 MiB, est_free=0.50 GiB, bw=936 GB/s
+

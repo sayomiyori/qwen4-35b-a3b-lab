@@ -1,0 +1,22 @@
+PASS a1-merge-intervals     1.8s tools= 4 repairs=0 tok=420
+PASS a2-chunk-compress     3.3s tools= 5 repairs=0 tok=805
+PASS a3-parse-duration    20.2s tools=14 repairs=0 tok=9551
+PASS b1-inventory-paging     1.4s tools= 4 repairs=0 tok=329
+PASS b2-csv-quotes     5.1s tools=10 repairs=1 tok=1717
+PASS b3-ttl-cache     2.4s tools= 6 repairs=1 tok=515
+PASS c1-price-rename     6.3s tools= 7 repairs=0 tok=1787
+PASS c2-pagination    10.3s tools=14 repairs=0 tok=4354
+PASS c3-validators     6.0s tools=10 repairs=0 tok=1887
+{
+ "label": "v085_seal2_serial",
+ "parallel": 1,
+ "tasks": 9,
+ "passed": 9,
+ "success_rate": 1.0,
+ "wall_s": 56.8,
+ "total_completion_tokens": 21365,
+ "aggregate_tokens_per_s": 376.0,
+ "mean_e2e_s": 6.3,
+ "mean_repairs": 0.22,
+ "tool_calls": 74
+}

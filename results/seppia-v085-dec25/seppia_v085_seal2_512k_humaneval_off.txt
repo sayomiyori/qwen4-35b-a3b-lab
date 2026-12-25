@@ -1,0 +1,10 @@
+[v085_seal2_off] 20/164 passed=20 (100.0%)
+[v085_seal2_off] 40/164 passed=40 (100.0%)
+[v085_seal2_off] 60/164 passed=60 (100.0%)
+[v085_seal2_off] 80/164 passed=80 (100.0%)
+[v085_seal2_off] 100/164 passed=99 (99.0%)
+[v085_seal2_off] 120/164 passed=117 (97.5%)
+[v085_seal2_off] 140/164 passed=134 (95.7%)
+[v085_seal2_off] 160/164 passed=152 (95.0%)
+[v085_seal2_off] 164/164 passed=155 (94.5%)
+HUMANEVAL v085_seal2_off: passed=155/164 (94.5%) | total_tok=32899 | wall=41.1s | mean_decode_tps=320.6 | agg_wall_tps=800.4 | avg_ttft=346.2ms
