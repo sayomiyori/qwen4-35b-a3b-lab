@@ -9,7 +9,7 @@
   <a href="https://github.com/sayomiyori/qwen4-35b-a3b-lab/commits/main"><img src="https://img.shields.io/github/last-commit/sayomiyori/qwen4-35b-a3b-lab?style=flat-square&logo=git&logoColor=F4EEEC&color=8F292F&labelColor=140F11" alt="Last Commit" /></a>
   <a href="docs/single-rtx-3090-benchmarks.md"><img src="https://img.shields.io/badge/1%C3%97%203090-%D0%93%D0%B0%D0%B9%D0%B4-8F292F?style=flat-square&logo=nvidia&logoColor=F4EEEC&labelColor=140F11" alt="Гайд 1× 3090" /></a>
   <a href="docs/multi-card-3x3090.md"><img src="https://img.shields.io/badge/3%C3%97%203090-BAR1%20P2P-8F292F?style=flat-square&labelColor=140F11" alt="3× 3090 и BAR1 P2P" /></a>
-  <a href="docs/stages.md"><img src="https://img.shields.io/badge/%D0%9B%D0%BE%D0%B3-31%20%D1%8D%D1%82%D0%B0%D0%BF-3A262B?style=flat-square&labelColor=140F11" alt="Лог 31 этапа" /></a>
+  <a href="docs/stages.md"><img src="https://img.shields.io/badge/%D0%9B%D0%BE%D0%B3-34%20%D1%8D%D1%82%D0%B0%D0%BF%D0%B0-3A262B?style=flat-square&labelColor=140F11" alt="Лог 34 этапов" /></a>
   <a href="docs/setup.md"><img src="https://img.shields.io/badge/%D0%94%D0%BE%D0%BA-%D0%97%D0%B0%D0%BF%D1%83%D1%81%D0%BA-3A262B?style=flat-square&labelColor=140F11" alt="Запуск" /></a>
   <a href="docs/faq.md"><img src="https://img.shields.io/badge/Docs-FAQ-3A262B?style=flat-square&labelColor=140F11" alt="FAQ" /></a>
   <a href="https://github.com/sayomiyori/rtx3090-llm-benchmarks"><img src="https://img.shields.io/badge/%D0%A5%D0%B0%D0%B1-rtx3090--llm--benchmarks-DC2626?style=flat-square&logo=github&logoColor=F4EEEC&labelColor=140F11" alt="rtx3090-llm-benchmarks" /></a>
@@ -18,14 +18,14 @@
 </p>
 
 <p>
-  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="691 tok/s: декод короткого кода на одной RTX 3090 (807 hybrid правка; 735 A-KF TP3 P2P; 738 B+OC)" width="32%" /></a>
-  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="690 tok/s: декод B-tree на QEngine B TP2 BAR1 P2P (541 / 500 / 482 на одной 3090)" width="32%" /></a>
-  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="4 038 tok/s агрегат на 48 потоках 262K (QEngine B --replicas 3; 4 441 с разгоном GDDR6X; 2 704 @16 TP3)" width="32%" /></a>
+  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="691 tok/s: декод короткого кода на одной RTX 3090 (681 low / 632 off на seppia v0.8.5; 681 на QEngine 2.5 B; 916 на TP3 P2P)" width="32%" /></a>
+  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="758 tok/s: декод B-tree на QEngine 2.4 B TP2 BAR1 P2P (613 QE2.5 / 541 int8 / 467 qwen4_fast / 408 v0.8.5 на одной 3090)" width="32%" /></a>
+  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="4 729 tok/s агрегат на 48 потоках (QEngine 2.4 B --replicas 3; 1 330 @8 на seppia v0.8.5 int8 1x 3090; 1 819 @32 QEngine B)" width="32%" /></a>
 </p>
 
 <p>
-  <a href="assets/dashboard/badge-prefill.svg"><img src="assets/dashboard/badge-prefill.svg" alt="7 688 tok/s префилл на 100K; 246 / 231 tok/s декод реального текста на 132K / 484K" width="32%" /></a>
-  <a href="assets/dashboard/badge-context.svg"><img src="assets/dashboard/badge-context.svg" alt="1M контекст подтверждён на seal2 KV (974K-1 021K, иголки 2/2, 22,8 ГиБ)" width="32%" /></a>
+  <a href="assets/dashboard/badge-prefill.svg"><img src="assets/dashboard/badge-prefill.svg" alt="10 407 tok/s префилл на 104K (seppia v0.8.2 int8; 9 800 v0.8.5 int8; 9 622 v0.8.2 seal2; v0.8.5 SealKV 1 017, #605)" width="32%" /></a>
+  <a href="assets/dashboard/badge-context.svg"><img src="assets/dashboard/badge-context.svg" alt="1M контекст подтверждён на seal2 KV (974K-1 021K, иголки 2/2, 22,8 ГиБ; v0.8.5 1M загружается в 23,4 ГиБ)" width="32%" /></a>
   <a href="assets/dashboard/badge-prefix-cache.svg"><img src="assets/dashboard/badge-prefix-cache.svg" alt="0,00 с TTFT при попадании в префикс-кэш (ускорение 255x)" width="32%" /></a>
 </p>
 
@@ -46,9 +46,9 @@
 
 ---
 
-Пять дней аппаратно верифицированных замеров **Qwen4-35B-A3B** (35B MoE, ~3B активных параметров на токен, таблица n-gram / PLE на 20B параметров на NVMe и в ОЗУ) на сервере **3× NVIDIA RTX 3090 (72 ГиБ VRAM, `sm_86`, 32 ГиБ Resizable BAR, без NVLink)** + **AMD EPYC 7543** + **503 ГиБ RAM** на шести реально запущенных движках (`seppia`, `QEngine`, `Strata`, `llama.cpp`, `Maya`, `vLLM`) и семи наборах весов/драфтеров — со всеми флагами запуска, сырыми логами и Python-харнессом без внешних зависимостей.
+Аппаратно верифицированные замеры (8–25 декабря 2026, 34 этапа) модели **Qwen4-35B-A3B** (35B MoE, ~3B активных параметров на токен, таблица n-gram / PLE на 20B параметров на NVMe и в ОЗУ) на сервере **3× NVIDIA RTX 3090 (72 ГиБ VRAM, `sm_86`, 32 ГиБ Resizable BAR, без NVLink)** + **AMD EPYC 7543** + **503 ГиБ RAM** на восьми реально запущенных движках (`seppia`, `QEngine`, `qwen4_fast`, `Strata`, `llamAmpere`, `llama.cpp`, `Maya`, `vLLM`) и восьми наборах весов/драфтеров — со всеми флагами запуска, сырыми логами и Python-харнессом без внешних зависимостей.
 
-Каждая цифра ниже снята на этом стенде. Неподтверждённые или падающие режимы — **контекст 1M на `int8` KV** (падает в `qsa_indexer.cu:1409`; на `seal2` 1M стабилен с иголками 2/2), **1M на `vLLM`** (ёмкость KV 487K), **бенчмарки шире HumanEval 164** (`SWE-bench`/`MMLU` не запускались) и чужие заявления о **1 039 tok/s**, не воспроизведённые даже на их собственном стенде — явно вынесены в ограничения. Стоковые частоты и обратимый разгон **GDDR6X `+1000 МГц` (`10 501 МГц`)** разделены строго.
+Каждая цифра ниже снята на этом стенде. Неподтверждённые или падающие режимы — **контекст 1M на `int8` KV** (падает в `qsa_indexer.cu:1409`; на `seal2` 1M стабилен с иголками 2/2), **регрессия префилла SealKV в `seppia v0.8.5`** (все 4 формата `seal2`/`seal3`/`seal4`/`seal42` замедляются в 9,1–9,4× на 104K, [sfumato-ai/seppia#605](https://github.com/sfumato-ai/seppia/issues/605)), **1M на `vLLM`** (ёмкость KV 487K), **бенчмарки шире HumanEval 164** (`SWE-bench`/`MMLU` не запускались) и чужие заявления о **1 039 tok/s**, не воспроизведённые даже на их собственном стенде — явно вынесены в ограничения. Стоковые частоты и обратимый разгон **GDDR6X `+1000 МГц` (`10 501 МГц`)** разделены строго.
 
 ---
 
@@ -62,13 +62,13 @@
 
 | Показатель | Результат (сток, если не указано OC) | Условия |
 | :--- | ---: | :--- |
-| Декод, короткий код (262K `int8` / 512K `seal2`) | **691,2** / **680,0 tok/s** (`716,2` OC) | `seppia` `main` `d1d7b4f` (`cu135`), сток `UD-IQ4_XS` + `DFlash2` (`565,0` на `Unbound`) |
+| Декод, короткий код (262K `int8` / 512K `seal2`) | **691,2** / **680,0** · **681,1** (`v0.8.5` `low`) | `seppia` `d1d7b4f` (`716,2` OC); `v0.8.5` `seal2` `631,8` `off` / `int8` `621,7`; `QEngine 2.5.0 B` `680,7` |
 | Правки кода (`--drafter hybrid --suffix-corpus`) | **807,2 tok/s** (против `790,8`) | `seppia` `seal2` 512K + `DFlash2` + корпус `37M` (`500,4` B-tree, `639,9` короткий) |
 | Декод, длинный код (B-tree 9–11,4K ток., компилируется) | **758,1** (`QEngine 2.4 B TP2`, `False`) · **541,2** (`int8`) / **500,4** (`hybrid` 512K) | `seppia` сток `UD-IQ4_XS` (`507,6` `Unbound`; `481,7` `seal2`; `470,7` `QEngine A-KF`) |
-| Батч на **одной** карте (`@8` / `@32`, 262K) | **1 186,5** `@8` · **1 819,0** `@32` `B` (`1 685,1` `A-KF`) | `QEngine` 2.4.0 (`--devices 0`, `674,3` соло `B` / `571,1` `A-KF`, `0` ошибок) |
-| Публичный **HumanEval** (164 задачи, `python -I` `pass@1`) | **153 / 164 (93,3 %)** | `seppia seal2` (`791,3` дек.) и `QEngine A-KF TP3` (`813,0`); `QEngine B TP3` **151/164 (92,1 %, `848,2`)** |
+| Батч на **одной** карте (`@8` / `@32`, 262K) | **1 330,4** `@8` (`v0.8.5`) · **1 819,0** `@32` `B` | `seppia v0.8.5 int8` (`1 105,4 @4`, `1 330,4 @8`); `QEngine 2.5.0 B` `1 198,2 @8`; `2.4.0 B` `1 819,0 @32` |
+| Публичный **HumanEval** (164 задачи, `python -I` `pass@1`) | **155 / 164 (94,5 %)** | сток `seppia v0.8.5 seal2` (**`41,1 с`**, `800,4` wall), `qwen4_fast` (`50,3 с`), `SC117` (`775,6`) |
 | Декод, связный текст (эссе 800 слов, `T=0`) | **297,2 tok/s** (`244,0` @`temp=0.6`) | `seppia` `main` `cu135` (`QEngine` 1 карта: `294,4` / `293,5`) |
-| Префилл на 100K | **7 688 tok/s** (`int8`) · **7 069** (`seal2`) | иголки 2/2 |
+| Префилл на 104K | **10 407 tok/s** (`v0.8.2 int8`) · **9 800** (`v0.8.5 int8`) | `v0.8.2 seal2` **`9 622`** (`10,88 с`); `v0.8.5 seal2/3/4/42` падает до `1 017` (`#605`) |
 | Декод реального текста на глубине 132K / 484K | **246 / 231 tok/s** | `seal2` 512K (`209 / 179 tok/s` на синтетическом needle-мусоре, 2/2) |
 | Максимальный подтверждённый контекст | **1M** на `seal2` · **512K** на `int8` | `seal2`: **974 063** ток. сток (`136 tok/s`, `22,8 ГиБ`) и **1 021 463** ток. Unbound (`166 tok/s`, `20,2 ГиБ`), 2/2 |
 | VRAM на 512K (`seal2` / `int8`) | **19,6–21,2** / **20,6 ГиБ** из 24 | `20 073–21 742 МиБ` (`seal2`); таблица n-gram 20B в ОЗУ (`0 ГиБ` VRAM) |
@@ -84,14 +84,14 @@
 | **1× 3090**, короткий код (262K `int8` / 512K `seal2`) | **691,2** / **680,0 tok/s** (`716,2` OC) | `seppia` `main` `d1d7b4f` (`cu135`), сток `UD-IQ4_XS` + `DFlash2` |
 | **1× 3090**, правка кода (`--drafter hybrid`) | **807,2 tok/s** (против `790,8`) | `seppia` `seal2` 512K + `DFlash2` + корпус `37M` (`500,4` B-tree, `639,9` кор.) |
 | **1× 3090**, длинный код (B-tree 9–11,4K ток.) | **541,2** (`int8`) / **500,4 tok/s** (`hybrid` 512K) | `seppia` сток `UD-IQ4_XS` (`507,6` `Unbound`; `481,7` `seal2`; `470,7` `QEngine A-KF`) |
-| **1× 3090**, 8 / 32 потока параллельно (262K) | **1 186,5** `@8` · **1 819,0** `@32` `B` (`1 685,1` `A-KF`) | `QEngine` 2.4.0 (`--devices 0`, `674,3` соло `B` / `571,1` `A-KF`, 32 слота) |
+| **1× 3090**, 8 / 32 потока параллельно (262K) | **1 330,4** `@8` (`v0.8.5`) · **1 819,0** `@32` `B` | `seppia v0.8.5 int8` (`1 105,4 @4`, `1 330,4 @8`); `QEngine 2.5.0 B` `1 198,2 @8`; `2.4.0 B` `1 819,0 @32` |
 | **2× 3090**, тензор-параллель (`TP2` + BAR1 P2P) | **833,2** `B` (`830,8` `A-KF`) · **2 496,4** `@16` · **2 829,8** `@32` | `QEngine` 2.4.0 + `DFlash2`, 262K (`B`: `758,1` B-tree, `1 840,1` `@8`; `A-KF`: `2 775,4` `@32`) |
 | **3× 3090**, гибрид `2+1` (`--replicas mixed`) | **845,1** соло · **2 014,1** `@8` · **2 781,4** `@16` · **3 183,1** `@48` | `QEngine` 2.4.0 `B` (TP2 + 1 карта за одним портом; лучший агрегат на 8–16 потоках) |
 | **3× 3090**, тензор-параллель (`TP3` + BAR1 P2P) | **915,9** `B` (пик `953,2`) · **2 738,4** `@16` `A-KF` · **2 818,0** `@32` `B` | `QEngine` 2.4.0 + `DFlash2`, пул 3,1M (`A-KF`: `769,6` соло, `698,0/715,0` `club` код) |
 | **3× 3090**, 3 реплики (`--replicas 3`, 262K/карта) | **4 729,0** `@48` · **3 859,1** `@32` · **4 040,6** `@64` | `QEngine` 2.4.0 `B` (`677,2` соло, `3 585,0` `@24`), сток `0 МГц`, `0` ошибок |
-| **HumanEval** (164 задачи, `python -I` `pass@1`) | **155/164 (94,5 %)** `SC117` · **153/164** | `SC117` (`775,6`) &gt; сток `seppia` (**791,3**), `A-KF TP3` (**813,0**), `Unbound v1.1` (**707,8**); `B` **151/164** |
+| **HumanEval** (164 задачи, `python -I` `pass@1`) | **155/164 (94,5 %)** `v0.8.5` / `SC117` / `qwen4_fast` | сток `seppia v0.8.5 seal2` (**`41,1 с`**, `800,4` wall), `qwen4_fast` (`50,3 с`), `SC117` (`775,6`) |
 | Одиночный стрим, связный текст (`T=0`) | **297,2** (1× 3090) · **431,0 tok/s** (3× 3090) | `seppia` `main` `cu135` · `QEngine` TP3 BAR1 P2P |
-| Префилл на 100K / декод на 132K и 484K (реальный текст) | **7 688** префилл · **246 / 231 tok/s** декод | `seppia` (1 карта, 512K `seal2`) |
+| Префилл на 104K / декод на 132K и 484K | **10 407** (`v0.8.2`) · **9 800** (`v0.8.5 int8`) · **246 / 231** | `v0.8.2 seal2` **`9 622`**; `v0.8.5 seal2/3/4/42` падает до `1 017` (`#605`) |
 | Максимальный подтверждённый контекст | **1M** (`974K–1 021K`, иголки 2/2) | `seppia` + `seal2` (**136 tok/s** сток в `22,8 ГиБ`; **166** Unbound в `20,2 ГиБ`); `int8` на 1M падает |
 | Префикс-кэш (повтор 5 098 ток.) | **TTFT 0,00 с** (255×) | `seppia` (`0,61 с → 0,00 с`); `Strata` `1,22 с → 0,06 с` |
 | Отказы / uncensored (`seal2` 512K, `0/10`) | **652,8** `SC117` (`617,0` `v1.1`) | `seppia main`: `SC117 UD-IQ4_XS` (`770,7` правка, **155/164 = 94,5 %** HE, −4,0 % к стоку); на `:8003` сток тоже `0/10` при `thinking=off` |
@@ -447,7 +447,7 @@ CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf 
 | [`docs/setup.md`](docs/setup.md) | Команды запуска, порты, рецепт `QEngine` + BAR1 P2P DKMS, `vLLM` TP2/PP2, сборка паков |
 | [`bench/`](bench/README.md) | Python-харнесс без зависимостей: панель 7/7, HumanEval 164, короткий/длинный код, `club_probe`, батч |
 | [`bench/agent_loop.md`](bench/agent_loop.md) | Агентный бенчмарк из 9 задач: протокол, изолированный грейдер, последовательно и в 4 потока |
-| [`benchmarks/results.json`](benchmarks/results.json) | Единый машиночитаемый источник (82 замера + спецификация дашборда для `scripts/make-charts.py`) |
+| [`benchmarks/results.json`](benchmarks/results.json) | Единый машиночитаемый источник (114 замеров + спецификация дашборда для `scripts/make-charts.py`) |
 | [`benchmarks/raw/`](benchmarks/raw/README.md) | Сырые артефакты (панели, прогоны `c1json`, логи `QEngine`/`seppia`/`vLLM`) + `runs.csv` |
 | [`logs/`](logs/README.md) | Логи старта движков и снимки стенда (`CNS` и BAR1 P2P `OK`) |
 | [`scripts/`](scripts) | Лончеры и детерминированный генератор SVG-дашборда (`scripts/make-charts.py`) |
@@ -518,6 +518,6 @@ MIT — см. [`LICENSE`](LICENSE). Сторонние движки, квант�
 
 <div align="center">
 
-<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.md">English version</a> · <a href="PROJECT-MAP.md">Карта проекта</a> · <a href="docs/single-rtx-3090-benchmarks.md">Single 3090</a> · <a href="docs/multi-card-3x3090.md">3× 3090 &amp; P2P</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">Лог 31 этапа</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
+<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.md">English version</a> · <a href="PROJECT-MAP.md">Карта проекта</a> · <a href="docs/single-rtx-3090-benchmarks.md">Single 3090</a> · <a href="docs/multi-card-3x3090.md">3× 3090 &amp; P2P</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">Лог 34 этапов</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
 
 </div>

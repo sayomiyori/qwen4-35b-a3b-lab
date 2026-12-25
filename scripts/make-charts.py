@@ -372,7 +372,7 @@ def chart_scaling(spec: dict) -> None:
     px = lambda i: x0 + (x1 - x0) * (i / (len(streams) - 1))
     py = lambda v: y1 - (y1 - y0) * (v / amax)
 
-    palette = [ACCENT, "#F97316", "#E2D6D8", "#A39195", "#756367", "#524448"]
+    palette = [ACCENT, "#F97316", "#E2D6D8", "#A39195", "#756367", "#524448", "#8B7D81", "#FB7185"]
 
     out = [
         svg_head(

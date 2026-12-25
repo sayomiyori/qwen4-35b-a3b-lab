@@ -9,7 +9,7 @@
   <a href="https://github.com/sayomiyori/qwen4-35b-a3b-lab/commits/main"><img src="https://img.shields.io/github/last-commit/sayomiyori/qwen4-35b-a3b-lab?style=flat-square&logo=git&logoColor=F4EEEC&color=8F292F&labelColor=140F11" alt="Last Commit" /></a>
   <a href="docs/single-rtx-3090-benchmarks.md"><img src="https://img.shields.io/badge/1%C3%97%203090-Guide-8F292F?style=flat-square&logo=nvidia&logoColor=F4EEEC&labelColor=140F11" alt="1× 3090 Guide" /></a>
   <a href="docs/multi-card-3x3090.md"><img src="https://img.shields.io/badge/3%C3%97%203090-BAR1%20P2P-8F292F?style=flat-square&labelColor=140F11" alt="3× 3090 & BAR1 P2P" /></a>
-  <a href="docs/stages.md"><img src="https://img.shields.io/badge/Log-31%20Stages-3A262B?style=flat-square&labelColor=140F11" alt="31-stage log" /></a>
+  <a href="docs/stages.md"><img src="https://img.shields.io/badge/Log-34%20Stages-3A262B?style=flat-square&labelColor=140F11" alt="34-stage log" /></a>
   <a href="docs/setup.md"><img src="https://img.shields.io/badge/Docs-Setup-3A262B?style=flat-square&labelColor=140F11" alt="Setup" /></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/Index-llms.txt-3A262B?style=flat-square&labelColor=140F11" alt="llms.txt" /></a>
   <a href="https://github.com/sayomiyori/rtx3090-llm-benchmarks"><img src="https://img.shields.io/badge/Hub-rtx3090--llm--benchmarks-DC2626?style=flat-square&logo=github&logoColor=F4EEEC&labelColor=140F11" alt="rtx3090-llm-benchmarks" /></a>
@@ -17,14 +17,14 @@
 </p>
 
 <p>
-  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="691 tok/s: 1x RTX 3090 short-code decode (807 hybrid edit; 735 A-KF TP3 P2P; 738 B+OC)" width="32%" /></a>
-  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="690 tok/s: B-tree long-code decode on QEngine B TP2 BAR1 P2P (541 / 500 / 482 on 1x 3090)" width="32%" /></a>
-  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="4,038 tok/s aggregate across 48 concurrent 262K streams on QEngine B --replicas 3 (4,441 with mem OC; 2,704 @16 on TP3 P2P)" width="32%" /></a>
+  <a href="assets/dashboard/badge-short-code.svg"><img src="assets/dashboard/badge-short-code.svg" alt="691 tok/s: 1x RTX 3090 short-code decode (681 low / 632 off on seppia v0.8.5; 681 on QEngine 2.5 B; 916 on TP3 P2P)" width="32%" /></a>
+  <a href="assets/dashboard/badge-long-code.svg"><img src="assets/dashboard/badge-long-code.svg" alt="758 tok/s: B-tree long-code decode on QEngine 2.4 B TP2 BAR1 P2P (613 QE2.5 / 541 int8 / 467 qwen4_fast / 408 v0.8.5 on 1x 3090)" width="32%" /></a>
+  <a href="assets/dashboard/badge-batch-8.svg"><img src="assets/dashboard/badge-batch-8.svg" alt="4,729 tok/s aggregate across 48 streams on QEngine 2.4 B --replicas 3 (1,330 @8 on seppia v0.8.5 int8 1x 3090; 1,819 @32 on QEngine B)" width="32%" /></a>
 </p>
 
 <p>
-  <a href="assets/dashboard/badge-prefill.svg"><img src="assets/dashboard/badge-prefill.svg" alt="7,688 tok/s peak prefill at 100K; 246 / 231 tok/s real-text decode at 132K / 484K" width="32%" /></a>
-  <a href="assets/dashboard/badge-context.svg"><img src="assets/dashboard/badge-context.svg" alt="1M context verified on seal2 KV (974K-1,021K, 2/2 needles, 22.8 GiB); int8 tops at 512K" width="32%" /></a>
+  <a href="assets/dashboard/badge-prefill.svg"><img src="assets/dashboard/badge-prefill.svg" alt="10,407 tok/s 104K prefill on seppia v0.8.2 int8 (9,800 v0.8.5 int8; 9,622 v0.8.2 seal2; v0.8.5 SealKV regresses to 1,017, #605)" width="32%" /></a>
+  <a href="assets/dashboard/badge-context.svg"><img src="assets/dashboard/badge-context.svg" alt="1M context verified on seal2 KV (974K-1,021K, 2/2 needles, 22.8 GiB; v0.8.5 1M loads in 23.4 GiB)" width="32%" /></a>
   <a href="assets/dashboard/badge-prefix-cache.svg"><img src="assets/dashboard/badge-prefix-cache.svg" alt="0.00 s prefix-cache time to first token (255x speedup)" width="32%" /></a>
 </p>
 
@@ -44,11 +44,11 @@
 
 ---
 
-Five days of hardware-verified benchmarking of **Qwen4-35B-A3B** (35B MoE, ~3B active parameters per token, 20B n-gram / PLE table on NVMe + host RAM) on a **3× NVIDIA RTX 3090 (72 GiB VRAM, `sm_86`, 32 GiB Resizable BAR, no NVLink)** + **AMD EPYC 7543** + **503 GiB RAM** server across six tested engines (`seppia`, `QEngine`, `Strata`, `llama.cpp`, `Maya`, `vLLM`) and seven weight/drafter sets, with every launch flag, raw output log, and stdlib Python probe committed.
+Hardware-verified benchmarking (Dec 8–25, 2026, 34 stages) of **Qwen4-35B-A3B** (35B MoE, ~3B active parameters per token, 20B n-gram / PLE table on NVMe + host RAM) on a **3× NVIDIA RTX 3090 (72 GiB VRAM, `sm_86`, 32 GiB Resizable BAR, no NVLink)** + **AMD EPYC 7543** + **503 GiB RAM** server across eight tested engines (`seppia`, `QEngine`, `qwen4_fast`, `Strata`, `llamAmpere`, `llama.cpp`, `Maya`, `vLLM`) and eight weight/drafter sets, with every launch flag, raw output log, and stdlib Python probe committed.
 
-Only own one card? Start with [**Qwen4-35B-A3B on a single RTX 3090**](docs/single-rtx-3090-benchmarks.md) — **691.2 tok/s** decode at 262K (`int8`), **680.0 tok/s** at 512K (`seal2`, **93.3 % HumanEval**), **807.2 tok/s** on `--drafter hybrid` edits, **1,134.5 tok/s** across 8 streams (`QEngine B`), and **1M verified on `seal2` KV** (`22.8 GiB`, 2/2 needles).
+Only own one card? Start with [**Qwen4-35B-A3B on a single RTX 3090**](docs/single-rtx-3090-benchmarks.md) — **691.2 tok/s** decode at 262K (`seppia d1d7b4f int8`), **681.1 / 631.8 tok/s** (`seppia v0.8.5 seal2`, **155/164 = 94.5 % HumanEval in 41.1 s**), **1,330.4 tok/s @8** (`seppia v0.8.5 int8`), **1,819.0 tok/s @32** (`QEngine 2.4 B`), and **1M verified on `seal2` KV** (`22.8 GiB`, 2/2 needles).
 
-Every figure below was measured on this server. Unverified or failing regimes — **1M context on `int8` KV** (crashes in `qsa_indexer.cu:1409`; `seal2` holds 1M cleanly), **1M on `vLLM`** (KV capacity is 487K tokens), **suites beyond 164-task HumanEval** (`SWE-bench`/`MMLU` not run), and third-party **1,039 tok/s** single-card claims that did not reproduce on their own harness — are marked explicitly as limits. Stock-clock baselines and reversible **GDDR6X `+1000 MHz` (`10,501 MHz`)** OC runs are kept strictly separate.
+Every figure below was measured on this server. Unverified or failing regimes — **1M context on `int8` KV** (crashes in `qsa_indexer.cu:1409`; `seal2` holds 1M cleanly), **`seppia v0.8.5` SealKV prefill regression** (all 4 formats `seal2`/`seal3`/`seal4`/`seal42` slow down 9.1–9.4× at 104K, [sfumato-ai/seppia#605](https://github.com/sfumato-ai/seppia/issues/605)), **1M on `vLLM`** (KV capacity is 487K tokens), **suites beyond 164-task HumanEval** (`SWE-bench`/`MMLU` not run), and third-party **1,039 tok/s** single-card claims that did not reproduce on their own harness — are marked explicitly as limits. Stock-clock baselines and reversible **GDDR6X `+1000 MHz` (`10,501 MHz`)** OC runs are kept strictly separate.
 
 ---
 
@@ -62,18 +62,18 @@ On **one RTX 3090** (stock clocks), single-stream short-code decode reaches **69
 
 | Workload | Best on this box (stock unless marked OC) | Engine, weights &amp; layout |
 | :--- | ---: | :--- |
-| **1× 3090**, short code (262K `int8` / 512K `seal2`) | **691.2** / **680.0 tok/s** (`716.2` OC) | `seppia` `main` `d1d7b4f` (`cu135`), stock `UD-IQ4_XS` + `DFlash2` ([tuning](docs/seppia-512k-tuning.md)) |
+| **1× 3090**, short code (262K `int8` / 512K `seal2`) | **691.2** / **680.0** · **681.1** (`v0.8.5` `low`) | `seppia` `d1d7b4f` (`716.2` OC); `v0.8.5` `seal2` `631.8` `off` / `int8` `621.7`; `QEngine 2.5.0 B` `680.7` |
 | **1× 3090**, code-edit probe (`--drafter hybrid`) | **807.2 tok/s** (vs `790.8`) | `seppia` `seal2` 512K + `DFlash2` + `37M` suffix corpus (`500.4` B-tree, `639.9` short) |
 | **1× 3090**, short code, uncensored (`0/10` refusals) | **652.8 tok/s** `SC117` (`617.0` `v1.1`) | `seppia main` `d1d7b4f`, `SC117 UD-IQ4_XS` (`770.7` edit, **155/164 = 94.5 %** HE @ `775.6`, `-4.0 %` vs Stock) |
 | **1× 3090**, long code (9–11.4K B-tree, compiles) | **541.2** (`int8`) / **500.4 tok/s** (`hybrid` 512K) | `seppia` stock `UD-IQ4_XS` (`507.6` on `Unbound`; `481.7` `dflash2` `seal2`; `470.7` on `QEngine A-KF`) |
-| **1× 3090**, 8 / 32 concurrent streams (262K ctx) | **1,186.5** `@8` · **1,819.0** `@32` `B` (`1,685.1` `A-KF`) | `QEngine` 2.4.0 (`--devices 0`, `674.3` solo `B` / `571.1` `A-KF`, 32 slots) |
+| **1× 3090**, 8 / 32 concurrent streams (262K ctx) | **1,330.4** `@8` (`v0.8.5`) · **1,819.0** `@32` `B` | `seppia v0.8.5 int8` (`1,105.4 @4`, `1,330.4 @8`); `QEngine 2.5.0 B` `1,198.2 @8`; `2.4.0 B` `1,819.0 @32` |
 | **2× 3090**, tensor parallel (`TP2` + BAR1 P2P) | **833.2** `B` (`830.8` `A-KF`) · **2,496.4** `@16` · **2,829.8** `@32` | `QEngine` 2.4.0 + `DFlash2`, 262K (`B`: `758.1` B-tree, `1,840.1` `@8`; `A-KF`: `2,775.4` `@32`) |
 | **3× 3090**, mixed `2+1` (`--replicas mixed`) | **845.1** solo · **2,014.1** `@8` · **2,781.4** `@16` · **3,183.1** `@48` | `QEngine` 2.4.0 `B` (TP2 + 1-card behind one port; fastest aggregate at 8–16 streams) |
 | **3× 3090**, tensor parallel (`TP3` + BAR1 P2P) | **915.9** `B` (`953.2` peak) · **2,738.4** `@16` `A-KF` · **2,818.0** `@32` `B` | `QEngine` 2.4.0 + `DFlash2`, 3.1M shared KV (`A-KF`: `769.6` solo, `698.0/715.0` `club` code) |
 | **3× 3090**, 3-replica fleet (`--replicas 3`, 262K/card) | **4,729.0** `@48` · **3,859.1** `@32` · **4,040.6** `@64` | `QEngine` 2.4.0 `B` (`677.2` solo, `3,585.0` `@24`), stock `0 MHz`, `0` errors |
-| **Public HumanEval** (164 tasks, `python -I` `pass@1`) | **155/164 (94.5 %)** `SC117` · **153/164** | `SC117` (`775.6`) &gt; Stock `seppia` (**791.3**), `A-KF TP3` (**813.0**), `Unbound v1.1` (**707.8**); `B` **151/164** |
+| **Public HumanEval** (164 tasks, `python -I` `pass@1`) | **155/164 (94.5 %)** `v0.8.5` / `SC117` / `qwen4_fast` | Stock `seppia v0.8.5 seal2` (**`41.1 s`**, `800.4` agg wall), `qwen4_fast` (`50.3 s`, `666.5` wall), `SC117` (`775.6`) |
 | Single stream, free text (800-word essay, `T=0`) | **297.2** (1× 3090) · **431.0 tok/s** (3× 3090) | `seppia` `main` `cu135` (`244.0` @`temp=0.6`) · `QEngine` TP3 P2P (`422.2` @`temp=0.6`) |
-| Prefill at 100K prompt (1× 3090) | **7,688 tok/s** (`int8`) · **7,069** (`seal2`) | `seppia`, 2/2 needles recalled |
+| Prefill at 104K prompt (1× 3090) | **10,407 tok/s** (`v0.8.2 int8`) · **9,800** (`v0.8.5 int8`) | `v0.8.2 seal2` **`9,622`** (`10.88 s`); `v0.8.5 seal2/3/4/42` regresses to `1,017` (`#605`) |
 | Real-text decode at 132K / 484K depth (1× 3090) | **246** / **231 tok/s** | `seppia` `seal2` 512K (`209 / 179 tok/s` on synthetic needle filler) |
 | Deepest verified context (1× 3090) | **1M** (`974K–1,021K`, 2/2 needles) | `seppia` + `seal2` (**136 tok/s** stock in `22.8 GiB`; **166** Unbound in `20.2 GiB`); `int8` crashes at 1M |
 | Prefix-cache hit (5,098 tok repeated) | **TTFT 0.00 s** (255×) | `seppia` (`0.61 s → 0.00 s`); `Strata` `1.22 s → 0.06 s` |
@@ -88,7 +88,7 @@ On **one RTX 3090** (stock clocks), single-stream short-code decode reaches **69
 <sub>Full single-card guide with VRAM math, environment and reproduce steps: [**docs/single-rtx-3090-benchmarks.md**](docs/single-rtx-3090-benchmarks.md)</sub>
 
 <p align="center">
-  <a href="assets/dashboard/chart-engines-single-gpu.svg"><img src="assets/dashboard/chart-engines-single-gpu.svg" alt="Single RTX 3090 decode throughput by engine: seppia cu135 691.2/541.2 (int8 262K), 680.0/481.7 (seal2 512K), seppia hybrid 639.9/500.4 (807.2 edit), QEngine B 522.7 (1,134.5 @8), QEngine A-KF 508.6/470.7, Strata 397.9/403.1, llama.cpp 213/208, Maya 155/128" width="100%" /></a>
+  <a href="assets/dashboard/chart-engines-single-gpu.svg"><img src="assets/dashboard/chart-engines-single-gpu.svg" alt="Single RTX 3090 decode throughput by engine: seppia d1d7b4f 691.2/541.2 (int8) and 680.0/481.7 (seal2), seppia v0.8.5 631.8/405.5 (seal2, 681.1 low) and 621.7/407.9 (int8, 1,330 @8), seppia v0.8.2 475.1/386.5, QEngine 2.5.0 B 680.7/613.0, qwen4_fast 633.5/466.8, Strata 397.9/403.1, llamAmpere 369.0/351.5, llama.cpp 213/208, Maya 155/128" width="100%" /></a>
 </p>
 
 Same short-code (~600 tok LRU cache) and long-code (9–11.4K tok Python B-tree + 6 `unittest` suites, AST-verified) prompts, greedy `T=0`, thinking off (`enable_thinking=false`), stock clocks:
@@ -430,7 +430,7 @@ Three non-obvious traps that cost real debugging time:
 | [`docs/setup.md`](docs/setup.md) | Exact launch commands, ports, `QEngine` + BAR1 P2P DKMS recipe, `vLLM` TP2/PP2, pack build |
 | [`bench/`](bench/README.md) | Stdlib Python probe harness: 7-check panel, short/long code, `club_probe`, real-text depth, needles, batch |
 | [`bench/agent_loop.md`](bench/agent_loop.md) | 9-task tool-calling agent benchmark: protocol, isolated grader, serial vs 4-way results |
-| [`benchmarks/results.json`](benchmarks/results.json) | Single-source-of-truth JSON (82 measured records + dashboard spec driving `scripts/make-charts.py`) |
+| [`benchmarks/results.json`](benchmarks/results.json) | Single-source-of-truth JSON (114 measured records + dashboard spec driving `scripts/make-charts.py`) |
 | [`benchmarks/raw/`](benchmarks/raw/README.md) | Raw run artifacts (panel JSONs, `c1json`, `QEngine`/`seppia`/`vLLM` logs) + `runs.csv` |
 | [`logs/`](logs/README.md) | Engine startup logs and bare-metal rig snapshots (`CNS` and BAR1 P2P `OK`) |
 | [`scripts/`](scripts) | Launchers and deterministic SVG dashboard generator (`scripts/make-charts.py`) |
@@ -501,6 +501,6 @@ MIT — see [`LICENSE`](LICENSE). Third-party engines, quantizations, and weight
 
 <div align="center">
 
-<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.ru.md">Русская версия</a> · <a href="PROJECT-MAP.md">Project Map</a> · <a href="docs/single-rtx-3090-benchmarks.md">Single 3090</a> · <a href="docs/multi-card-3x3090.md">3× 3090 &amp; P2P</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">31-stage log</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
+<sub><a href="https://github.com/sayomiyori">@sayomiyori</a> · <a href="README.ru.md">Русская версия</a> · <a href="PROJECT-MAP.md">Project Map</a> · <a href="docs/single-rtx-3090-benchmarks.md">Single 3090</a> · <a href="docs/multi-card-3x3090.md">3× 3090 &amp; P2P</a> · <a href="docs/faq.md">FAQ</a> · <a href="docs/stages.md">34-stage log</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/sayomiyori/3x3090-ai-lab">3x3090-ai-lab</a></sub>
 
 </div>

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="340" height="140" viewBox="0 0 340 140" role="img" aria-label="1M context verified on one RTX 3090 with seal2 KV (974K-1,021K tokens, 2/2 needles recalled, 22.8 GiB VRAM)">
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="140" viewBox="0 0 340 140" role="img" aria-label="1M context verified on one RTX 3090 with seal2 KV (974K-1,021K tokens, 2/2 needles recalled, 22.8 GiB; v0.8.5 1M loads in 23.4 GiB)">
   <title>Deepest verified 1-GPU context</title>
-  <desc>974K stock (136 tok/s) · 1,021K Unbound (166 tok/s) · 2/2 needles recalled · 22.8 GiB · int8 tops at 512K</desc>
+  <desc>974K stock (136 tok/s) · 1,021K Unbound (166 tok/s) · 2/2 needles · 22.8 GiB · v0.8.5 1M loads in 23.4 GiB</desc>
   <style>
     .s { font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
     .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
@@ -11,5 +11,5 @@
   <text x="36" y="64" class="m" font-size="38" font-weight="600" letter-spacing="-1" fill="#F4EEEC">1M<tspan class="m" font-size="14" font-weight="400" letter-spacing="0" dx="7" fill="#8E7D81">seal2 KV</tspan></text>
   <text x="36" y="90" class="s" font-size="13" font-weight="600" fill="#F4EEEC">Deepest verified 1-GPU context</text>
   <text x="36" y="110" class="m" font-size="10.2" fill="#C6B8BB">974K stock (136 tok/s) · 1,021K Unbound (166 tok/s)</text>
-  <text x="36" y="125" class="m" font-size="9.6" fill="#68585C">2/2 needles recalled · 22.8 GiB · int8 tops at 512K</text>
+  <text x="36" y="125" class="m" font-size="9.6" fill="#68585C">2/2 needles · 22.8 GiB · v0.8.5 1M loads in 23.4 GiB</text>
 </svg>

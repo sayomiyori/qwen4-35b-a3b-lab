@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode, 735 tok/s TP3 P2P, 4,038 tok/s 48-stream fleet, 94.5% SC117 / 93.3% stock HumanEval pass@1, 1M context on seal2">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode (681 seppia v0.8.5), 1,330 tok/s 1-GPU @8, 916 tok/s TP3 P2P, 4,729 tok/s 48-stream fleet, 94.5% HumanEval pass@1, 10,407 tok/s prefill, 1M seal2">
   <title>qwen4-35b-a3b-lab — Qwen4-35B-A3B benchmarks on 1x, 2x and 3x RTX 3090</title>
-  <desc>Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode, 735 tok/s TP3 P2P, 4,038 tok/s 48-stream fleet, 94.5% SC117 / 93.3% stock HumanEval pass@1, 1M context on seal2</desc>
+  <desc>Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode (681 seppia v0.8.5), 1,330 tok/s 1-GPU @8, 916 tok/s TP3 P2P, 4,729 tok/s 48-stream fleet, 94.5% HumanEval pass@1, 10,407 tok/s prefill, 1M seal2</desc>
   <style>
     .s { font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
     .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
@@ -26,13 +26,13 @@
     <text x="162" y="11" class="m" font-size="13" font-weight="500" fill="#8E7D81">3× RTX 3090 sm_86 benchmark lab</text>
   </g>
   <text x="48" y="112" class="m" font-size="42" font-weight="600" letter-spacing="-1" fill="#F4EEEC">Qwen4-35B-A3B Lab</text>
-  <text x="48" y="146" class="s" font-size="16" font-weight="400" fill="#C6B8BB">Hardware-verified benchmarks across 6 engines on 1×–3× RTX 3090 (sm_86, BAR1 P2P, no NVLink)</text>
+  <text x="48" y="146" class="s" font-size="16" font-weight="400" fill="#C6B8BB">Hardware-verified benchmarks across 8 engines on 1×–3× RTX 3090 (sm_86, BAR1 P2P, no NVLink)</text>
   <text x="48" y="172" class="m" font-size="12" font-weight="400" fill="#8E7D81">35B MoE · ~3B active · 20B host n-gram · greedy T=0 · thinking off · raw logs + stdlib harness</text>
   <rect x="48" y="204" width="162" height="88" rx="6" fill="#140F11" stroke="#462329" stroke-width="1"/>
   <rect x="48" y="204" width="162" height="2" rx="1" fill="#DC2626"/>
   <text x="62" y="228" class="m" font-size="10.5" font-weight="500" fill="#8E7D81">1× 3090 SOLO PEAK</text>
   <text x="62" y="258" class="m" font-size="23" font-weight="600" fill="#F4EEEC">691<tspan font-size="11.5" font-weight="400" dx="5" fill="#8E7D81">tok/s</tspan></text>
-  <text x="62" y="278" class="m" font-size="10" fill="#68585C">seppia cu135 · 716 w/ OC</text>
+  <text x="62" y="278" class="m" font-size="10" fill="#68585C">seppia d1d7 · v0.8.5 681</text>
   <rect x="218" y="204" width="162" height="88" rx="6" fill="#140F11" stroke="#2C1F23" stroke-width="1"/>
   <text x="232" y="228" class="m" font-size="10.5" font-weight="500" fill="#8E7D81">TP3 BAR1 P2P SOLO</text>
   <text x="232" y="258" class="m" font-size="23" font-weight="600" fill="#F4EEEC">916<tspan font-size="11.5" font-weight="400" dx="5" fill="#8E7D81">tok/s</tspan></text>
@@ -44,8 +44,8 @@
   <rect x="558" y="204" width="162" height="88" rx="6" fill="#140F11" stroke="#2C1F23" stroke-width="1"/>
   <text x="572" y="228" class="m" font-size="10.5" font-weight="500" fill="#8E7D81">HUMANEVAL (164)</text>
   <text x="572" y="258" class="m" font-size="23" font-weight="600" fill="#F4EEEC">94.5%<tspan font-size="11.5" font-weight="400" dx="5" fill="#8E7D81">pass@1</tspan></text>
-  <text x="572" y="278" class="m" font-size="10" fill="#68585C">155 SC117 · 153 stock/A-KF</text>
-  <text x="48" y="316" class="m" font-size="11" fill="#68585C">Every figure backed by raw logs in benchmarks/raw/ · Dec 8–17, 2026 · 32 stages · BAR1 P2P DKMS</text>
+  <text x="572" y="278" class="m" font-size="10" fill="#68585C">155 seppia v0.8.5 / SC117</text>
+  <text x="48" y="316" class="m" font-size="11" fill="#68585C">Every figure backed by raw logs in benchmarks/raw/ · Dec 8–25, 2026 · 34 stages · BAR1 P2P 3×32G</text>
   <g transform="translate(776, 36)">
     <text x="0" y="14" class="m" font-size="10.2" font-weight="500" fill="#8E7D81">PCIe 4.0 ×16 · BAR1 P2P 26.4 GB/s · EPYC 7543</text>
     <rect x="292" y="2" width="92" height="18" rx="4" fill="#1F1114" stroke="#462329" stroke-width="1"/>
@@ -58,8 +58,8 @@
     <rect x="32" y="32" width="352" height="58" rx="6" fill="#130E10" stroke="#DC2626" stroke-width="1.2"/>
     <circle cx="48" cy="52" r="3.5" fill="#EF4444"/>
     <text x="60" y="56" class="m" font-size="12" font-weight="600" fill="#F4EEEC">GPU 0 · RTX 3090 24G</text>
-    <text x="370" y="56" text-anchor="end" class="m" font-size="11" font-weight="500" fill="#C6B8BB">691 / 680 · 674 QEng</text>
-    <text x="48" y="76" class="m" font-size="10.2" fill="#8E7D81">seppia cu135 · QEngine 2.4 B 674 (1,819 @32) · 1M seal2</text>
+    <text x="370" y="56" text-anchor="end" class="m" font-size="11" font-weight="500" fill="#C6B8BB">691 / 681 · 1,330 @8</text>
+    <text x="48" y="76" class="m" font-size="10.2" fill="#8E7D81">seppia v0.8.5 int8 1,330 @8 · QEngine 2.5 681 · 1M seal2</text>
     <line x1="14" y1="134" x2="32" y2="134" stroke="#991B1B" stroke-width="1.5"/>
     <circle cx="14" cy="134" r="3" fill="#DC2626"/>
     <rect x="32" y="106" width="352" height="58" rx="6" fill="#130E10" stroke="#991B1B" stroke-width="1.2"/>

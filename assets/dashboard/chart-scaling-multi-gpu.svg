@@ -88,12 +88,16 @@
   <circle cx="664.0" cy="205.0" r="3.8" fill="#0D0A0B" stroke="#524448" stroke-width="2"/>
   <circle cx="806.0" cy="185.6" r="3.8" fill="#0D0A0B" stroke="#524448" stroke-width="2"/>
   <circle cx="948.0" cy="166.7" r="3.8" fill="#0D0A0B" stroke="#524448" stroke-width="2"/>
-  <polyline points="96.0,386.3 238.0,365.3 380.0,347.4 522.0,315.1 664.0,299.6" fill="none" stroke="#524448" stroke-width="2.1" stroke-dasharray="6 4" stroke-linejoin="round"/>
-  <circle cx="96.0" cy="386.3" r="3.8" fill="#0D0A0B" stroke="#524448" stroke-width="2"/>
-  <circle cx="238.0" cy="365.3" r="3.8" fill="#0D0A0B" stroke="#524448" stroke-width="2"/>
-  <circle cx="380.0" cy="347.4" r="3.8" fill="#0D0A0B" stroke="#524448" stroke-width="2"/>
-  <circle cx="522.0" cy="315.1" r="3.8" fill="#0D0A0B" stroke="#524448" stroke-width="2"/>
-  <circle cx="664.0" cy="299.6" r="3.8" fill="#0D0A0B" stroke="#524448" stroke-width="2"/>
+  <polyline points="96.0,386.3 238.0,365.3 380.0,347.4 522.0,315.1 664.0,299.6" fill="none" stroke="#8B7D81" stroke-width="2.1" stroke-dasharray="6 4" stroke-linejoin="round"/>
+  <circle cx="96.0" cy="386.3" r="3.8" fill="#0D0A0B" stroke="#8B7D81" stroke-width="2"/>
+  <circle cx="238.0" cy="365.3" r="3.8" fill="#0D0A0B" stroke="#8B7D81" stroke-width="2"/>
+  <circle cx="380.0" cy="347.4" r="3.8" fill="#0D0A0B" stroke="#8B7D81" stroke-width="2"/>
+  <circle cx="522.0" cy="315.1" r="3.8" fill="#0D0A0B" stroke="#8B7D81" stroke-width="2"/>
+  <circle cx="664.0" cy="299.6" r="3.8" fill="#0D0A0B" stroke="#8B7D81" stroke-width="2"/>
+  <polyline points="96.0,362.3 238.0,333.2 380.0,320.4" fill="none" stroke="#FB7185" stroke-width="2.1" stroke-linejoin="round"/>
+  <circle cx="96.0" cy="362.3" r="3.8" fill="#0D0A0B" stroke="#FB7185" stroke-width="2"/>
+  <circle cx="238.0" cy="333.2" r="3.8" fill="#0D0A0B" stroke="#FB7185" stroke-width="2"/>
+  <circle cx="380.0" cy="320.4" r="3.8" fill="#0D0A0B" stroke="#FB7185" stroke-width="2"/>
   <rect x="104.0" y="320.5" width="44.0" height="14" rx="3" fill="#0D0A0B" fill-opacity="0.92" stroke="#2C1F23" stroke-width="0.8"/>
   <text x="126.0" y="331.0" text-anchor="middle" class="m" font-size="10.2" font-weight="500" fill="#E2D6D8">915.9</text>
   <rect x="209.2" y="300.5" width="57.6" height="14" rx="3" fill="#0D0A0B" fill-opacity="0.92" stroke="#2C1F23" stroke-width="0.8"/>
@@ -102,8 +106,10 @@
   <text x="380.0" y="268.6" text-anchor="middle" class="m" font-size="10.2" font-weight="500" fill="#F97316">2,014.1</text>
   <rect x="642.0" y="168.9" width="44.0" height="14" rx="3" fill="#0D0A0B" fill-opacity="0.92" stroke="#2C1F23" stroke-width="0.8"/>
   <text x="664.0" y="179.4" text-anchor="middle" class="m" font-size="10.2" font-weight="600" fill="#F4EEEC">3,585</text>
+  <rect x="389.0" y="313.4" width="57.6" height="14.5" rx="3" fill="#0D0A0B" fill-opacity="0.94" stroke="#2C1F23" stroke-width="0.9"/>
+  <text x="394.0" y="323.9" text-anchor="start" class="m" font-size="10.4" font-weight="500" fill="#FB7185">1,330.4</text>
   <rect x="673.0" y="292.6" width="57.6" height="14.5" rx="3" fill="#0D0A0B" fill-opacity="0.94" stroke="#2C1F23" stroke-width="0.9"/>
-  <text x="678.0" y="303.1" text-anchor="start" class="m" font-size="10.4" font-weight="500" fill="#524448">1,697.4</text>
+  <text x="678.0" y="303.1" text-anchor="start" class="m" font-size="10.4" font-weight="500" fill="#8B7D81">1,697.4</text>
   <rect x="815.0" y="228.3" width="57.6" height="14.5" rx="3" fill="#0D0A0B" fill-opacity="0.94" stroke="#2C1F23" stroke-width="0.9"/>
   <text x="820.0" y="238.8" text-anchor="start" class="m" font-size="10.4" font-weight="500" fill="#A39195">2,829.8</text>
   <rect x="815.0" y="244.8" width="44.0" height="14.5" rx="3" fill="#0D0A0B" fill-opacity="0.94" stroke="#2C1F23" stroke-width="0.9"/>
@@ -129,6 +135,8 @@
   <text x="74" y="522" class="m" font-size="11" font-weight="400" fill="#C6B8BB">QEngine 2.4 B 1× 3090 + adaptive DFlash2 (262K)</text>
   <rect x="544" y="512" width="16" height="10" rx="2.5" fill="#524448"/>
   <text x="570" y="522" class="m" font-size="11" font-weight="400" fill="#C6B8BB">QEngine 2.2 B --replicas 3 (3× 3090, 4,441 OC)</text>
-  <line x1="48" y1="542" x2="66" y2="542" stroke="#524448" stroke-width="2.4" stroke-dasharray="5 3"/>
+  <line x1="48" y1="542" x2="66" y2="542" stroke="#8B7D81" stroke-width="2.4" stroke-dasharray="5 3"/>
   <text x="74" y="546" class="m" font-size="11" font-weight="400" fill="#C6B8BB">vLLM 0.34.0 PP2 W4A16 (2× 3090, 8K ctx, 24 slots)</text>
+  <rect x="544" y="536" width="16" height="10" rx="2.5" fill="#FB7185"/>
+  <text x="570" y="546" class="m" font-size="11" font-weight="400" fill="#C6B8BB">seppia v0.8.5 int8 (1× 3090, 262K · 1,330 @8)</text>
 </svg>
