@@ -4,12 +4,13 @@ Every engine I actually ran on this box, in the order it earned its place. Links
 
 | Engine | Upstream | Version used | Verified | License | Role here |
 |---|---|---|---|---|---|
-| seppia | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) | **`main` `d1d7b4f`** (live GPU 0) &amp; **`main` `9f594ce` (`v0.7.0`)** | 2026-12-17 | BUSL-1.1 | 1-GPU single-stream &amp; 512K–1M leader (**691.2 / 680.0 tok/s** on `d1d7b4f`; `957.6 @8` `int8` on `9f594ce`) |
-| QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | **2.4.0** (`b6e103c`, CUDA 13.5) &amp; 2.2.0 (`ad5e020`) | 2026-12-17 | see repo | 1–3 GPU &amp; multi-stream leader (**674.3** 1× `B`, **1,819 @32** 1×, **915.9** TP3 `B`, **4,729.0** @48 `--replicas 3` stock) |
+| seppia | [sfumato-ai/seppia](https://github.com/sfumato-ai/seppia) | **`v0.8.2` `ddf065c`** (live GPU 0), **`v0.8.5`**, **`v0.8.6-pre` `62c734ba`**, `d1d7b4f` | 2026-12-26 | BUSL-1.1 | 1-GPU leader (**691.2 / 680.0** `d1d7b4f`; **`1,330.4 @8`** `v0.8.5 int8`; **`1,255.2 @4`** &amp; `#605` fix `v0.8.6-pre seal2`; **155/164 HE in 41.1 s**) |
+| QEngine | [bpx03/QEngine](https://github.com/bpx03/QEngine) | **2.5.0**, **2.4.0** (`b6e103c`, CUDA 13.5) &amp; 2.2.0 (`ad5e020`) | 2026-12-20 | see repo | 1–3 GPU &amp; multi-stream leader (**680.7** 1× `2.5.0 B`, **1,819.0 @32** 1× `2.4.0 B`, **915.9** TP3 `B`, **4,729.0** @48 `--replicas 3` stock) |
+| qwen4_fast | local/custom single-slot engine | **v0.4.1** | 2026-12-21 | see repo | 1-GPU single-slot speed &amp; accuracy (**633.5** short, **466.8** B-tree `True`, **155/164 = 94.5 %** HE in `50.3 s`, 9/9 agent serial) |
 | Strata (fork) | [alesha-pro/Strata](https://github.com/alesha-pro/Strata) | commit **`ead3842d1a8f8020e54ddaa24da26d77bce071ca`** (2026-12-07), `sm_86` build | 2026-12-09 | MIT (fork of MIT) | uncensored GGUF 512K &amp; 3-card layer split (`829.5` @8) |
 | Strata (upstream) | [Niko1221/Strata](https://github.com/Niko1221/Strata) | 0.2.28 / Control 0.1.75.1 | 2026-12-08 | MIT | base of the fork above |
+| llamAmpere | [JakeATX/llamAmpere](https://github.com/JakeATX/llamAmpere) | **v0.9.1.2** &amp; **v0.9.0.5** (`cuda12`, `sm_86`) | 2026-12-20 | MIT | Ampere-tuned `llama.cpp` fork (**375.5** short / **360.8** B-tree `True` / `3,319` prefill &amp; `208.2` dec @104K with `DFlash2` + `SJ-KVaRN 4/4`) |
 | llama.cpp | [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | **b13413** (`DFlash2` 131K) &amp; **b13004** (`MTP n=4` 262K) | 2026-12-17 | MIT | fallback and reference (`203.0` `DFlash2` / `213.0` `MTP n=4`) |
-| llamAmpere | [JakeATX/llamAmpere](https://github.com/JakeATX/llamAmpere) | **v0.9.0.5** (`cuda12`, `sm_86`) | 2026-12-17 | MIT | Ampere-tuned `llama.cpp` fork (`369.0` short / `351.5` B-tree with `DFlash2` + `SJ-KVaRN 4/4`) |
 | Maya | [mw00/project-maya](https://github.com/mw00/project-maya) | **v1.2.8** (`maya-qwen4moe`), HEAD `78a5659` | 2026-12-09 | repo licenses, see `LICENSES.md` | tested, not adopted (`155 tok/s`) |
 | vLLM | [vllm-project/vllm](https://github.com/vllm-project/vllm) | **0.34.0**, torch 2.14.0+cu130 | 2026-12-09 | Apache-2.0 | 2-card W4A16 PP2 reference (`1,697.4` @24, 8K ctx) |
 
@@ -33,7 +34,23 @@ Bare-metal C++20/CUDA engine, single binary, sm_86 build. Its edge is the block 
 
 Measured on `main` `d1d7b4f` (CUDA 13.5, `l2_hints: true`): **691.2** short code (`int8` 262K, stock `UD-IQ4_XS`), **680.0** short code and **481.7** B-tree (`seal2` 512K, stock `UD-IQ4_XS`), **297.2** greedy narrative (`244.0` @`temp=0.6`). Earlier `v0.6.3` / `v0.6.4` runs: **565 / 507.6** on `Unbound IQ4_XS`, **541.2** B-tree on stock `int8` 262K, prefill **7 688** at 100K (`int8`), real-text decode **246** at 132K and **231** at 484K (`seal2`), **136** at 974K (1M `seal2`, 2/2 needles), prefix-cache TTFT **0.00 s** on a repeated 5 098-token prompt.
 
-Known limits on this box: on `d1d7b4f`, **1M on `int8` KV** crashes during generation (`qsa_indexer.cu:1409`, recovered via `nvidia-smi -r`; use `seal2` for 1M) and `seppia` has **no batch slots**. Testing `main` `9f594ce` (`v0.7.0`, Dec 17) adds `--max-batch` (`957.6 tok/s @8` on `int8` 262K with `slots=2`, and cleanly rejects `int8` 1M at startup), but drops 1-stream short code (`534.6` `int8`, `474.1` avg `seal2`) and hits `cudaErrorIllegalAddress` on `seal2` 512K at `@4` (`slots=12`, `verify_rows=48`). Live GPU 0 remains on `d1d7b4f`.
+Known limits and release timeline on this box:
+- **`d1d7b4f` (Dec 12, `cu135`):** peak 1-stream short code (`691.2 int8` / `680.0 seal2`), 1 slot only; `int8` 1M crashed in `qsa_indexer.cu:1409` (use `seal2` for 1M).
+- **`v0.7.0` (`9f594ce`, Dec 17):** added continuous batching (`957.6 @8 int8`) and clean `int8` 1M rejection, but hit `cudaErrorIllegalAddress` on `seal2 512K @4`.
+- **`v0.8.2` (`ddf065c`, `cu134`, live GPU 0):** `Tree-DFlash2 int8 + Suffix`, PR `#507` SealKV self-eviction fix, `40/40` layers resident (`22.02 GiB`), **`10,407` `int8` / `9,622` `seal2` tok/s** prefill at `104K` (`288.1` / `263.1` dec), `791.9 @8` on `seal2`, `151/164` HE (`low`), `9/9` agent serial.
+- **`v0.8.5` (`cu134`, Dec 25):** jumped to **`1,330.4 @8`** on `int8 262K` (beating 1-card `QEngine 2.5.0 B @8`), **`155/164` (`94.5 %`) HE in `41.1 s`** (`800.4` agg wall), and `631.8` off / `681.1` low on `seal2 512K`, but introduced a **9.4× SealKV prefill regression** (`102.6 s` / `1,017 tok/s` at `104K` across `seal2`/`seal3`/`seal4`/`seal42`; tracked in [sfumato-ai/seppia#605](https://github.com/sfumato-ai/seppia/issues/605)).
+- **`v0.8.6-pre` (`main 62c734ba`, `cu135`, Dec 26, `129/129` CPU tests PASS):** **fixes `#605`** across all four SealKV formats (**`13.6 s` / `7,665 tok/s`** at `104K` `seal2`, **7.5× faster**; `34.1 s` / `6,295 tok/s` at `214K` in `1M` `seal2`, **7.7× faster**) and lifts `seal2 512K` batch to **`1,255.2 @4` / `1,206.2 @8`** (`428.4` B-tree `True`, `8/9` `agent_p4` in `30.9 s`). Also validated `#638` (`fp8` 83.9K `8.57–10.96 s`) and documented `#639` (`--gpu-plan` pinning `16.25 GiB` of experts to host once `kv_res >= 2,680 MiB`). Live GPU 0 stays on `v0.8.2` (`ddf065c`) pending the tagged `v0.8.6` release.
+
+---
+
+## qwen4_fast (`v0.4.1`)
+
+Standalone single-slot CUDA engine tested on Dec 21 (`results/new-engines-dec21/`) with stock `UD-IQ4_XS` on 1× RTX 3090:
+- **Short code:** **`633.5 tok/s`** (`off`), `455.6` (`low`).
+- **Long code (`btree`):** **`466.8 tok/s`** (`10,405` tok, **`compiles=True`**).
+- **Public HumanEval (`164` tasks, `off`):** **`155 / 164` (`94.5 %`)** in **`50.3 s`** (`666.5` wall / `981.8` dec).
+- **Agent serial (`low`):** **`9 / 9`** in `53.7 s` (`301.8 tok/s`); `club_probe`: `308.3 / 505.2` wall (`T=0.6`), `299.5 / 510.7` (`T=0`).
+- **Real depth (`104K`):** `5,096 tok/s` prefill / `280.8 tok/s` decode; **batch `@1/@4/@8`**: `564.9 / 563.8 / 564.2` (strictly 1-slot serial).
 
 ---
 
@@ -129,7 +146,7 @@ Measured on 2026-12-09 with the 42.58 GiB W4A16 checkpoint, vLLM 0.34.0, torch 2
 
 What this means in practice:
 
-- **vLLM is 2.5× slower than seppia per stream** (226.5 vs 565) and **2× faster in aggregate** (1,697 vs 829.5) — but the aggregate comparison is not fair either: seppia has no batch slots at all, and vLLM's 1,697 comes from 24 slots at an 8K window, not a 256K working history.
+- **vLLM is 2.5–3× slower than `seppia` per stream** (`226.5` vs `614–691`) and relies on 24 slots at an 8K window for its `1,697 tok/s` aggregate, whereas `QEngine 2.4.0 --replicas 3` reaches `4,729.0 tok/s @48` at full 262K context, and modern single-card `seppia v0.8.5` already reaches `1,330.4 tok/s @8` on 1 GPU (`int8` 262K).
 - **TP1 cannot run here**: 23.08 GiB of weights on a 23.56 GiB card leaves no room for KV ([log](../logs/engines/vllm-tp1-oom.log)).
 - **1M does not fit**: KV capacity at 262,144 is 487,709 tokens, four times short. The published 1M recipe from the upstream table cannot be reproduced on 24 GiB cards without FP8 KV and a shorter window than advertised.
 - **`--chat-template` is mandatory**: the checkpoint ships no template, and transformers ≥4.44 refuses to guess (`400: default chat template is no longer allowed`). A copy with `{% generation %}` stripped lives in [`scripts/`](../scripts) notes and in `docs/setup.md`.
@@ -140,22 +157,25 @@ Aggregate ceiling is around **1,700 tok/s**; at 48 slots it does not grow (1,687
 
 ---
 
-## QEngine 2.4.0 / 2.2.0 (single-GPU, tensor parallel, mixed 2+1, and 3-replica fleet)
+## QEngine 2.5.0 / 2.4.0 / 2.2.0 (single-GPU, tensor parallel, mixed 2+1, and 3-replica fleet)
 
-**Link:** https://github.com/bpx03/QEngine · **builds:** **2.4.0** (`b6e103c`, CUDA 13.5, adaptive DFlash2 `0..7`, FP16 DeltaNet state, 32 slots on 1–2 GPUs) and 2.2.0 (`ad5e020`), checkpoints `A-KF` &amp; `B` + `RadixArk/Qwen4-35B-A3B-Dflash2`.
+**Link:** https://github.com/bpx03/QEngine · **builds:** **2.5.0** (Dec 20 refresh), **2.4.0** (`b6e103c`, CUDA 13.5, adaptive DFlash2 `0..7`, FP16 DeltaNet state, 32 slots on 1–2 GPUs) and 2.2.0 (`ad5e020`), checkpoints `A-KF` &amp; `B` + `RadixArk/Qwen4-35B-A3B-Dflash2`.
 
-**QEngine 2.4.0 (`b6e103c`, stock clocks, BAR1 P2P OK):**
+**QEngine 2.5.0 &amp; 2.4.0 (stock clocks, BAR1 P2P OK except Dec 20 TP2 host-staged row):**
 
-| Layout (262K ctx) | Checkpoint | Short code | B-tree / `club` code (`0.6`) | `@8` | `@16` | `@32` | `@48` / `@64` |
+| Layout (262K ctx) | Build / Checkpoint | Short code | B-tree / `club` code (`0.6`) | `@8` | `@16` | `@32` | `@48` / `@64` |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1× 3090 (`--devices 0`) | `A-KF` | 571.1 | `479.3 / 487.7` (`club`) | 1,029.5 | 1,390.2 | **1,685.1** | — |
-| **1× 3090 (`--devices 0`)** | **`B`** | **674.3** (691.5 peak) | — | **1,186.5** | **1,550.5** | **1,819.0** | — |
-| TP2 (`0,1`, BAR1 P2P) | `A-KF` | **830.8** | `654.1 / 669.8` (`club`) | 1,770.1 | 2,486.9 | 2,775.4 | — |
-| **TP2 (`0,1`, BAR1 P2P)** | **`B`** | **833.2** (861.0 peak) | **758.1** (`compiles=False`) | **1,840.1** | **2,496.4** | **2,829.8** | — |
-| `--replicas mixed` (`2+1`) | `B` | **845.1** | — | **2,014.1** | **2,781.4** | 2,953.4 | 3,183.1 (@48) |
-| TP3 (`0,1,2`, `--replicas 0`) | `A-KF` | 769.6 | `698.0 / 715.0` (`club`) | 1,908.8 | **2,738.4** | 2,694.5 | — |
-| **TP3 (`0,1,2`, `--replicas 0`)** | **`B`** | **915.9** (953.2 peak) | — | 1,743.2 | **2,731.7** | **2,818.0** | — |
-| **`--replicas 3` (`0,1,2`)** | **`B`** | **677.2** | — | 1,791.6 | 2,666.0 | **3,859.1** | **4,729.0** (@48) · **4,040.6** (@64) |
+| 1× 3090 (`--devices 1`) | `2.5.0 A-KF` | **576.9** (586.6 peak) | `9,315` prefill / `270.6` dec @104K | **1,036.7** | — | — | — |
+| **1× 3090 (`--devices 1`)** | **`2.5.0 B`** | **680.7** (697.1 peak) | 613.0 (`False`) · `8,337 / 259.6` @104K | **1,198.2** | — | **1,655.5** | — |
+| TP2 (`1,2`, host fallback) | `2.5.0 B` | 676.9 (709.2 peak) | **562.4** (`True`) | 1,399.8 | 1,849.4 | 2,065.5 | — |
+| 1× 3090 (`--devices 0`) | `2.4.0 A-KF` | 571.1 | `479.3 / 487.7` (`club`) | 1,029.5 | 1,390.2 | **1,685.1** | — |
+| **1× 3090 (`--devices 0`)** | **`2.4.0 B`** | **674.3** (691.5 peak) | — | **1,186.5** | **1,550.5** | **1,819.0** | — |
+| TP2 (`0,1`, BAR1 P2P) | `2.4.0 A-KF` | **830.8** | `654.1 / 669.8` (`club`) | 1,770.1 | 2,486.9 | 2,775.4 | — |
+| **TP2 (`0,1`, BAR1 P2P)** | **`2.4.0 B`** | **833.2** (861.0 peak) | **758.1** (`compiles=False`) | **1,840.1** | **2,496.4** | **2,829.8** | — |
+| `--replicas mixed` (`2+1`) | `2.4.0 B` | **845.1** | — | **2,014.1** | **2,781.4** | 2,953.4 | 3,183.1 (@48) |
+| TP3 (`0,1,2`, `--replicas 0`) | `2.4.0 A-KF` | 769.6 | `698.0 / 715.0` (`club`) · **151/164 HE** | 1,908.8 | **2,738.4** | 2,694.5 | — |
+| **TP3 (`0,1,2`, `--replicas 0`)** | **`2.4.0 B`** | **915.9** (953.2 peak) | **726.2** (`True`) · **149/164 HE** | 1,743.2 | **2,731.7** | **2,818.0** | — |
+| **`--replicas 3` (`0,1,2`)** | **`2.4.0 B`** | **677.2** | — | 1,791.6 | 2,666.0 | **3,859.1** | **4,729.0** (@48) · **4,040.6** (@64) |
 
 Earlier **QEngine 2.2.0 (`ad5e020`)** baseline:
 
@@ -185,5 +205,5 @@ Unlike our initial Dec 10 run (which omitted `<model_dir>/dflash2` and fell back
 | kaiLLM | [the-kaitchup/kaiLLM](https://github.com/the-kaitchup/kaiLLM) | W8A8 prefill kernels, `--dspark`, prefix caching claims (5.5–27× TTFT) |
 | NInfer-3090 | [ashalliants/ninfer-3090](https://github.com/ashalliants/ninfer-3090) | INT8 mixers, register gate/up kernels, MTP + DFlash2 |
 | NInfer (16 GB) | [Ryan-gsq/ninfer-…](https://github.com/Ryan-gsq/ninfer-16g-5070ti-5080-5090-qwen3.8-27b-gsq-rco) | upstream is 5070 Ti / 5080 / 5090 only |
-| HyperQwen | [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) | skipped separate 43 GB NVFP4 Docker image (~11 min kernel compile for `≤8K` slots); superseded at 262K by `QEngine B --replicas 3` (**4,037.5–4,441.0 tok/s** @48) |
+| HyperQwen | [syv-ai/HyperQwen](https://github.com/syv-ai/HyperQwen) | skipped separate 43 GB NVFP4 Docker image (~11 min kernel compile for `≤8K` slots); superseded at 262K by `QEngine 2.4.0 B --replicas 3` (**4,729.0 tok/s** @48 stock) |
 | Mooncake | [kvcache-ai/Mooncake](https://github.com/kvcache-ai/Mooncake) | KV pool / disaggregated serving, conceptual only |

@@ -57,10 +57,11 @@ The trade is behavioural, not numerical: `Unbound` was picked for its **0/10 ref
 
 ---
 
-## The config (current GPU 0 default)
+## The config (GPU 0 history and current `v0.8.2` default)
 
 ```bash
-# Live path on hardpro-llm (managed by hardpro-seppia-brain.service):
+# Baseline Dec 12 d1d7b4f launch (680.0 tok/s short code, 19.6 GiB idle VRAM);
+# live GPU 0 service now runs seppia v0.8.2 (ddf065c, CUDA 13.4, Tree-DFlash2 int8 + Suffix, 40/40 resident, 22.02 GiB):
 /srv/models/seppia134/bin/seppia serve \
   /srv/models/weights/coding/Qwen4-35B-A3B-UD-IQ4_XS/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf \
   --drafter dflash2 --drafter-path /srv/models/weights/coding/dflash2-radix \
@@ -68,7 +69,7 @@ The trade is behavioural, not numerical: `Unbound` was picked for its **0/10 ref
   --model-id qwen4-35b-a3b --device 0 --host 0.0.0.0 --port 8003
 ```
 
-*(Historical note: `/srv/models/seppia134/bin/seppia` is the initial `cu134` folder name, rebuilt in place on Dec 12 from `seppia main` `d1d7b4f` with CUDA `13.5` `l2_hints: true`; `seppia doctor --json` still prints `version: "0.6.4"`. No `--profile`, `--draft-tokens`, or `--min-confidence` — the defaults win. Earlier Dec 10 `v0.6.4 cu134` baseline values below are kept alongside Dec 12 `d1d7b4f` numbers.)*
+*(Release timeline on this host: Dec 12 `main d1d7b4f` reached `680.0` short / `481.7` B-tree on `seal2 512K` with 1 slot; Dec 22 Stage 33 moved live GPU 0 to **`v0.8.2` (`ddf065c`, CUDA 13.4, `Tree-DFlash2 int8 + Suffix`)** for PR `#507` SealKV self-eviction safety and `9,622 tok/s` `seal2` / `10,407` `int8` prefill at `104K` (`22.02 GiB` VRAM, 40/40 resident); Dec 25 Stage 34 tested `v0.8.5` (`1,330.4 @8 int8`, `155/164 HE` in `41.1 s`) and caught the 9.4× SealKV prefill regression [`#605`](https://github.com/sfumato-ai/seppia/issues/605); Dec 26 Stage 35 validated **`v0.8.6-pre` (`62c734ba`, `cu135`)**, confirming the `#605` fix at **`7,665 tok/s` (`13.6 s`)** on `104K` `seal2` and **`1,255.2 @4` / `1,206.2 @8`** batching while flagging `#639` `--gpu-plan` pinning. Live GPU 0 remains on `v0.8.2` pending the tagged `v0.8.6` release.)*
 
 | 512K profile, measured (`v0.6.4 cu134` → `main d1d7b4f`) | Value |
 | :--- | ---: |
@@ -93,7 +94,7 @@ The trade is behavioural, not numerical: `Unbound` was picked for its **0/10 ref
 | Reversible GDDR6X `+1000 MHz` OC | **Measured (12 Dec 2026).** Setting NVML `+2000` (`10,501 MHz` P2/compute, vs `9,501 MHz` stock, reset to `0` after exit) lifts `int8` 262K from `691.2 →` **`716.2 tok/s`** (`720.1` peak, +3.6 %, `64 °C`, `348 W`) and `seal2` 512K from `680.0 →` **`702.1 tok/s`** (+3.3 % short) / `481.7 →` **`497.0 tok/s`** (B-tree, `72 °C`, `346 W`) ([log](../benchmarks/raw/logs/gddr6x_oc_seppia_results.txt)) |
 | Public HumanEval (`164` tasks) | **Measured (12 Dec 2026).** `seppia` `main` `seal2` 512K (`UD-IQ4_XS` + `DFlash2`, stock clocks) passes **`153 / 164` (`93.3 %`)** at `791.3 tok/s` mean decode (`64.5 ms` avg TTFT, `56.9 s` total wall) ([log](../benchmarks/raw/logs/humaneval_seppia_seal2.txt)) |
 | Cold-start discount | the first short-code run of every boot reads ~1.5 % low (631.8 vs 640+). Steady-state numbers above exclude it |
-| Production switch | **Done (10–12 Dec 2026).** GPU0 `:8003` now runs `seppia` `main` (`d1d7b4f`, CUDA 13.5 `l2_hints: true`) on stock `UD-IQ4_XS` + `seal2` 512K (`680.0 tok/s` short code, `20,073 MiB = 19.6 GiB` VRAM) |
+| Production switch | **Updated through Stage 35 (26 Dec 2026).** GPU0 `:8003` moved from `d1d7b4f` (Dec 12) to **`seppia v0.8.2` (`ddf065c`, CUDA 13.4, `Tree-DFlash2 int8 + Suffix`, `seal2` 512K, `22.02 GiB`, 40/40 resident)** in Stage 33 (`9,622 tok/s` prefill @104K). `v0.8.5` was held back due to `#605` (9.4× SealKV prefill slowdown); `v0.8.6-pre` (`62c734ba`) confirmed the `#605` fix (`7,665` @104K, `1,255.2 @4`) and awaits tagged `v0.8.6` + `#639` review before upgrading live GPU 0 |
 
 Artifacts: [`benchmarks/raw/logs/seppia_sweep_512k.txt`](../benchmarks/raw/logs/seppia_sweep_512k.txt), [`seppia_ideal_cu134.txt`](../benchmarks/raw/logs/seppia_ideal_cu134.txt), [`seppia_ideal_cu128.txt`](../benchmarks/raw/logs/seppia_ideal_cu128.txt).
 

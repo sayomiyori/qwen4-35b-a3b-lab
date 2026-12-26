@@ -282,7 +282,7 @@ def chart_depth(spec: dict) -> None:
             "Dual-panel chart of prefill tok/s and decode tok/s from 32K to 974K (1M window) on one RTX 3090",
         ),
         f'  <rect x="40" y="0" width="160" height="2" fill="{ACCENT}"/>',
-        f'  <text x="40" y="42" class="s" font-size="20" font-weight="600" fill="{TEXT}">Long-context depth on one RTX 3090 (32K → 1M window)</text>',
+        f'  <text x="40" y="42" class="s" font-size="20" font-weight="600" fill="{TEXT}">Long-context depth on one RTX 3090 (32K–1M window)</text>',
         f'  <text x="40" y="64" class="m" font-size="11.5" fill="{MUTED}">seppia · stock UD-IQ4_XS + DFlash2 · seal2 KV · hollow ring = real technical text, solid dot = synthetic needle (2/2)</text>',
         # Panel 1 header
         f'  <text x="{x0}" y="98" class="m" font-size="11.5" font-weight="600" fill="{SUB}">Cold prefill throughput (tok/s)</text>',
@@ -363,7 +363,9 @@ def chart_scaling(spec: dict) -> None:
     streams: list[int] = sc["streams"]
     series: list[dict] = sc["series"]
 
-    W, H = 1060, 560
+    W = 1060
+    legend_rows = (len(series) + 1) // 2
+    H = max(560, 474 + legend_rows * 24 + 14)
     x0, x1, y0, y1 = 96, 948, 112, 396
     max_val = max(v for s in series for v in s["values"] if v is not None)
     amax = float(math.ceil((max_val + 250) / 500.0) * 500)
@@ -372,7 +374,7 @@ def chart_scaling(spec: dict) -> None:
     px = lambda i: x0 + (x1 - x0) * (i / (len(streams) - 1))
     py = lambda v: y1 - (y1 - y0) * (v / amax)
 
-    palette = [ACCENT, "#F97316", "#E2D6D8", "#A39195", "#756367", "#524448", "#8B7D81", "#FB7185"]
+    palette = [ACCENT, "#F97316", "#E2D6D8", "#A39195", "#756367", "#524448", "#8B7D81", "#FB7185", "#38BDF8"]
 
     out = [
         svg_head(

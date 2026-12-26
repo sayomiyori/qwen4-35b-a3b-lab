@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="560" viewBox="0 0 1060 560" role="img" aria-label="Aggregate decode tokens per second across concurrent agent streams on 1x, 2x and 3x RTX 3090">
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="608" viewBox="0 0 1060 608" role="img" aria-label="Aggregate decode tokens per second across concurrent agent streams on 1x, 2x and 3x RTX 3090">
   <title>Multi-GPU aggregate throughput vs concurrent streams</title>
   <desc>Aggregate decode tokens per second across concurrent agent streams on 1x, 2x and 3x RTX 3090</desc>
   <style>
     .s { font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
     .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
   </style>
-  <rect width="1060" height="560" rx="8" fill="#0D0A0B"/>
-  <rect x="0.5" y="0.5" width="1059" height="559" rx="7.5" fill="none" stroke="#2C1F23" stroke-width="1"/>
+  <rect width="1060" height="608" rx="8" fill="#0D0A0B"/>
+  <rect x="0.5" y="0.5" width="1059" height="607" rx="7.5" fill="none" stroke="#2C1F23" stroke-width="1"/>
   <rect x="40" y="0" width="160" height="2" fill="#DC2626"/>
   <text x="40" y="42" class="s" font-size="20" font-weight="600" fill="#F4EEEC">Multi-GPU aggregate throughput vs parallel streams</text>
   <text x="40" y="64" class="m" font-size="11.5" fill="#8E7D81">total decode tok/s across active streams · PCIe 4.0 ×16 (no NVLink; BAR1 P2P 26.4 GB/s) · solid = 262K ctx, dashed = 8K–32K ctx</text>
@@ -98,6 +98,10 @@
   <circle cx="96.0" cy="362.3" r="3.8" fill="#0D0A0B" stroke="#FB7185" stroke-width="2"/>
   <circle cx="238.0" cy="333.2" r="3.8" fill="#0D0A0B" stroke="#FB7185" stroke-width="2"/>
   <circle cx="380.0" cy="320.4" r="3.8" fill="#0D0A0B" stroke="#FB7185" stroke-width="2"/>
+  <polyline points="96.0,362.3 238.0,324.7 380.0,327.5" fill="none" stroke="#38BDF8" stroke-width="2.1" stroke-linejoin="round"/>
+  <circle cx="96.0" cy="362.3" r="3.8" fill="#0D0A0B" stroke="#38BDF8" stroke-width="2"/>
+  <circle cx="238.0" cy="324.7" r="3.8" fill="#0D0A0B" stroke="#38BDF8" stroke-width="2"/>
+  <circle cx="380.0" cy="327.5" r="3.8" fill="#0D0A0B" stroke="#38BDF8" stroke-width="2"/>
   <rect x="104.0" y="320.5" width="44.0" height="14" rx="3" fill="#0D0A0B" fill-opacity="0.92" stroke="#2C1F23" stroke-width="0.8"/>
   <text x="126.0" y="331.0" text-anchor="middle" class="m" font-size="10.2" font-weight="500" fill="#E2D6D8">915.9</text>
   <rect x="209.2" y="300.5" width="57.6" height="14" rx="3" fill="#0D0A0B" fill-opacity="0.92" stroke="#2C1F23" stroke-width="0.8"/>
@@ -108,6 +112,8 @@
   <text x="664.0" y="179.4" text-anchor="middle" class="m" font-size="10.2" font-weight="600" fill="#F4EEEC">3,585</text>
   <rect x="389.0" y="313.4" width="57.6" height="14.5" rx="3" fill="#0D0A0B" fill-opacity="0.94" stroke="#2C1F23" stroke-width="0.9"/>
   <text x="394.0" y="323.9" text-anchor="start" class="m" font-size="10.4" font-weight="500" fill="#FB7185">1,330.4</text>
+  <rect x="389.0" y="329.9" width="57.6" height="14.5" rx="3" fill="#0D0A0B" fill-opacity="0.94" stroke="#2C1F23" stroke-width="0.9"/>
+  <text x="394.0" y="340.4" text-anchor="start" class="m" font-size="10.4" font-weight="500" fill="#38BDF8">1,206.2</text>
   <rect x="673.0" y="292.6" width="57.6" height="14.5" rx="3" fill="#0D0A0B" fill-opacity="0.94" stroke="#2C1F23" stroke-width="0.9"/>
   <text x="678.0" y="303.1" text-anchor="start" class="m" font-size="10.4" font-weight="500" fill="#8B7D81">1,697.4</text>
   <rect x="815.0" y="228.3" width="57.6" height="14.5" rx="3" fill="#0D0A0B" fill-opacity="0.94" stroke="#2C1F23" stroke-width="0.9"/>
@@ -139,4 +145,6 @@
   <text x="74" y="546" class="m" font-size="11" font-weight="400" fill="#C6B8BB">vLLM 0.34.0 PP2 W4A16 (2× 3090, 8K ctx, 24 slots)</text>
   <rect x="544" y="536" width="16" height="10" rx="2.5" fill="#FB7185"/>
   <text x="570" y="546" class="m" font-size="11" font-weight="400" fill="#C6B8BB">seppia v0.8.5 int8 (1× 3090, 262K · 1,330 @8)</text>
+  <rect x="48" y="560" width="16" height="10" rx="2.5" fill="#38BDF8"/>
+  <text x="74" y="570" class="m" font-size="11" font-weight="400" fill="#C6B8BB">seppia v0.8.6-pre seal2 (1× 3090, 512K · 1,255 @4 / 1,206 @8)</text>
 </svg>

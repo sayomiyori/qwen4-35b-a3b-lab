@@ -21,7 +21,7 @@ Nothing here is a turnkey install. The repo carries the commands, the launchers,
 | :--- | :--- |
 | GGUF weights (19.3 GiB `IQ4_XS`, 19.0 GiB `UD-IQ4_XS`, 14.8 GiB `IQ3_XXS`) | license and size; links in [`weights.md`](weights.md) |
 | `DFlash2` drafter pack (213 MiB `q4_0-sel4` or 754 MB Radix) | separate download from the weights |
-| Engine binaries: `seppia` `main` (`d1d7b4f`, CUDA 13.5), `QEngine` 2.2.0 (`ad5e020`), `Strata` `ead3842`, `llama.cpp` `b13004`, `Maya` v1.2.8 | each is its own build with its own `sm_86` flags; versions and dates in [`engines.md`](engines.md) |
+| Engine binaries: `seppia` `v0.8.2` (`ddf065c` live) / `v0.8.5` / `v0.8.6-pre`, `QEngine` 2.5.0 / 2.4.0 / 2.2.0, `qwen4_fast` v0.4.1, `llamAmpere` v0.9.1.2, `Strata` `ead3842`, `llama.cpp` `b13413` / `b13004`, `Maya` v1.2.8 | each is its own build with its own `sm_86` flags; versions and dates in [`engines.md`](engines.md) |
 | Strata "pack" built from your GGUF (`strata_pack.py`, GSQ-RCO `Q2_0` experts only) | derived data, ~15 GiB; build steps below |
 | `tokenizer.json` + a chat template with `{% generation %}` stripped | the pack's tokenizer is llama.cpp format and is rejected by `tokenizers`; see the traps table |
 | Linux + CUDA 12.8+, driver 580.178.04 or newer, 24 GiB per card | macOS/Windows were not tested |
@@ -34,10 +34,10 @@ If a command in this file names a path under `/srv/models/...`, that is the auth
 
 | Port | Engine | Weights | Cards | Context |
 |---:|---|---|---|---:|
-| 8003 | seppia (`main` `d1d7b4f`, cu135; path `/srv/models/seppia134`) | stock `UD-IQ4_XS` + DFlash2 | 0 | 524 288 |
+| 8003 | seppia (`v0.8.2` `ddf065c`, CUDA 13.4, `Tree-DFlash2 int8 + Suffix`, `40/40` VRAM, `22.02 GiB`) | stock `UD-IQ4_XS` + `Tree-DFlash2` | 0 | 524 288 (`seal2`) |
 | 8095 | Strata | Unbound v1.1 IQ3_XXS | 2 (512K) / 0,1,2 (batch) | 524 288 or 262 144 |
 
-Day-to-day state is both servers up: seppia on GPU 0, Strata 512K on GPU 2, GPU 1 free.
+Day-to-day state is both servers up: `seppia v0.8.2` (`ddf065c`) on GPU 0 (kept on `v0.8.2` while `v0.8.6` finalizes `#605` / `#639`), Strata 512K on GPU 2, GPU 1 free for isolated benchmarks.
 
 ---
 
@@ -83,7 +83,7 @@ The config carries the engine arguments; `unbound-v1.json` is the 262K variant.
 BATCH=8 CTX=262144 bash /srv/models/strata-build/start-3gpu-batch.sh
 ```
 
-That launcher stops everything on 8003 and 8095, rewrites `--batch` and `--max-context` in `configs/unbound-3gpu-mtp.json`, and starts the engine with `CUDA_VISIBLE_DEVICES=0,1,2`. Measured with it: **829.5 tok/s over 8 streams**, **559.5 over 4**. On the same three cards, `QEngine 2.2.0 + DFlash2` beats layer split across every regime: **734.6 solo / 1,889.7 @8 / 2,610.3 @16** (`A-KF`) and **714.4 solo / 1,933.5 @8 / 2,704.3 @16** (`B`) with BAR1 P2P (`TP3`), or **4,037.5 tok/s @48** (`--replicas 3` `B`).
+That launcher stops everything on 8003 and 8095, rewrites `--batch` and `--max-context` in `configs/unbound-3gpu-mtp.json`, and starts the engine with `CUDA_VISIBLE_DEVICES=0,1,2`. Measured with it: **829.5 tok/s over 8 streams**, **559.5 over 4**. On the same three cards, `QEngine 2.4.0` beats layer split across every regime: **915.9 solo / 2,731.7 @16 / 2,818.0 @32** (`B`) and **769.6 solo / 1,908.8 @8 / 2,738.4 @16** (`A-KF`) with BAR1 P2P (`TP3`), **2,014.1 @8 / 2,781.4 @16** (`mixed 2+1`), or **4,729.0 tok/s @48** (`--replicas 3` `B`).
 
 Rules that are easy to get wrong:
 
@@ -209,18 +209,18 @@ Unresolved; IQ4_XS packs are not usable yet.
 
 ---
 
-## QEngine 2.2.0 + DFlash2 (`TP2`, `TP3`, and `--replicas 3`)
+## QEngine 2.4.0 / 2.5.0 + adaptive `DFlash2` (`TP2`, `TP3`, `mixed 2+1`, and `--replicas 3`)
 
-`QEngine` (`bpx03/QEngine`, v2.2.0 `ad5e020`, built against CUDA 13.5) supports `RadixArk/Qwen4-35B-A3B-Dflash2` natively on Qwen4-35B-A3B (`src/flash/flash_dfl.cuh`) across single-GPU, tensor-parallel (`TP2`, `TP3`), and replica-parallel (`--replicas 3`) modes. Point `FLASH_DFLASH_MODEL` at `model.safetensors` (or symlink `<model_dir>/dflash2`) and verify the startup log prints `[flash] DFlash2 drafter: 0.27 GB per card` rather than `MTP drafts`:
+`QEngine` (`bpx03/QEngine`, v2.4.0 `b6e103c` / v2.5.0, built against CUDA 13.5) supports `RadixArk/Qwen4-35B-A3B-Dflash2` natively on Qwen4-35B-A3B (`src/flash/flash_dfl.cuh`) across single-GPU, tensor-parallel (`TP2`, `TP3`), hybrid (`--replicas mixed`), and replica-parallel (`--replicas 3`) modes. Point `FLASH_DFLASH_MODEL` at `model.safetensors` (or symlink `<model_dir>/dflash2`) and verify the startup log prints `[flash] DFlash2 drafter: 0.27 GB per card` rather than `MTP drafts`:
 
 ```bash
-# TP2 on GPUs 0,1 (262K ctx, DFlash2 enabled)
+# TP2 on GPUs 0,1 (262K ctx, adaptive DFlash2: 833.2 short / 2,829.8 @32 on B)
 bash scripts/qe_tp2.sh
 
-# TP3 on GPUs 0,1,2 (FLASH_PAR=tp, 262K ctx, 3.07M KV token pool, DFlash2 enabled)
+# TP3 on GPUs 0,1,2 (FLASH_PAR=tp, 262K ctx, 3.07M KV token pool: 915.9 short / 2,818.0 @32 on B)
 bash scripts/qe_tp3.sh
 
-# 3 independent 262K replicas sharing one 20.8 GB pinned host n-gram table (3,425.6 A-KF @32; 4,037.5 B @48 stock / 4,441.0 OC)
+# 3 independent 262K replicas sharing one 20.8 GB pinned host n-gram table (4,729.0 B @48 stock / 4,040.6 @64)
 bash scripts/qe_replicas3.sh
 
 # Switch any multi-GPU launcher to Checkpoint B (INT4-DenseINT4) via QE_MODEL override:
@@ -229,9 +229,9 @@ QE_MODEL=/srv/models/qengine-build/models/Qwen4-35B-A3B-INT4-DenseINT4-QEngine b
 
 ### Permanent bare-metal PCIe BAR1 P2P on 3× RTX 3090 (no NVLink)
 
-Stock NVIDIA drivers disable GPU-to-GPU PCIe peer access on consumer RTX 3090 cards (`nvidia-smi topo -p2p` → `CNS`). On a bare-metal Linux host with 32 GiB Resizable BAR enabled in BIOS (and BMC VGA owning `boot_vga=1`), full 3-way BAR1 P2P (`OK` across all 6 directions `0↔1`, `0↔2`, `1↔2`) stays active across kernel/driver updates with four persistent pieces (plus [`scripts/nvidia-p2p-rebuild.sh`](../scripts/nvidia-p2p-rebuild.sh) for future major driver upgrades):
+Stock NVIDIA drivers disable GPU-to-GPU PCIe peer access on consumer RTX 3090 cards (`nvidia-smi topo -p2p` reports `CNS`). On a bare-metal Linux host with **3× 32 GiB Resizable BAR** enabled (BIOS + `Cinderella-Man/geforce-bar1-resize` on GPU 1, BMC VGA owning `boot_vga=1`), full 3-way BAR1 P2P (`OK` across all 6 directions, `26.30–26.40 GB/s` uni / `51.96–52.14 GB/s` bi / `1.03–1.06 us`) stays active across kernel/driver updates with four persistent pieces (plus [`scripts/nvidia-p2p-rebuild.sh`](../scripts/nvidia-p2p-rebuild.sh) for future major driver upgrades):
 
-1. **BAR1 hardware unlock (`gpu-unlock` DKMS)** with `gpu_unlock.targets=all iommu=pt` in `/etc/default/grub` and `softdep nvidia pre: gpu_unlock` in `/etc/modprobe.d/nvidia-p2p.conf`.
+1. **BAR1 hardware unlock (`gpu-unlock` DKMS + `geforce-bar1-resize`)** with `gpu_unlock.targets=all iommu=pt` in `/etc/default/grub` and `softdep nvidia pre: gpu_unlock` in `/etc/modprobe.d/nvidia-p2p.conf`.
 2. **Patched open kernel modules (`nvidia-open-p2p/<driver_ver>` DKMS)** built from `NVIDIA/open-gpu-kernel-modules` with `aikitoria`'s `580-p2p` static-BAR1 peer patch (`AUTOINSTALL="yes"`, installed into `/lib/modules/<kver>/updates/dkms/`). After a manual major NVIDIA driver upgrade, run `sudo /usr/local/sbin/nvidia-p2p-rebuild.sh --driver <ver> --reload` (or `--check` to verify DKMS + ACS + `topo -p2p`).
-3. **Root-port PCIe ACS disable (`nvidia-p2p-acs.service`)** running `setpci -s <root_port> ECAP_ACS+0x6.w=0000` on each GPU's upstream PCIe root port plus `nvidia-smi -pm 1` at boot.
+3. **Root-port PCIe ACS disable (`nvidia-p2p-acs.service`)** running `setpci -s <root_port> ECAP_ACS+0x6.w=0000` on each GPU's upstream PCIe root port (`80:01.1`, `80:03.1`, `c0:03.1`) plus `nvidia-smi -pm 1` at boot.
 4. **`unattended-upgrades` package blacklist** (`/etc/apt/apt.conf.d/99-nvidia-p2p-blacklist`) preventing background apt upgrades from silently replacing the DKMS modules or desyncing userland `libnvidia-compute` from the loaded kernel module.

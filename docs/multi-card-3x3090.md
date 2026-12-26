@@ -1,12 +1,12 @@
 # Three RTX 3090s: layer split vs tensor parallel vs replicas (and BAR1 P2P)
 
-Measured 10–12 December 2026 on the same box as everything else: 3× RTX 3090 24 GiB (`sm_86`, 350 W stock, 32 GiB Resizable BAR, **no NVLink**), AMD EPYC 7543, 503 GiB RAM, Ubuntu 24.04.5 (`6.8.0-151-generic`), NVIDIA driver `580.196.07`.
+Measured 10–22 December 2026 on the same box as everything else: 3× RTX 3090 24 GiB (`sm_86`, 350 W stock, **3× 32 GiB Resizable BAR**, **no NVLink**), AMD EPYC 7543, 503 GiB RAM, Ubuntu 24.04.5 (`6.8.0-151-generic`), NVIDIA driver `580.196.07`.
 
 This page settles three multi-card questions on PCIe-only Ampere hardware:
 
-1. **Layer split vs tensor parallel vs replicas** across the exact same three PCIe Gen4 ×16 cards.
-2. **MTP vs `DFlash2`** on `QEngine 2.2.0` (`ad5e020`): Qwen4-35B-A3B uses its own dedicated DFlash2 kernel path in `src/flash/flash_dfl.cuh` (loaded via `<model_dir>/dflash2` or `FLASH_DFLASH_MODEL=/path/to/model.safetensors`, logging `[flash] DFlash2 drafter: 0.27 GB per card`).
-3. **Stock no-P2P (`CNS`, host-staged collectives) vs native bare-metal PCIe BAR1 P2P (`OK`, `26.37 GB/s` peer SM stores)** via permanent DKMS `gpu-unlock/2.0.0` + `nvidia-open-p2p/580.196.07` + PCIe root-port ACS off.
+1. **Layer split vs tensor parallel vs mixed `2+1` vs 3-way replicas** across the exact same three PCIe Gen4 ×16 cards.
+2. **MTP vs `DFlash2` vs adaptive `DFlash2` (`0..7`)** on `QEngine` (`2.2.0` / `2.4.0` / `2.5.0`): Qwen4-35B-A3B uses its own dedicated DFlash2 kernel path in `src/flash/flash_dfl.cuh` (loaded via `<model_dir>/dflash2` or `FLASH_DFLASH_MODEL=/path/to/model.safetensors`, logging `[flash] DFlash2 drafter: 0.27 GB per card`).
+3. **Stock no-P2P (`CNS`, host-staged collectives) vs native bare-metal PCIe BAR1 P2P (`OK`, `26.30–26.40 GB/s` uni / `51.96–52.14 GB/s` bi, `1.03–1.06 us` latency)** via permanent DKMS `gpu-unlock/2.0.0` + `nvidia-open-p2p/580.196.07` + `geforce-bar1-resize` on GPU 1 + PCIe root-port ACS off (`80:01.1`, `80:03.1`, `c0:03.1`).
 
 Single-card GGUF numbers (`seppia` `680.0–691.2 tok/s`, 512K–1M `seal2`) live in [`single-rtx-3090-benchmarks.md`](single-rtx-3090-benchmarks.md).
 
@@ -40,8 +40,11 @@ Single-card GGUF numbers (`seppia` `680.0–691.2 tok/s`, 512K–1M `seal2`) liv
 | **`QEngine` 2.4.0 `TP3` (`0,1,2`, BAR1 P2P, `B`)** | **3** | **`OK`** | **`INT4-INT4` / `DFlash2` adapt** | **915.9** | **726.2** (`True`) | **1,266.5** | 1,743.2 | **2,731.7** | **2,818.0** (@32) · **149/164 HE** (`1,108.3`) |
 | `QEngine` 2.4.0 `--replicas 3` (`A-KF`, `MAX_SEQS=8`) | 3 | — | `KF4-INT8` / `DFlash2` adapt | 576.9 | — | — | 1,637.5 | 2,363.9 | 3,161.7 (@24) |
 | **`QEngine` 2.4.0 `--replicas 3` (`B`, 96 slots)** | **3** | — | **`INT4-INT4` / `DFlash2` adapt** | **677.2** | — | 1,127.5 | 1,791.6 | 2,666.0 | **3,585.0** (@24) · **3,859.1** (@32) · **4,729.0** (@48) · **4,040.6** (@64) |
+| `QEngine` 2.5.0 (`--devices 1`, `A-KF`) | 1 | — | `KF4-INT8` / `DFlash2` adapt | **576.9** (586.6 peak) | — | — | **1,036.7** | — | — |
+| **`QEngine` 2.5.0 (`--devices 1`, `B`)** | **1** | — | **`INT4-INT4` / `DFlash2` adapt** | **680.7** (697.1 peak) | 613.0 (`False`) | **835.4** | **1,198.2** | — | **1,655.5** (@32) |
+| `QEngine` 2.5.0 `TP2` (`1,2`, host fallback⁶, `B`) | 2 | host | `INT4-INT4` / `DFlash2` adapt | 676.9 (709.2 peak) | 562.4 (`True`) | — | 1,399.8 | 1,849.4 | 2,065.5 (@32) |
 
-<sub>¹ `Strata` silently falls back from `DFlash2` to `MTP` under `--layer-split`. ² `vLLM` B-tree (`227.2 tok/s`) was measured on `TP2` at 262K ctx. ³ Dec 10 `QEngine` runs omitted `FLASH_DFLASH_MODEL`, falling back to `MTP` drafts ([Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1)). ⁴ `400`-token batch probe single-stream wave; 1-card 600-token short-code probe is `508.6` (`A-KF`) / `522.7 tok/s` (`B`). ⁵ On 1-GPU `B` only, B-tree printed `compiles=False`; `TP2 B` (`689.5`) and `TP3 B` (`586.6`) compiled cleanly (`compiles=True`).</sub>
+<sub>¹ `Strata` silently falls back from `DFlash2` to `MTP` under `--layer-split`. ² `vLLM` B-tree (`227.2 tok/s`) was measured on `TP2` at 262K ctx. ³ Dec 10 `QEngine` runs omitted `FLASH_DFLASH_MODEL`, falling back to `MTP` drafts ([Issue #1](https://github.com/sayomiyori/qwen4-35b-a3b-lab/issues/1)). ⁴ `400`-token batch probe single-stream wave; 1-card 600-token short-code probe is `508.6` (`A-KF`) / `522.7 tok/s` (`B`). ⁵ On 1-GPU `B` only, B-tree printed `compiles=False`; `TP2 B` (`689.5`) and `TP3 B` (`586.6` in `2.2.0`, `726.2` in `2.4.0`) compiled cleanly (`compiles=True`). ⁶ Dec 20 `QEngine 2.5.0 TP2` ran on GPUs `1,2` before Stage 33 fixed `geforce-bar1-resize` on GPU 1 and ACS `c0:03.1`, so collectives fell back to host-staged transfers (`results/engine-refresh-dec20/`).</sub>
 
 ### Checkpoint `A-KF` (`KF4-DenseINT8`) vs Checkpoint `B` (`INT4-DenseINT4`) + Public HumanEval + GDDR6X OC
 
@@ -91,47 +94,50 @@ To compare directly against `@bpx03`'s published `QEngine` numbers (`607.7 tok/s
 
 ## Bare-metal PCIe BAR1 P2P telemetry (`3× RTX 3090`, no NVLink)
 
-Measured with `owner_verify` (hardware peer kernel write + read + guard check across 16 MiB buffers, `delta=0`, `guard_errors=0` on all 6 pairs) and 256 MiB×20 `cudaMemcpyPeerAsync`:
+Measured with `owner_verify --peer` (hardware peer kernel write + read + guard check across 16 MiB buffers, `delta=0`, `guard_errors=0` on all 6 pairs) and CUDA `p2pBandwidthLatencyTest` after Stage 33 enabled `32 GiB` BAR1 on GPU 1 (`geforce-bar1-resize`) and fixed root-port ACS `0000:c0:03.1` ([`stage33_seppia_v082_rebar_p2p.txt`](../benchmarks/raw/logs/stage33_seppia_v082_rebar_p2p.txt)):
 
-| Pair | PCIe topology | `nvidia-smi topo -p2p r/w` | `owner_verify` | Unidirectional `cudaMemcpyPeerAsync` |
-| :--- | :---: | :---: | :---: | ---: |
-| `GPU 0 ↔ GPU 1` | `PHB` (same host bridge) | `OK / OK` | `PASS / PASS` | **26.37 / 26.37 GB/s** |
-| `GPU 0 ↔ GPU 2` | `NODE` (intra-socket Milan) | `OK / OK` | `PASS / PASS` | **26.31 / 26.37 GB/s** |
-| `GPU 1 ↔ GPU 2` | `NODE` (intra-socket Milan) | `OK / OK` | `PASS / PASS` | **26.37 / 26.37 GB/s** |
+| Pair | PCIe topology | `nvidia-smi topo -p2p r/w` | `owner_verify` | Unidirectional | Bidirectional | Latency |
+| :--- | :---: | :---: | :---: | ---: | ---: | ---: |
+| `GPU 0 <-> GPU 1` | `PHB` (same host bridge) | `OK / OK` | `PASS / PASS` | **26.30–26.40 GB/s** | **51.96–52.14 GB/s** | **1.03–1.06 us** |
+| `GPU 0 <-> GPU 2` | `NODE` (intra-socket Milan) | `OK / OK` | `PASS / PASS` | **26.30–26.40 GB/s** | **51.96–52.14 GB/s** | **1.03–1.06 us** |
+| `GPU 1 <-> GPU 2` | `NODE` (intra-socket Milan) | `OK / OK` | `PASS / PASS` | **26.30–26.40 GB/s** | **51.96–52.14 GB/s** | **1.03–1.06 us** |
+
+*(Without P2P, the same pairs measure `11.26–11.77 GB/s` uni, `14.92–16.55 GB/s` bi, and `11.44–16.02 us` latency.)*
 
 Permanent host stack (survives reboots and kernel updates):
-- BIOS Resizable BAR (`32 GiB` BAR1 per RTX 3090) + BMC ASPEED owning `boot_vga=1` (`boot_vga=0` on all three 3090s).
+- BIOS Resizable BAR (`32 GiB` BAR1 on all three RTX 3090s, with GPU 1 unlocked persistently via `Cinderella-Man/geforce-bar1-resize --layout off --driver-option off --enable --yes`) + BMC ASPEED owning `boot_vga=1` (`boot_vga=0` on all three 3090s).
 - `gpu-unlock/2.0.0` DKMS (`gpu_unlock.targets=all iommu=pt` in `/etc/default/grub`, `softdep nvidia pre: gpu_unlock`).
 - `nvidia-open-p2p/580.196.07` DKMS (`NVIDIA/open-gpu-kernel-modules` + `aikitoria` `580-p2p` static-BAR1 patch, signed for Secure Boot / MOK and installed for `6.8.0-151-generic` and `6.8.0-155-generic`).
-- `nvidia-p2p-acs.service` clearing PCIe root-port ACS (`setpci -s <rp> ECAP_ACS+0x6.w=0000` on `80:01.1`, `80:03.1`, `c0:01.1`) and enabling `nvidia-smi -pm 1` at boot.
+- `nvidia-p2p-acs.service` clearing PCIe root-port ACS (`setpci -s <rp> ECAP_ACS+0x6.w=0000` on `80:01.1`, `80:03.1`, **`c0:03.1`**) and enabling `nvidia-smi -pm 1` at boot.
 
 ---
 
 ## Reproduce
 
 ```bash
-# TP2 on GPUs 0,1 (DFlash2 + auto P2P/D3, 262K ctx: 686.0 short / 591.6 B-tree / 2,308.1 @16)
+# TP2 on GPUs 0,1 (QEngine 2.4.0 B: 833.2 short / 758.1 B-tree / 2,829.8 @32; 2.2.0 A-KF: 686.0 / 2,308.1 @16)
 bash scripts/qe_tp2.sh
 
-# TP3 on GPUs 0,1,2 (FLASH_PAR=tp, DFlash2 + BAR1 P2P, 3.07M KV pool: 734.6 short / 2,610.3 @16)
+# TP3 on GPUs 0,1,2 (QEngine 2.4.0 B: 915.9 short / 726.2 B-tree True / 2,818.0 @32; 2.2.0 A-KF: 734.6 / 2,610.3 @16)
 bash scripts/qe_tp3.sh
 bash scripts/qe_tp3_run.sh
 
-# 3-card replicas sharing 20.8 GB pinned host n-gram table (3,026.8 @24 / 3,425.6 tok/s @32 at 262K ctx)
+# 3-card replicas sharing 20.8 GB pinned host n-gram table (QEngine 2.4.0 B: 4,729.0 @48 stock / 4,040.6 @64)
 bash scripts/qe_replicas3.sh
 
 # Canonical club-3090 cross-check (temp=0.6 + greedy T=0)
 python3 bench/club_probe.py http://127.0.0.1:8080 qwen4-35b-a3b-qengine
 
-# Restore daily services: seppia main cu135 seal2/512K on GPU0 (:8003), Strata 512K on GPU2 (:8095)
+# Restore daily services: seppia v0.8.2 (ddf065c) seal2/512K on GPU0 (:8003), Strata 512K on GPU2 (:8095)
 bash scripts/restore-standard.sh
 ```
 
-- **3-card replicas sharing 20.8 GB host n-gram table (`--replicas 3`):** pass `QE_MODEL=.../Qwen4-35B-A3B-INT4-DenseINT4-QEngine` to [`scripts/qe_replicas3.sh`](../scripts/qe_replicas3.sh) for **`3,703.4 @32` / `4,037.5 tok/s @48`** stock (`4,441.0 @48` w/ `+1000 MHz` mem OC).
+- **3-card replicas sharing 20.8 GB host n-gram table (`--replicas 3`):** pass `QE_MODEL=.../Qwen4-35B-A3B-INT4-DenseINT4-QEngine` to [`scripts/qe_replicas3.sh`](../scripts/qe_replicas3.sh) for **`3,859.1 @32` / `4,729.0 tok/s @48`** stock on `QEngine 2.4.0` (`4,037.5 @48` stock / `4,441.0` OC on `2.2.0`).
 - **Maintenance across driver updates (`99-nvidia-p2p-blacklist`):** use [`scripts/nvidia-p2p-rebuild.sh`](../scripts/nvidia-p2p-rebuild.sh) (`--check`, or `--driver <ver> --reload`) to rebuild `nvidia-open-p2p` for future driver major versions so BAR1 P2P never falls back to `CNS`.
 
 Raw artifacts:
-- BAR1 P2P & topology: [`logs/rig/rig-snapshot-2026-12-12-p2p.txt`](../logs/rig/rig-snapshot-2026-12-12-p2p.txt), [`p2p_owner_verify.txt`](../benchmarks/raw/logs/p2p_owner_verify.txt), [`p2p_bandwidth.txt`](../benchmarks/raw/logs/p2p_bandwidth.txt)
+- BAR1 P2P & topology: [`logs/rig/rig-snapshot-2026-12-12-p2p.txt`](../logs/rig/rig-snapshot-2026-12-12-p2p.txt), [`p2p_owner_verify.txt`](../benchmarks/raw/logs/p2p_owner_verify.txt), [`p2p_bandwidth.txt`](../benchmarks/raw/logs/p2p_bandwidth.txt), [`stage33_seppia_v082_rebar_p2p.txt`](../benchmarks/raw/logs/stage33_seppia_v082_rebar_p2p.txt)
+- QEngine 2.4.0 & 2.5.0: [`stage32_qe240_1gpu_b.txt`](../benchmarks/raw/logs/stage32_qe240_1gpu_b.txt), [`stage32_qe240_tp2.txt`](../benchmarks/raw/logs/stage32_qe240_tp2.txt), [`stage32_qe240_mixed.txt`](../benchmarks/raw/logs/stage32_qe240_mixed.txt), [`stage32_qe240_3gpu.txt`](../benchmarks/raw/logs/stage32_qe240_3gpu.txt), [`stage32_qe240_akf_3gpu.txt`](../benchmarks/raw/logs/stage32_qe240_akf_3gpu.txt), [`stage32_humaneval_qe240.txt`](../benchmarks/raw/logs/stage32_humaneval_qe240.txt), [`results/engine-refresh-dec20/`](../results/engine-refresh-dec20/)
 - QEngine + DFlash2 (`A-KF`, P2P): [`qe_tp2_p2p_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp2_p2p_dflash2_results.txt), [`qe_tp2_p2p_boot_lines.txt`](../benchmarks/raw/logs/qe_tp2_p2p_boot_lines.txt), [`club_probe_qe_tp2_p2p_dflash2.txt`](../benchmarks/raw/logs/club_probe_qe_tp2_p2p_dflash2.txt), [`qe_tp3_p2p_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp3_p2p_dflash2_results.txt), [`qe_tp3_p2p_boot_lines.txt`](../benchmarks/raw/logs/qe_tp3_p2p_boot_lines.txt), [`club_probe_qe_tp3_p2p_dflash2.txt`](../benchmarks/raw/logs/club_probe_qe_tp3_p2p_dflash2.txt), [`humaneval_qe_akf_tp3.txt`](../benchmarks/raw/logs/humaneval_qe_akf_tp3.txt)
 - QEngine + DFlash2 (`B INT4`, stock & OC): [`qe_b_1gpu_dflash2_results.txt`](../benchmarks/raw/logs/qe_b_1gpu_dflash2_results.txt), [`qe_b_tp2_p2p_results.txt`](../benchmarks/raw/logs/qe_b_tp2_p2p_results.txt), [`qe_b_tp3_p2p_results.txt`](../benchmarks/raw/logs/qe_b_tp3_p2p_results.txt), [`qe_b_rep3_results.txt`](../benchmarks/raw/logs/qe_b_rep3_results.txt), [`humaneval_qe_b_tp3.txt`](../benchmarks/raw/logs/humaneval_qe_b_tp3.txt), [`gddr6x_oc_qe_b_tp3_results.txt`](../benchmarks/raw/logs/gddr6x_oc_qe_b_tp3_results.txt), [`gddr6x_oc_qe_b_rep3_results.txt`](../benchmarks/raw/logs/gddr6x_oc_qe_b_rep3_results.txt)
 - QEngine + DFlash2 (1-card, no-P2P, replicas): [`qe_1gpu_dflash2_results.txt`](../benchmarks/raw/logs/qe_1gpu_dflash2_results.txt), [`qe_tp2_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp2_dflash2_results.txt), [`qe_tp3_dflash2_results.txt`](../benchmarks/raw/logs/qe_tp3_dflash2_results.txt), [`qe_rep3_dflash2_results.txt`](../benchmarks/raw/logs/qe_rep3_dflash2_results.txt)

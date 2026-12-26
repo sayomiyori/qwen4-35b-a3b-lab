@@ -2,7 +2,7 @@
   "_meta": {
     "repo": "https://github.com/sayomiyori/qwen4-35b-a3b-lab",
     "author": "sayomiyori",
-    "measured": "2026-12-08 / 2026-12-25",
+    "measured": "2026-12-08 / 2026-12-26",
     "description": "Machine-readable copy of the measured numbers in README.md and docs/. Every record names the engine, weights, drafter, KV type, context window and workload, because none of those can be inferred from a tok/s figure.",
     "units": {
       "decode_tps": "generated tokens per second, TTFT excluded",
@@ -25,14 +25,14 @@
       "Public benchmark suites beyond 164-task OpenAI HumanEval (SWE-bench, MMLU, GPQA were not run)",
       "1M context on int8 KV (loads on sm_86, crashes in qsa_indexer.cu:1409 on d1d7b4f; cleanly rejected at startup on 9f594ce; verified on seal2 KV at 974K-1,021K)",
       "Vision on QEngine / Strata / vLLM (tested on live seppia GPU 0 with mmproj-BF16.gguf; multimodal prefix-cache reuse is not supported in seppia d1d7b4f)",
-      "multi-stream batching on seppia seal2 512K (d1d7b4f has 1 slot; main 9f594ce adds slots=12 on seal2 but hits cudaErrorIllegalAddress at @4, while int8 262K slots=2 reaches 957.6 tok/s @8)",
       "1M context on vLLM (KV capacity is 487,709 tokens at a 262,144 window)",
-      "HyperQwen NVFP4 runtime (43 GB separate Docker checkpoint skipped; superseded at 262K ctx by 3-card QEngine --replicas 3)"
+      "HyperQwen NVFP4 runtime (43 GB separate Docker checkpoint skipped; superseded at 262K ctx by 3-card QEngine --replicas 3)",
+      "seppia v0.8.6-pre live GPU 0 deployment (held on v0.8.2 ddf065c until #639 host-RAM expert_pinned threshold and official v0.8.6 tag)"
     ]
   },
   "environment": {
-    "gpus": "3x NVIDIA RTX 3090 24 GiB, sm_86, 350 W stock, 32 GiB Resizable BAR (all baseline figures at 0 MHz offset; reversible GDDR6X +1000 MHz OC runs labeled explicitly with oc_mem_mhz=1000)",
-    "interconnect": "PCIe 4.0 x16 only (no NVLink); GPU0<->GPU1 via PHB, GPU2 via NODE in NUMA 0. Dec 8-10 runs used stock driver without P2P (CNS); Dec 12 runs measured both no-P2P (CNS) and permanent bare-metal BAR1 P2P (OK across all 6 pairs, 26.31-26.37 GB/s via gpu-unlock/2.0.0 + nvidia-open-p2p/580.196.07 DKMS + root-port ACS off)",
+    "gpus": "3x NVIDIA RTX 3090 24 GiB, sm_86, 350 W stock, permanent 32 GiB Resizable BAR on all 3 GPUs via geforce-bar1-resize (all baseline figures at 0 MHz offset; reversible GDDR6X +1000 MHz OC runs labeled explicitly with oc_mem_mhz=1000)",
+    "interconnect": "PCIe 4.0 x16 only (no NVLink); GPU0<->GPU1 via PHB, GPU2 via NODE in NUMA 0. Dec 8-10 runs used stock driver without P2P (CNS); Dec 12 enabled permanent bare-metal BAR1 P2P (OK 6/6, 26.31-26.37 GB/s); Dec 22 enabled 3x 32 GiB BAR1 + ACS root-port fix 0000:c0:03.1 (26.30-26.40 GB/s uni, 51.96-52.14 GB/s bi, 1.03-1.06 us GPU-GPU)",
     "cpu": "AMD EPYC 7543, 64 threads",
     "ram_gib": 503,
     "storage": "NVMe 915 GiB (GGUF shards + 20B engram table cached in RAM)",
@@ -2641,6 +2641,242 @@
       "runs": 8,
       "verified": true,
       "source": "docs/stages.md#stage-34, benchmarks/raw/logs/stage34_seppia_v085_sealkv.txt"
+    },
+    {
+      "id": "dec20-seppia-v082-int8-262k",
+      "date": "2026-12-20",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "short_code (~600 tok), B-tree (9,439 tok), batch 1/4/8, realdepth 104,056 tok",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "v0.8.2 (cu134)",
+      "drafter": "Tree-DFlash2 int8 + Suffix",
+      "kv": "int8",
+      "context_window": 262144,
+      "decode_tps": 475.1,
+      "prefill_tps": 10407,
+      "notes": "short_off 475.1 (474.5 solo), btree 386.5 (compiles=True, 10 cls), batch 1/4/8: 478.2 / 481.0 / 481.1, realdepth @104,056: 10,407 prefill (10.0s) / 288.1 decode",
+      "runs": 3,
+      "verified": true,
+      "source": "results/engine-refresh-dec20/seppia_v082_int8_short_code.txt"
+    },
+    {
+      "id": "dec20-seppia-v082-seal2-512k",
+      "date": "2026-12-20",
+      "gpu_count": 1,
+      "workload": "batch",
+      "prompt": "short_code off/low, B-tree, batch 1/4/8, realdepth 104,056 tok, HE low, agent serial",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "v0.8.2 (cu134)",
+      "drafter": "Tree-DFlash2 int8 + Suffix",
+      "kv": "seal2",
+      "context_window": 524288,
+      "decode_tps": 791.9,
+      "prefill_tps": 9622,
+      "aggregate": true,
+      "notes": "short_off 464.2 (514.3 low), btree 360.2 (False, 10 cls), batch 1/4/8: 439.2 / 576.1 / 791.9 (0 err), realdepth @104,056: 9,622 prefill (10.8s) / 263.1 decode, HE low 151/164 (92.1%, 474.7 wall), agent_serial 9/9 (5.4s/task)",
+      "runs": 1,
+      "verified": true,
+      "source": "results/engine-refresh-dec20/seppia_v082_seal2_batch.txt"
+    },
+    {
+      "id": "dec20-qe250-1gpu-b",
+      "date": "2026-12-20",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "short_code, B-tree (9,089 tok), batch 1/4/8/32, realdepth 104,056 tok",
+      "weights": "INT4-DenseINT4 Checkpoint B",
+      "engine": "QEngine",
+      "engine_version": "2.5.0 (2cfbac7, CUDA 13.5)",
+      "drafter": "DFlash2",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 680.7,
+      "prefill_tps": 8337,
+      "notes": "short_off 680.7 avg (697.1 peak), btree 613.0 (False, 10 cls), batch 1/4/8/32: 612.1 / 835.4 / 1,198.2 / 1,655.5 (0 err), cold realdepth @104,056: 8,337 prefill / 259.6 decode",
+      "runs": 3,
+      "verified": true,
+      "source": "results/engine-refresh-dec20/qe250_1gpu_b_short_code.txt"
+    },
+    {
+      "id": "dec20-qe250-1gpu-akf",
+      "date": "2026-12-20",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "short_code, batch 1/8, realdepth 104,056 tok",
+      "weights": "KF4-DenseINT8 Checkpoint A-KF",
+      "engine": "QEngine",
+      "engine_version": "2.5.0 (2cfbac7, CUDA 13.5)",
+      "drafter": "DFlash2",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 576.9,
+      "prefill_tps": 9315,
+      "notes": "short_off 576.9 avg (586.6 peak), batch 1/8: 501.7 / 1,036.7 (0 err), cold realdepth @104,056: 9,315 prefill / 270.6 decode",
+      "runs": 3,
+      "verified": true,
+      "source": "results/engine-refresh-dec20/qe250_1gpu_akf_short_code.txt"
+    },
+    {
+      "id": "dec20-qe250-tp2-b-host",
+      "date": "2026-12-20",
+      "gpu_count": 2,
+      "workload": "batch",
+      "prompt": "short_code, B-tree (8,357 tok), batch 1/8/16/32 on GPUs [1,2]",
+      "weights": "INT4-DenseINT4 Checkpoint B",
+      "engine": "QEngine",
+      "engine_version": "2.5.0 (2cfbac7, TP2 host-staged fallback)",
+      "drafter": "DFlash2",
+      "kv": "fp8",
+      "context_window": 262144,
+      "decode_tps": 2065.5,
+      "aggregate": true,
+      "notes": "short_off 676.9 (709.2 peak), btree 562.4 (True, 10 cls), batch 1/8/16/32: 620.1 / 1,399.8 / 1,849.4 / 2,065.5 (host-staged fallback after P2P check fail on [1,2])",
+      "runs": 1,
+      "verified": true,
+      "source": "results/engine-refresh-dec20/qe250_tp2_b_batch.txt"
+    },
+    {
+      "id": "dec20-llamampere-v0912-1gpu",
+      "date": "2026-12-20",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "short_code, B-tree (9,444 tok), realdepth 104,056 tok",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "llamAmpere",
+      "engine_version": "v0.9.1.2 (cuda12, sm_86)",
+      "drafter": "DFlash2 BF16",
+      "kv": "SJ-KVaRN 4/4",
+      "context_window": 262144,
+      "decode_tps": 375.5,
+      "prefill_tps": 3319,
+      "notes": "short_off 375.5 avg (384.4 peak), btree 360.8 (True, 10 cls), realdepth @104,056: 3,319 prefill / 208.2 decode",
+      "runs": 3,
+      "verified": true,
+      "source": "results/engine-refresh-dec20/la_v0912_q4_short_code.txt"
+    },
+    {
+      "id": "dec21-qwen4-fast-v041-short-btree",
+      "date": "2026-12-21",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "short_code off/low, B-tree (10,405 tok), club T=0.6/T=0, batch 1/4/8, realdepth 104,056 tok",
+      "weights": "stock UD-IQ4_XS packed to .q4iq",
+      "engine": "qwen4_fast",
+      "engine_version": "v0.4.1 (hybrid, sm_86)",
+      "drafter": "hybrid (dflash2_q4.q4iq)",
+      "kv": "int8",
+      "context_window": 262144,
+      "decode_tps": 633.5,
+      "prefill_tps": 5096,
+      "vram_gib": 22.96,
+      "notes": "short_off 633.5 (455.6 low), btree 466.8 (True, 10 cls), club wall T=0.6 308.3/505.2 & T=0 299.5/510.7, 1-slot batch 564.9/563.8/564.2, realdepth @104,056: 5,096 / 280.8",
+      "runs": 3,
+      "verified": true,
+      "source": "results/new-engines-dec21/qwen4_fast_off_short_code.txt"
+    },
+    {
+      "id": "dec21-qwen4-fast-v041-humaneval-agent",
+      "date": "2026-12-21",
+      "gpu_count": 1,
+      "workload": "humaneval",
+      "prompt": "OpenAI HumanEval 164 tasks (off, conc=1, max_tokens=16384) & 9-task agent_loop serial (low)",
+      "weights": "stock UD-IQ4_XS packed to .q4iq",
+      "engine": "qwen4_fast",
+      "engine_version": "v0.4.1 (hybrid, sm_86)",
+      "drafter": "hybrid (dflash2_q4.q4iq)",
+      "kv": "int8",
+      "context_window": 262144,
+      "decode_tps": 666.5,
+      "vram_gib": 22.96,
+      "notes": "HumanEval off: 155/164 (94.5%) in 50.3s (666.5 agg wall / 981.8 mean decode, 70.3ms TTFT); agent_loop serial low: 9/9 in 53.7s (6.0s/task, 301.8 tok/s, 68 tool calls, 0.22 repairs)",
+      "runs": 1,
+      "verified": true,
+      "source": "results/new-engines-dec21/qwen4_fast_off_humaneval.txt"
+    },
+    {
+      "id": "stage35-seppia-v086-seal2-512k-suite",
+      "date": "2026-12-26",
+      "gpu_count": 1,
+      "workload": "batch",
+      "prompt": "short_code off/low, B-tree (9,766 tok), batch 1/4/8, agent_p4 (low), cold 42K & 104K prefill",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "v0.8.6-pre (main 62c734ba, CUDA 13.5 sm_86)",
+      "drafter": "Tree-DFlash2 int8 (T<=16) + Suffix",
+      "kv": "seal2",
+      "context_window": 524288,
+      "decode_tps": 1255.2,
+      "prefill_tps": 7665,
+      "aggregate": true,
+      "vram_gib": 22.23,
+      "notes": "short_off 614.3, short_low 646.6, btree 428.4 (True, 10 cls), batch 1/4/8: 593.9 / 1,255.2 / 1,206.2 (0 err; +38% @4 / +37% @8 vs v0.8.5), agent_p4 8/9 (30.9s, 412.3 tok/s); #605 fixed: cold 42K 4.449s (9,445 tok/s, 4.36x vs v0.8.5) and cold 104,339 13.613s (7,665 tok/s / 204.5 dec, 7.54x faster vs v0.8.5); expert_pinned=0.00 GiB",
+      "runs": 1,
+      "verified": true,
+      "source": "docs/stages.md#этап-35, results/seppia-v086-dec26/seppia_v086_seal2_512k_batch_off.txt"
+    },
+    {
+      "id": "stage35-seppia-v086-sealkv-matrix-fix",
+      "date": "2026-12-26",
+      "gpu_count": 1,
+      "workload": "long_context",
+      "prompt": "Cold reuse=none 42K/104K realdepth across seal2/seal3/seal4/seal42 (512K) and 214K at seal2 1M",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "v0.8.6-pre (main 62c734ba, CUDA 13.5 sm_86)",
+      "drafter": "Tree-DFlash2 int8 (T<=16) + Suffix",
+      "kv": "seal2/seal3/seal4/seal42",
+      "context_window": 524288,
+      "prefill_tps": 7665,
+      "decode_tps": 204.5,
+      "vram_gib": 23.08,
+      "notes": "Verifies #605 fix (PR #624/#622) on sm_86: 104,339 tok reuse=none prefill: seal2 13.613s (7,665, 7.54x), seal3 14.865s (7,019, 6.98x), seal4 14.679s (7,108, 7.01x), seal42 14.522s (7,185, 7.10x); seal2 1M @214,341 tok: 34.051s (6,295 tok/s / 175.5 dec, 7.71x vs v0.8.5 262.434s). Short_off: seal2 614.3, seal3 584.9, seal4 591.6, seal42 592.3, seal2 1M 569.5.",
+      "runs": 5,
+      "verified": true,
+      "source": "docs/stages.md#этап-35, benchmarks/raw/logs/stage35_seppia_v086_pre.txt"
+    },
+    {
+      "id": "stage35-seppia-v086-int8-262k-control",
+      "date": "2026-12-26",
+      "gpu_count": 1,
+      "workload": "batch",
+      "prompt": "short_code, batch 1/4/8, cold 104,339 tok realdepth on int8 262K",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "v0.8.6-pre (main 62c734ba, CUDA 13.5 sm_86)",
+      "drafter": "Tree-DFlash2 int8 (T<=16) + Suffix",
+      "kv": "int8",
+      "context_window": 262144,
+      "decode_tps": 1044.8,
+      "prefill_tps": 9091,
+      "aggregate": true,
+      "vram_gib": 23.13,
+      "notes": "short_off 594.1, batch 1/4/8: 544.6 / 905.4 / 1,044.8 (-21.5% @8 vs v0.8.5 1,330.4), cold 104K 11.477s (9,091 tok/s / 218.9 dec); coincides with #639 planner flip to rec_max_slots=25, spill_mode=gpu & expert_pinned=16.25 GiB despite 40/40 resident",
+      "runs": 1,
+      "verified": true,
+      "source": "docs/stages.md#этап-35, results/seppia-v086-dec26/seppia_v086_int8_262k_batch_off.txt"
+    },
+    {
+      "id": "stage35-seppia-v086-issue638-fp8-bisect",
+      "date": "2026-12-26",
+      "gpu_count": 1,
+      "workload": "long_context",
+      "prompt": "4-arm bisect on fp8 262K (83,919 tok cold reuse=none): default, SEPPIA_MAX_BATCH=1, SEPPIA_PREFILL_CHUNK=2048, both",
+      "weights": "stock UD-IQ4_XS (19.0 GiB)",
+      "engine": "seppia",
+      "engine_version": "v0.8.6-pre (main 62c734ba, CUDA 13.5 sm_86)",
+      "drafter": "Tree-DFlash2 int8 (T<=16) + Suffix",
+      "kv": "fp8",
+      "context_window": 262144,
+      "prefill_tps": 9797,
+      "decode_tps": 223.5,
+      "vram_gib": 21.84,
+      "notes": "10x prefill collapse from #638 does NOT reproduce on sm_86 (40/40 resident): default 9.392s (8,935 tok/s, 206.8 dec, 23.04 GiB), MAX_BATCH=1 8.566s (9,797 tok/s, 223.5 dec, 21.84 GiB, spill_mode off), PREFILL_CHUNK=2048 10.955s (7,660 tok/s, 203.2 dec), both 9.354s (8,971 tok/s, 202.6 dec, 21.60 GiB)",
+      "runs": 4,
+      "verified": true,
+      "source": "docs/stages.md#этап-35, benchmarks/raw/logs/stage35_seppia_v086_pre.txt"
     }
   ],
   "claims_reviewed_not_reproduced": [
@@ -2670,20 +2906,22 @@
       "measured_here": [
         601.6,
         613.8,
-        398.7
+        398.7,
+        915.9
       ],
-      "verdict": "REPRODUCED with DFlash2 + BAR1 P2P (Issue #1): A-KF TP2 hits 601.6 wall / 613.8 dec code, 398.7 narrative (TP3 625.7 / 734.6); INT4-DenseINT4 (B) hits 639.9 wall / 654.0 dec TP2 (687.7 / 714.4 TP3)",
+      "verdict": "REPRODUCED with DFlash2 + BAR1 P2P (Issue #1): v2.2 A-KF TP2 hits 601.6 wall / 613.8 dec code, 398.7 narrative; v2.4 A-KF TP3 reaches 698.0 / 715.0 dec code and B TP3 reaches 915.9 solo (953.2 peak); v2.5 B 1x reaches 680.7 (697.1 peak)",
       "source": "docs/multi-card-3x3090.md, benchmarks/raw/logs/club_probe_qe_tp2_p2p_dflash2.txt"
     },
     {
       "project": "syv-ai/HyperQwen (conc)",
       "claim": "2 820 tok/s over 96 concurrent requests (1x 3090, NVFP4)",
       "measured_here": [
-        1134.5,
-        2704.3,
-        4037.5
+        1330.4,
+        1819.0,
+        2781.4,
+        4729.0
       ],
-      "verdict": "skipped 43 GB Docker checkpoint; on QEngine Checkpoint B (262K ctx) 1 card reaches 1,134.5 @8 and 3 cards reach 2,704.3 @16 (TP3) and 4,037.5 @48 (--replicas 3 stock; 4,441.0 w/ +1000 MHz mem OC)",
+      "verdict": "skipped 43 GB Docker checkpoint; on 1 card seppia v0.8.5 int8 hits 1,330.4 @8 and QEngine 2.4 B hits 1,819.0 @32, and 3-card QEngine 2.4 B reaches 2,781.4 @16 (mixed 2+1) and 4,729.0 @48 (--replicas 3 stock at 262K ctx)",
       "source": "docs/repos.md, docs/multi-card-3x3090.md"
     },
     {
@@ -2693,16 +2931,16 @@
         691.2,
         680.0,
         541.2,
-        7688
+        10407
       ],
-      "verdict": "higher on decode (680-691 short, 482-541 B-tree), parity on prefill",
+      "verdict": "higher on decode (680-691 short, 482-541 B-tree) and prefill (10,407 on v0.8.2 int8; 9,800 v0.8.5 int8; 7,665 v0.8.6-pre seal2)",
       "source": "README.md#claims-vs-measured"
     }
   ],
   "dashboard": {
     "hero": {
       "title": "qwen4-35b-a3b-lab — Qwen4-35B-A3B benchmarks on 1x, 2x and 3x RTX 3090",
-      "aria": "Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode (681 seppia v0.8.5), 1,330 tok/s 1-GPU @8, 916 tok/s TP3 P2P, 4,729 tok/s 48-stream fleet, 94.5% HumanEval pass@1, 10,407 tok/s prefill, 1M seal2",
+      "aria": "Qwen4-35B-A3B benchmark lab on 3x RTX 3090 sm_86: 691 tok/s 1-GPU decode (681 seppia v0.8.5, 681 QEngine 2.5), 1,330 tok/s 1-GPU @8, 916 tok/s TP3 P2P, 4,729 tok/s 48-stream fleet, 94.5% HumanEval pass@1, 10,407 tok/s prefill, 1M seal2",
       "headline": "Qwen4-35B-A3B Lab",
       "subhead": "Hardware-verified benchmarks across 8 engines on 1×–3× RTX 3090 (sm_86, BAR1 P2P, no NVLink)",
       "meta": "35B MoE · ~3B active · 20B host n-gram · greedy T=0 · thinking off · raw logs + stdlib harness",
@@ -2732,12 +2970,12 @@
           "note": "155 seppia v0.8.5 / SC117"
         }
       ],
-      "footer": "Every figure backed by raw logs in benchmarks/raw/ · Dec 8–25, 2026 · 34 stages · BAR1 P2P 3×32G",
+      "footer": "Every figure backed by raw logs in results/ & benchmarks/raw/ · Dec 8–26, 2026 · 35 stages · BAR1 P2P 52.1 GB/s bi",
       "cards": [
         {
           "slot": "GPU 0 · RTX 3090 24G",
           "headline": "691 / 681 · 1,330 @8",
-          "detail": "seppia v0.8.5 int8 1,330 @8 · QEngine 2.5 681 · 1M seal2"
+          "detail": "v0.8.5 int8 1,330 @8 · v0.8.6 seal2 1,255 @4 · QE2.5 681"
         },
         {
           "slot": "GPU 1 · RTX 3090 24G",
@@ -2779,8 +3017,8 @@
         "unit": "tok/s",
         "title": "3-GPU fleet aggregate (@48)",
         "line1": "QEngine 2.4 B --replicas 3 · 3,859 @32 · 4,041 @64",
-        "line2": "1×3090 @8: 1,330 seppia v0.8.5 int8 · @32: 1,819 QEng B",
-        "aria": "4,729.0 tok/s stock aggregate over 48 streams on QEngine 2.4 B 3 replicas; 1,330.4 @8 on seppia v0.8.5 int8 1x 3090"
+        "line2": "1×3090: 1,330 v0.8.5 @8 · 1,255 v0.8.6 @4 · 1,819 QE @32",
+        "aria": "4,729.0 tok/s stock aggregate over 48 streams on QEngine 2.4 B 3 replicas; 1,330.4 @8 on seppia v0.8.5 int8 and 1,255.2 @4 on v0.8.6-pre seal2"
       },
       {
         "filename": "badge-prefill.svg",
@@ -2789,8 +3027,8 @@
         "unit": "tok/s",
         "title": "104K prompt prefill (1× 3090)",
         "line1": "seppia v0.8.2 int8 · 9,800 v0.8.5 int8 · 9,622 v0.8.2 seal2",
-        "line2": "v0.8.5 seal2/3/4/42: 1,017 tok/s (#605) · 231 dec @484K",
-        "aria": "10,407 tok/s peak 104K prefill on seppia v0.8.2 int8; 9,800 on v0.8.5 int8; 9,622 on v0.8.2 seal2; v0.8.5 SealKV regresses to 1,017 (#605)"
+        "line2": "v0.8.6 seal2 fix: 7,665 (7.5× vs v0.8.5 #605) · 231 @484K",
+        "aria": "10,407 tok/s peak 104K prefill on seppia v0.8.2 int8; 9,800 v0.8.5 int8; 9,622 v0.8.2 seal2; v0.8.6-pre fixes #605 to 7,665 tok/s"
       },
       {
         "filename": "badge-context.svg",
@@ -2799,8 +3037,8 @@
         "unit": "seal2 KV",
         "title": "Deepest verified 1-GPU context",
         "line1": "974K stock (136 tok/s) · 1,021K Unbound (166 tok/s)",
-        "line2": "2/2 needles · 22.8 GiB · v0.8.5 1M loads in 23.4 GiB",
-        "aria": "1M context verified on one RTX 3090 with seal2 KV (974K-1,021K tokens, 2/2 needles recalled, 22.8 GiB; v0.8.5 1M loads in 23.4 GiB)"
+        "line2": "2/2 needles · 22.8 GiB · v0.8.6 1M @214K: 6,295 / 176",
+        "aria": "1M context verified on one RTX 3090 with seal2 KV (974K-1,021K tokens, 2/2 needles recalled, 22.8 GiB; v0.8.6-pre 1M @214K 6,295 prefill / 176 decode)"
       },
       {
         "filename": "badge-prefix-cache.svg",
@@ -2808,8 +3046,8 @@
         "value": "0.00",
         "unit": "s TTFT",
         "title": "Prefix-cache hit (5,098 tok)",
-        "line1": "seppia: 0.61 s cold → 0.00 s cached (255×)",
-        "line2": "Strata: 1.22 s cold → 0.06 s cached (5,093 tok)",
+        "line1": "seppia: 0.61 s cold to 0.00 s cached (255×)",
+        "line2": "Strata: 1.22 s cold to 0.06 s cached (5,093 tok)",
         "aria": "0.00 seconds prefix-cache time to first token on a repeated 5,098-token prompt"
       }
     ],
@@ -2840,6 +3078,13 @@
         "weights": "stock UD-IQ4_XS + Tree-DFlash2 · 262K (1,330 @8 · 9.8K pref)",
         "short": 621.7,
         "btree": 407.9,
+        "accent": true
+      },
+      {
+        "engine": "seppia v0.8.6-pre (seal2)",
+        "weights": "stock UD-IQ4_XS + Tree-DFlash2 · 512K (1,255 @4 · #605 fix)",
+        "short": 614.3,
+        "btree": 428.4,
         "accent": true
       },
       {
@@ -2911,10 +3156,10 @@
         "btree": 403.1
       },
       {
-        "engine": "llamAmpere v0.9.0.5",
-        "weights": "stock UD-IQ4_XS + DFlash2 · SJ-KVaRN 262K",
-        "short": 369.0,
-        "btree": 351.5
+        "engine": "llamAmpere v0.9.1.2",
+        "weights": "stock UD-IQ4_XS + DFlash2 · SJ-KVaRN 262K (384 warm)",
+        "short": 375.5,
+        "btree": 360.8
       },
       {
         "engine": "llama.cpp b13004",
@@ -3094,6 +3339,18 @@
             593.9,
             1105.4,
             1330.4,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "label": "seppia v0.8.6-pre seal2 (1× 3090, 512K · 1,255 @4 / 1,206 @8)",
+          "values": [
+            593.9,
+            1255.2,
+            1206.2,
             null,
             null,
             null,
