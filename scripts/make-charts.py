@@ -118,7 +118,7 @@ def make_hero(spec: dict) -> None:
 
     # Main title & subtitle
     out.append(f'  <text x="48" y="112" class="m" font-size="42" font-weight="600" letter-spacing="-1" fill="{TEXT}">{esc(h["headline"])}</text>')
-    out.append(f'  <text x="48" y="146" class="s" font-size="16" font-weight="400" fill="{SUB}">{esc(h["subhead"])}</text>')
+    out.append(f'  <text x="48" y="145" class="s" font-size="14.5" font-weight="400" fill="{SUB}">{esc(h["subhead"])}</text>')
     out.append(f'  <text x="48" y="172" class="m" font-size="12" font-weight="400" fill="{MUTED}">{esc(h["meta"])}</text>')
 
     # 4-cell KPI telemetry strip on left (x=48..720, y=204..292)
@@ -137,7 +137,7 @@ def make_hero(spec: dict) -> None:
             f'  <text x="{cx + 14}" y="{cy + 54}" class="m" font-size="23" font-weight="600" fill="{TEXT}">'
             f'{esc(cell["value"])}<tspan font-size="11.5" font-weight="400" dx="5" fill="{MUTED}">{esc(cell["unit"])}</tspan></text>'
         )
-        out.append(f'  <text x="{cx + 14}" y="{cy + 74}" class="m" font-size="10" fill="{DIM}">{esc(cell["note"])}</text>')
+        out.append(f'  <text x="{cx + 14}" y="{cy + 74}" class="m" font-size="9.5" fill="{DIM}">{esc(cell["note"])}</text>')
 
     # Bottom caption
     out.append(f'  <text x="48" y="316" class="m" font-size="11" fill="{DIM}">{esc(h["footer"])}</text>')
@@ -164,7 +164,7 @@ def make_hero(spec: dict) -> None:
         out.append(f'    <circle cx="48" cy="{cy + 20}" r="3.5" fill="{dot}"/>')
         out.append(f'    <text x="60" y="{cy + 24}" class="m" font-size="12" font-weight="600" fill="{TEXT}">{esc(card["slot"])}</text>')
         out.append(f'    <text x="370" y="{cy + 24}" text-anchor="end" class="m" font-size="11" font-weight="500" fill="{SUB}">{esc(card["headline"])}</text>')
-        out.append(f'    <text x="48" y="{cy + 44}" class="m" font-size="10.2" fill="{MUTED}">{esc(card["detail"])}</text>')
+        out.append(f'    <text x="48" y="{cy + 44}" class="m" font-size="9.8" fill="{MUTED}">{esc(card["detail"])}</text>')
 
     # Host engram bar at bottom of right panel
     out.append(f'    <rect x="32" y="254" width="352" height="28" rx="5" fill="#120E10" stroke="{STROKE}" stroke-width="1" stroke-dasharray="4 3"/>')
@@ -192,8 +192,8 @@ def make_badges(spec: dict) -> None:
   <rect x="18" y="20" width="3" height="100" rx="1.5" fill="{bar_col}"/>
   <text x="36" y="64" class="m" font-size="38" font-weight="600" letter-spacing="-1" fill="{TEXT}">{esc(b['value'])}<tspan class="m" font-size="14" font-weight="400" letter-spacing="0" dx="7" fill="{MUTED}">{esc(b['unit'])}</tspan></text>
   <text x="36" y="90" class="s" font-size="13" font-weight="600" fill="{TEXT}">{esc(b['title'])}</text>
-  <text x="36" y="110" class="m" font-size="10.2" fill="{SUB}">{esc(b['line1'])}</text>
-  <text x="36" y="125" class="m" font-size="9.6" fill="{DIM}">{esc(b['line2'])}</text>
+  <text x="36" y="110" class="m" font-size="9.8" fill="{SUB}">{esc(b['line1'])}</text>
+  <text x="36" y="125" class="m" font-size="9.3" fill="{DIM}">{esc(b['line2'])}</text>
 </svg>"""
         ]
         (DASH / b["filename"]).write_text("\n".join(out) + "\n", encoding="utf-8")
@@ -201,9 +201,9 @@ def make_badges(spec: dict) -> None:
 
 def chart_engines(spec: dict) -> None:
     rows = spec["single_gpu"]
-    W, ROW, PAD_T, BOT = 1060, 60, 108, 52
+    W, ROW, PAD_T, BOT = 1100, 60, 108, 52
     H = PAD_T + ROW * len(rows) + BOT
-    x0, x1 = 336, 988
+    x0, x1 = 380, 1024
     max_val = max(max(r["short"] or 0, r["btree"] or 0) for r in rows)
     vmax = float(math.ceil((max_val + 40) / 100.0) * 100)
     px = lambda v: x0 + (x1 - x0) * (v / vmax)
@@ -221,10 +221,10 @@ def chart_engines(spec: dict) -> None:
         # Legend
         f'  <rect x="{x0}" y="78" width="12" height="12" rx="2" fill="{ACCENT}"/>',
         f'  <text x="{x0 + 18}" y="88" class="m" font-size="11" fill="{SUB}">Short code (~600 tok LRU cache)</text>',
-        f'  <rect x="{x0 + 252}" y="78" width="12" height="12" rx="2" fill="{ACCENT_PAIR}"/>',
-        f'  <text x="{x0 + 270}" y="88" class="m" font-size="11" fill="{SUB}">Long code (9–11K tok B-tree + tests)</text>',
-        f'  <rect x="{x0 + 536}" y="78" width="12" height="12" rx="2" fill="{NEUTRAL_A}"/>',
-        f'  <text x="{x0 + 554}" y="88" class="m" font-size="11" fill="{MUTED}">Other configs</text>',
+        f'  <rect x="{x0 + 244}" y="78" width="12" height="12" rx="2" fill="{ACCENT_PAIR}"/>',
+        f'  <text x="{x0 + 262}" y="88" class="m" font-size="11" fill="{SUB}">Long code (9–11K tok B-tree + tests)</text>',
+        f'  <rect x="{x0 + 520}" y="78" width="12" height="12" rx="2" fill="{NEUTRAL_A}"/>',
+        f'  <text x="{x0 + 538}" y="88" class="m" font-size="11" fill="{MUTED}">Other configs</text>',
     ]
 
     step = 100
@@ -529,8 +529,51 @@ def chart_prefix(spec: dict) -> None:
     (DASH / "chart-prefix-cache.svg").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
+def verify_bounds(spec: dict) -> None:
+    """Fail fast if any dashboard text string can overflow its enclosing card or panel."""
+    m_w = lambda s, fs: len(str(s)) * fs * 0.63
+    s_w = lambda s, fs: len(str(s)) * fs * 0.58
+    errors: list[str] = []
+
+    def check(field: str, width: float, limit: float, text: str) -> None:
+        if width > limit:
+            errors.append(f"{field}: {width:.1f}px > {limit:.1f}px ({len(text)}ch: {text!r})")
+
+    h = spec["hero"]
+    check("hero.subhead", s_w(h["subhead"], 14.5), 680.0, h["subhead"])
+    check("hero.meta", m_w(h["meta"], 12.0), 680.0, h["meta"])
+    check("hero.footer", m_w(h["footer"], 11.0), 680.0, h["footer"])
+    for idx, k in enumerate(h["kpis"]):
+        check(f"hero.kpis[{idx}].label", m_w(k["label"], 10.5), 136.0, k["label"])
+        check(f"hero.kpis[{idx}].value+unit", m_w(k["value"], 23.0) + 5.0 + m_w(k["unit"], 11.5), 136.0, f"{k['value']} {k['unit']}")
+        check(f"hero.kpis[{idx}].note", m_w(k["note"], 9.5), 136.0, k["note"])
+    for idx, c in enumerate(h["cards"]):
+        slot_end = 60.0 + m_w(c["slot"], 12.0)
+        head_start = 370.0 - m_w(c["headline"], 11.0)
+        if slot_end + 8.0 > head_start:
+            errors.append(f"hero.cards[{idx}].slot/headline overlap: {slot_end:.1f} + 8 > {head_start:.1f}")
+        check(f"hero.cards[{idx}].detail", m_w(c["detail"], 9.8), 322.0, c["detail"])
+
+    for b in spec["badges"]:
+        fn = b["filename"]
+        check(f"badges[{fn}].title", s_w(b["title"], 13.0), 288.0, b["title"])
+        check(f"badges[{fn}].line1", m_w(b["line1"], 9.8), 288.0, b["line1"])
+        check(f"badges[{fn}].line2", m_w(b["line2"], 9.3), 288.0, b["line2"])
+
+    for idx, r in enumerate(spec["single_gpu"]):
+        check(f"single_gpu[{idx}].engine", s_w(r["engine"], 13.0), 316.0, r["engine"])
+        check(f"single_gpu[{idx}].weights", m_w(r["weights"], 10.0), 316.0, r["weights"])
+
+    for idx, s in enumerate(spec["scaling"]["series"]):
+        check(f"scaling.series[{idx}].label", m_w(s["label"], 11.0), 448.0, s["label"])
+
+    if errors:
+        raise ValueError("SVG text bounds check failed:\n  " + "\n  ".join(errors))
+
+
 def main() -> None:
     spec = load_dashboard_spec()
+    verify_bounds(spec)
     make_hero(spec)
     make_badges(spec)
     chart_engines(spec)
@@ -540,6 +583,7 @@ def main() -> None:
     generated = [ASSETS / "hero-banner.svg", *sorted(DASH.glob("*.svg"))]
     for f in generated:
         print(f"{f.relative_to(ROOT)}: {f.stat().st_size:,} bytes")
+    print(f"BOUNDS_CHECK=OK ({len(generated)} SVGs)")
 
 
 if __name__ == "__main__":

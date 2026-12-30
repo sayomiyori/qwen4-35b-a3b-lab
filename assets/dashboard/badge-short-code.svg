@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="340" height="140" viewBox="0 0 340 140" role="img" aria-label="693.5 tok/s 1-GPU short code on seppia PR #713 (320W GPU 0, 689.3 at 1M); 691.2 d1d7; 680.7 QEngine 2.5 B; 915.9 TP3 P2P">
   <title>1× RTX 3090 short-code decode</title>
-  <desc>seppia PR #713 (320W, 689 1M) · d1d7 691 · QE2.5 681 · TP3 P2P: 915.9 (B, 953 peak) · prose 299 T=0.6 / 326 T=0</desc>
+  <desc>seppia #713 (320W, 689 1M) · d1d7 691 · QEngine 2.5 B: 681 · TP3 P2P: 916 · prose 299</desc>
   <style>
     .s { font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
     .m { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
@@ -10,6 +10,6 @@
   <rect x="18" y="20" width="3" height="100" rx="1.5" fill="#DC2626"/>
   <text x="36" y="64" class="m" font-size="38" font-weight="600" letter-spacing="-1" fill="#F4EEEC">694<tspan class="m" font-size="14" font-weight="400" letter-spacing="0" dx="7" fill="#8E7D81">tok/s</tspan></text>
   <text x="36" y="90" class="s" font-size="13" font-weight="600" fill="#F4EEEC">1× RTX 3090 short-code decode</text>
-  <text x="36" y="110" class="m" font-size="10.2" fill="#C6B8BB">seppia PR #713 (320W, 689 1M) · d1d7 691 · QE2.5 681</text>
-  <text x="36" y="125" class="m" font-size="9.6" fill="#68585C">TP3 P2P: 915.9 (B, 953 peak) · prose 299 T=0.6 / 326 T=0</text>
+  <text x="36" y="110" class="m" font-size="9.8" fill="#C6B8BB">seppia #713 (320W, 689 1M) · d1d7 691</text>
+  <text x="36" y="125" class="m" font-size="9.3" fill="#68585C">QEngine 2.5 B: 681 · TP3 P2P: 916 · prose 299</text>
 </svg>
