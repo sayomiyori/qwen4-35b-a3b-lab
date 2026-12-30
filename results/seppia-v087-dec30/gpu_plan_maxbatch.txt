@@ -1,0 +1,17 @@
+=== 1. --gpu-plan WITH --max-batch 4 & 5 ===
+--- PR #713 seal2 512K --max-batch 4 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=524288 embed_host=on dense_fp8_repack=off vision=dynamic rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=0.00 GiB, kv_budget=240.49 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=2.60 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=1780.0 MiB), scratch=2179.6 MiB, floor=512.0 MiB, est_free=2.11 GiB, bw=936 GB/s
+
+--- PR #713 seal2 512K --max-batch 5 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=524288 embed_host=on dense_fp8_repack=off vision=dynamic rec_max_slots=5
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=2.82 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=1780.0 MiB), scratch=3324.0 MiB, floor=512.0 MiB, est_free=0.90 GiB, bw=936 GB/s
+

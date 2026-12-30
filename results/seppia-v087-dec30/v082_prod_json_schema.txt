@@ -1,0 +1,2 @@
+v082_prod json_schema [c=1]: valid=8/8 | toks=2347 | wall=8.61s | agg=272.5 tok/s | avg_req=1.08s
+v082_prod json_schema [c=4]: valid=8/8 | toks=2065 | wall=6.39s | agg=323.3 tok/s | avg_req=2.81s

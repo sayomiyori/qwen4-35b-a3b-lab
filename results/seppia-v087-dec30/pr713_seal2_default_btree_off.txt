@@ -1,0 +1,1 @@
+pr713_seal2_default_off: prompt=184 out=11165 | ttft=0.08с | декод 455.1 tok/s | компилируется=False | классов 10

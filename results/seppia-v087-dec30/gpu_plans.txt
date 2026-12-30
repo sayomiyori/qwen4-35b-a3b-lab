@@ -1,0 +1,124 @@
+=== 1. --gpu-plan MATRIX ON IDLE GPU 0 ===
+### BINARY: v0.8.7 ###
+--- v0.8.7 kv=seal2 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=524288 embed_host=on dense_fp8_repack=off vision=dynamic rec_max_slots=2
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=0.00 GiB, kv_budget=240.49 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=2.82 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=1780.0 MiB), scratch=1970.8 MiB, floor=512.0 MiB, est_free=2.22 GiB, bw=936 GB/s
+
+--- v0.8.7 kv=seal2 ctx=1048576 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=1048576 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=3480.0 MiB), scratch=3277.7 MiB, floor=512.0 MiB, est_free=0.51 GiB, bw=936 GB/s
+
+--- v0.8.7 kv=seal4 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal4 ctx=524288 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=3
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=3060.0 MiB), scratch=3203.3 MiB, floor=512.0 MiB, est_free=0.54 GiB, bw=936 GB/s
+
+--- v0.8.7 kv=int8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=int8 ctx=262144 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2800.0 MiB), scratch=3244.3 MiB, floor=512.0 MiB, est_free=0.50 GiB, bw=936 GB/s
+
+--- v0.8.7 kv=fp8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=fp8 ctx=262144 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2680.0 MiB), scratch=3244.3 MiB, floor=512.0 MiB, est_free=0.50 GiB, bw=936 GB/s
+
+### BINARY: v0.8.8-main ###
+--- v0.8.8-main kv=seal2 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=524288 embed_host=on dense_fp8_repack=off vision=dynamic rec_max_slots=2
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=0.00 GiB, kv_budget=240.49 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=2.82 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=1780.0 MiB), scratch=1970.8 MiB, floor=512.0 MiB, est_free=2.22 GiB, bw=936 GB/s
+
+--- v0.8.8-main kv=seal2 ctx=1048576 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=1048576 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=3480.0 MiB), scratch=3277.7 MiB, floor=512.0 MiB, est_free=0.51 GiB, bw=936 GB/s
+
+--- v0.8.8-main kv=seal4 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal4 ctx=524288 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=3
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=3060.0 MiB), scratch=3203.3 MiB, floor=512.0 MiB, est_free=0.54 GiB, bw=936 GB/s
+
+--- v0.8.8-main kv=int8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=int8 ctx=262144 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2800.0 MiB), scratch=3244.3 MiB, floor=512.0 MiB, est_free=0.50 GiB, bw=936 GB/s
+
+--- v0.8.8-main kv=fp8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=fp8 ctx=262144 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2680.0 MiB), scratch=3244.3 MiB, floor=512.0 MiB, est_free=0.50 GiB, bw=936 GB/s
+
+### BINARY: pr-713 ###
+--- pr-713 kv=seal2 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=524288 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=2
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=0.00 GiB, kv_budget=240.49 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=1780.0 MiB), scratch=1585.3 MiB, floor=512.0 MiB, est_free=2.16 GiB, bw=936 GB/s
+
+--- pr-713 kv=seal2 ctx=1048576 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=1048576 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=7
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=3480.0 MiB), scratch=3261.0 MiB, floor=512.0 MiB, est_free=0.52 GiB, bw=936 GB/s
+
+--- pr-713 kv=seal4 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal4 ctx=524288 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=6
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=3060.0 MiB), scratch=3222.9 MiB, floor=512.0 MiB, est_free=0.52 GiB, bw=936 GB/s
+
+--- pr-713 kv=int8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=int8 ctx=262144 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=7
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2800.0 MiB), scratch=3241.1 MiB, floor=512.0 MiB, est_free=0.50 GiB, bw=936 GB/s
+
+--- pr-713 kv=fp8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=fp8 ctx=262144 embed_host=on dense_fp8_repack=off vision=dynamic rec_max_slots=2
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=0.00 GiB, kv_budget=240.49 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=2.60 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2680.0 MiB), scratch=1292.5 MiB, floor=512.0 MiB, est_free=2.94 GiB, bw=936 GB/s
+

@@ -1,6 +1,6 @@
 # PROJECT-MAP.md
 
-Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 35-stage benchmark chronology, verified live `GPU 0` / host snapshot (`hardpro-llm-remote`), and full repository tree.
+Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 36-stage benchmark chronology, verified live `GPU 0` / host snapshot (`hardpro-llm-remote`), and full repository tree.
 
 ---
 
@@ -8,8 +8,8 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 35-sta
 
 | Repository / Host | Owns | Relationship |
 |---|---|---|
-| [`sayomiyori/qwen4-35b-a3b-lab`](https://github.com/sayomiyori/qwen4-35b-a3b-lab) | **Canonical `Qwen4-35B-A3B` benchmark log** (35 stages, 126 JSON records), `benchmarks/results.json`, stdlib Python probes (`bench/`), launchers (`scripts/`), and sanitized raw logs (`results/`, `benchmarks/raw/`) | **Single truth** for Qwen4-35B-A3B hardware numbers on 1×/2×/3× RTX 3090 |
-| [`sayomiyori/rtx3090-llm-benchmarks`](https://github.com/sayomiyori/rtx3090-llm-benchmarks) | Cross-model hub & interactive dashboard comparing Qwen4-35B-A3B, Muse Glimmer 1.5 30B, GLM-5.3-Flash, and DeepSeek-V4.1-Flash-1214 | Flagship 4-model comparison hub |
+| [`sayomiyori/qwen4-35b-a3b-lab`](https://github.com/sayomiyori/qwen4-35b-a3b-lab) | **Canonical `Qwen4-35B-A3B` benchmark log** (36 stages, 130 JSON records), `benchmarks/results.json`, stdlib Python probes (`bench/`), launchers (`scripts/`), and sanitized raw logs (`results/`, `benchmarks/raw/`) | **Single truth** for Qwen4-35B-A3B hardware numbers on 1×/2×/3× RTX 3090 |
+| [`sayomiyori/rtx3090-llm-benchmarks`](https://github.com/sayomiyori/rtx3090-llm-benchmarks) | Cross-model hub & interactive dashboard comparing Qwen4-35B-A3B, Muse Glimmer 1.5 30B, GLM-5.3-Flash, DeepSeek-V4.1-Flash-1214, and Hy4.1-Flash | Flagship 5-model comparison hub |
 | [`sayomiyori/3x3090-moe-flash-lab`](https://github.com/sayomiyori/3x3090-moe-flash-lab) | GLM-5.3-Flash (321B) and DeepSeek-V4.1-Flash-1214 (748B) benchmarks on 2×–3× RTX 3090 | Sibling large-MoE lab |
 | `hardpro-llm-remote` (`hard-pro-llm`) | Live runtime state: running binaries, systemd units, weights on disk, `nvidia-smi` / `topo -p2p` / `/v1/stats` | Live verification source for GPU 0 / 1 / 2 |
 | [`sayomiyori/rtx3090-videogen-lab`](https://github.com/sayomiyori/rtx3090-videogen-lab) | `GPU 2` ComfyUI video/image generation & upscaler benchmarks (`runs.csv`) | Sibling GPU lab |
@@ -18,7 +18,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 35-sta
 
 ---
 
-## 2. Complete 35-Stage History Map (Dec 8–26, 2026)
+## 2. Complete 36-Stage History Map (Dec 8–30, 2026)
 
 | Stages | Focus | Headline Result | Primary Doc & Artifacts |
 |---:|---|---|---|
@@ -40,13 +40,14 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 35-sta
 | **33** | `ReBAR 3× 32 GiB`, ACS `0000:c0:03.1` fix & `seppia v0.8.2` (`ddf065c`, CUDA 13.4) A/B on GPU 0 | **`51.96–52.14 GB/s`** bi / **`26.30–26.40 GB/s`** uni / **`1.03–1.06 us`** P2P (`6/6` pass, clean `dmesg`); `seppia-src ddf065c` `Tree-DFlash2 int8 + Suffix` **`514.8 / 469.8`** code (+17.3 % vs `v0.6.4`), **`242.0 / 246.1`** @40K think (`22.02 GiB`, PR #507) | [`docs/stages.md`](docs/stages.md), [`benchmarks/raw/logs/stage33_seppia_v082_rebar_p2p.txt`](benchmarks/raw/logs/stage33_seppia_v082_rebar_p2p.txt) |
 | **34** | `seppia v0.8.5` (`cu134`) & SealKV matrix (`seal2`/`seal3`/`seal4`/`seal42` vs `v0.8.2`) on GPU 1 | Short decode **`631.8 / 681.1`** (`seal2`), `int8` **`1,330.4 @8`** (+176 %), `seal2` HE **`155/164` (`41.1 s`, `800.4` wall)**; **9.1–9.4× SealKV prefill regression** across all 4 formats (`102.6–103.8 s` vs `10.9–11.4 s` @104K; `int8` unaffected at `10.65 s`); reported in [sfumato-ai/seppia#605](https://github.com/sfumato-ai/seppia/issues/605) | [`docs/stages.md`](docs/stages.md), [`benchmarks/raw/logs/stage34_seppia_v085_sealkv.txt`](benchmarks/raw/logs/stage34_seppia_v085_sealkv.txt), [`results/seppia-v085-dec25/`](results/seppia-v085-dec25/) |
 | **35** | `seppia v0.8.6-pre` (`main` `62c734ba`, CUDA 13.5 `sm_86`, `129/129` CPU tests PASS) pre-release verification on GPU 1 | **`#605` SealKV prefill verified fixed (7.0–7.7× faster vs `v0.8.5`)**: `42K` `4.449 s` (`9,445 tok/s`), `104K` `13.613 / 14.865 / 14.679 / 14.522 s`, `seal2 1M` @214K `34.051 s` (`6,295 tok/s`); `seal2` batch **`1,255.2 @4 / 1,206.2 @8`**, `btree` `428.4` (`True`), `agent_p4` `8/9` (`30.9 s`, `412.3 tok/s`); `#638` fp8 bisect (`8.566–10.955 s` @84K) shows no 10× collapse on `sm_86`; `#639` `--gpu-plan` threshold isolated (`kv_res >= 2,680 MiB` triggers `expert_pinned=16.25 GiB` despite `40/40 resident`) | [`docs/stages.md`](docs/stages.md), [`benchmarks/raw/logs/stage35_seppia_v086_pre.txt`](benchmarks/raw/logs/stage35_seppia_v086_pre.txt), [`results/seppia-v086-dec26/`](results/seppia-v086-dec26/) |
+| **36** | `seppia v0.8.7` (`cu134`), `main v0.8.8` (`8ab05461`), and `PR #713` (`2329333d`, `sm_86` perf pack) exclusively on GPU 0 (`320 W`) | **`PR #713` sets new 1× RTX 3090 solo & prose records at `320 W`**: **`693.5 tok/s`** (`seal2 512K`), **`689.3 tok/s`** (`seal2 1M`), **`298.9` `T=0.6` / `325.8` `T=0`** `club` prose, `455.1` B-tree, `227.3` @104K decode, **`509.8 tok/s`** 4-stream XGrammar JSON-schema with `--max-batch 4` (+57.7 % vs `v0.8.2` `323.3`); `v0.8.7` hits `155/164` HE (`94.5 %`), `9/9` agent (`41.2 s`), `1,197 @8 int8`, `6,434` @214K `1M` (confirming `#703`/`#704`/`#717` do not reproduce on Linux) | [`docs/stages.md`](docs/stages.md), [`benchmarks/raw/logs/stage36_seppia_v087_pr713_gpu0.txt`](benchmarks/raw/logs/stage36_seppia_v087_pr713_gpu0.txt), [`results/seppia-v087-dec30/`](results/seppia-v087-dec30/) |
 
 ---
 
-## 3. Verified Live `GPU 0` & Host Snapshot (`hardpro-llm-remote`, 2026-12-26)
+## 3. Verified Live `GPU 0` & Host Snapshot (`hardpro-llm-remote`, 2026-12-30)
 
 - **Host:** `hard-pro-llm` (`Ubuntu 24.04.5 LTS`, AMD EPYC 7543, 503 GiB RAM, driver `580.196.07` `nvidia-open-p2p`, **permanent `32 768 MiB` BAR1 on all 3 GPUs** via `geforce-bar1-resize`, ACS root ports `80:01.1`/`80:03.1`/`c0:03.1` disabled, `BAR1 P2P` `OK` 6/6, `26.30–26.40 GB/s` uni / `51.96–52.14 GB/s` bi / `1.03–1.06 us`, `memlock unlimited`).
-- **GPU 0 (`22,467 / 24,576 MiB`, `320 W` runtime PL):** managed by user systemd unit `hardpro-seppia-brain.service`, **kept on `v0.8.2` (`ddf065c`) until `#639` and official `v0.8.6` release**:
+- **GPU 0 (`22,467 / 24,576 MiB`, `320 W` runtime PL):** managed by user systemd unit `hardpro-seppia-brain.service`, **kept on `v0.8.2` (`ddf065c`) until `PR #713` lands in an official release**:
   - **Binary:** `seppia` (`v0.8.2`, git `ddf065c`, CUDA 13.4, `l2_hints=ON`, `moe_mma=ON`, `mega_graph=ON`, PR #507 SealKV fix).
   - **Weights & flags:** Stock `UD-IQ4_XS` + `--drafter hybrid --drafter-path <dflash2-radix> --quant kv=seal2,drafter=int8 --embed-host --ctx 524288 --model-id qwen4-35b-a3b --device 0 --host 0.0.0.0 --port 8003`.
   - **Stage 33 A/B verification ([`stage33_seppia_v082_rebar_p2p.txt`](benchmarks/raw/logs/stage33_seppia_v082_rebar_p2p.txt)):** `code` **`514.8 / 469.8 tok/s`** (`accept=3.72/3.31`, +17.3 % vs `v0.6.4`), `40K think` (`42,012` tok) **`242.0` cold / `246.1` warm `parked`** (`ttft 4.21 s / 0.27 s`), short RU `think` `228.2 / 225.6 tok/s`, `22.02 / 23.56 GiB`.
@@ -60,7 +61,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 35-sta
 ```
 qwen4-35b-a3b-lab/
 ├── README.md / README.ru.md      curated summary, integrated tables, SVG dashboard, caveats
-├── PROJECT-MAP.md                this file (boundaries, 35-stage map, live GPU 0 snapshot, tree)
+├── PROJECT-MAP.md                this file (boundaries, 36-stage map, live GPU 0 snapshot, tree)
 ├── llms.txt                      compact plain-text index for LLM/agent retrieval
 ├── LICENSE                       MIT
 ├── assets/
@@ -70,7 +71,7 @@ qwen4-35b-a3b-lab/
 │   ├── single-rtx-3090-benchmarks.md
 │   ├── multi-card-3x3090.md
 │   ├── seppia-512k-tuning.md
-│   ├── stages.md                 full chronological log (Stages 1–35)
+│   ├── stages.md                 full chronological log (Stages 1–36)
 │   ├── engines.md                8 tested engines + exact versions, flags, limits
 │   ├── weights.md                weight sets, DFlash2 packs, SC117 vs Unbound v1.1 vs Stock
 │   ├── repos.md                  audit of third-party repos
@@ -81,10 +82,10 @@ qwen4-35b-a3b-lab/
 │                                 long_gen, needle, realdepth_probe, concurrency, batch, panel, refusal,
 │                                 vision_probe, agent_loop)
 ├── benchmarks/
-│   ├── results.json              machine-readable curated records (126) + dashboard config
+│   ├── results.json              machine-readable curated records (130) + dashboard config
 │   └── raw/                      panel JSONs, c1json runs, raw engine logs, runs.csv, third_party/
-├── results/                      sanitized raw logs for Dec 20–26 stages (engine-refresh-dec20,
-│                                 new-engines-dec21, seppia-v085-dec25, seppia-v086-dec26)
+├── results/                      sanitized raw logs for Dec 20–30 stages (engine-refresh-dec20,
+│                                 new-engines-dec21, seppia-v085-dec25, seppia-v086-dec26, seppia-v087-dec30)
 ├── logs/
 │   ├── engines/                  startup logs (seppia, Strata, vLLM)
 │   └── rig/                      bare-metal rig snapshots (CNS & BAR1 P2P OK)

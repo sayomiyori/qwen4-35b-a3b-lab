@@ -1,0 +1,1 @@
+v087_seal2_ckpt0_off: prompt=184 out=8846 | ttft=0.08с | декод 361.6 tok/s | компилируется=False | классов 10

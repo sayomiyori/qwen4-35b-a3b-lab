@@ -10,6 +10,7 @@ The multi-card numbers live in the [main README](../README.md#benchmarks); the c
 
 | Metric | Result | Conditions |
 | :--- | ---: | :--- |
+| **Peak decode, short code (512K `seal2`, `320 W`)** | **693.5 tok/s** (`689.3` at `1M`) | `seppia` `PR #713` (`2329333d`, CUDA 13.5 `sm_86`, GPU 0 `320 W`), stock `UD-IQ4_XS` + `Tree-DFlash2+Suffix`, `seal2` 512K (`298.9` `T=0.6` / `325.8` `T=0` prose; `--max-batch 4`: `1,088.3 @4` & `509.8` 4-stream JSON-schema) |
 | **Peak decode, short code (262K `int8`)** | **691.2 tok/s** (692.1 peak) | `seppia` `main` (`d1d7b4f`, CUDA 13.5), stock `UD-IQ4_XS` + `DFlash2`, `int8` 262K |
 | **Peak decode, short code (512K `seal2`)** | **680.0 tok/s** | `seppia` `main` (`d1d7b4f`, CUDA 13.5), stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K (`631.8` off / `681.1` low on `v0.8.5`; `614.3` off / `646.6` low on `v0.8.6-pre`) |
 | **Single-card `QEngine` peak (`2.5.0` / `2.4.0` `B`)** | **680.7 tok/s** (`697.1` peak) | `QEngine` 2.5.0 `B` (`INT4-DenseINT4`, `1,198.2 @8`, `1,655.5 @32`; `2.4.0 B` hit `674.3` solo and **`1,819.0 @32`**) |
@@ -86,6 +87,7 @@ Same Python B-tree prompt, greedy, thinking off, same host. Where the loaders al
 
 | Engine | Weights &amp; KV | Short code (~600 tok) | Long code (B-tree, 9–11K tok) | Batch `@8` (1 card) | TTFT |
 | :--- | :--- | ---: | ---: | ---: | ---: |
+| **seppia** `PR #713` (`2329333d`, cu135, `320 W`) | stock `UD-IQ4_XS` + `Tree-DFlash2+Suffix`, `seal2` 512K (`1M`) | **693.5** (**689.3** `1M`) | **455.1** (`True`) | `925.1` (`1,133.1` `mb4`; `1,270.7 @4` `int8`) | **30–80 ms** |
 | **seppia** `main` (`d1d7b4f`, cu135) | stock `UD-IQ4_XS` + `DFlash2`, `int8` 262K | **691.2** | **541.2**¹ | — | **66–80 ms** |
 | **QEngine** 2.5.0 (`B`) | `INT4-DenseINT4` + adaptive `DFlash2`, `fp8` 262K | **680.7** (697.1 peak) | 613.0 (`False`) | **1,198.2** (`1,655.5 @32`) | 60–100 ms |
 | **seppia** `main` (`d1d7b4f`, cu135) | stock `UD-IQ4_XS` + `DFlash2`, `seal2` 512K | **680.0** | **481.7** | — | **70–80 ms** |
@@ -94,6 +96,8 @@ Same Python B-tree prompt, greedy, thinking off, same host. Where the loaders al
 | **seppia** `v0.8.5` (`cu134`) | stock `UD-IQ4_XS` + `Tree-DFlash2+Suffix`, `int8` 262K | **621.7** | **407.9** (`True`) | **1,330.4** (`1,105.4 @4`) | 60–80 ms |
 | **seppia** `v0.8.6-pre` (`62c734ba`, cu135) | stock `UD-IQ4_XS` + `Tree-DFlash2+Suffix`, `seal2` 512K | **614.3** (`646.6` low) | **428.4** (`True`) | **1,206.2** (**`1,255.2 @4`**) | 60–80 ms |
 | **seppia** `v0.8.6-pre` (`62c734ba`, cu135) | stock `UD-IQ4_XS` + `Tree-DFlash2+Suffix`, `int8` 262K | 594.1 | — | **1,044.8** (`905.4 @4`) | 60–80 ms |
+| **seppia** `main v0.8.8` (`8ab05461`, cu135, `320 W`) | stock `UD-IQ4_XS` + `Tree-DFlash2+Suffix`, `seal2` / `int8` | 610.2 (`625.3` low) / 616.9 | 364.2 | `864.8` / **1,227.8** (`1,232.7 @4` `int8`) | 30–80 ms |
+| **seppia** `v0.8.7` (`cu134`, `320 W`) | stock `UD-IQ4_XS` + `Tree-DFlash2+Suffix`, `seal2` / `int8` | 604.5 (`619.2` low) / 609.1 | 361.6 | `851.9` (`1,194.0` `mb4`) / **1,197.2** `int8` | 30–80 ms |
 | **qwen4_fast** `v0.4.1` | stock `UD-IQ4_XS`, 1-slot native engine | **633.5** (`455.6` low) | **466.8** (`True`) | 564.2 (1-slot serial) | 70 ms |
 | **QEngine** 2.5.0 (`A-KF`) | `KF4-DenseINT8` + adaptive `DFlash2`, `fp8` 262K | **576.9** (586.6 peak) | — | **1,036.7** | 80 ms |
 | **QEngine** 2.4.0 (`A-KF`, `b6e103c`) | `KF4-DenseINT8` + adaptive `DFlash2`, `fp8` 262K | **571.1** | — | **1,029.5** (`1,685.1 @32`) | 80 ms |

@@ -1,0 +1,4 @@
+v087_seal2_default_low прогон 1: 616.9 tok/s (600 ток. за 1.1с)
+v087_seal2_default_low прогон 2: 617.8 tok/s (600 ток. за 1.1с)
+v087_seal2_default_low прогон 3: 617.5 tok/s (600 ток. за 1.1с)
+ИТОГ v087_seal2_default_low: средний декод 617.4 tok/s (мин 616.9 / макс 617.8)

@@ -5,7 +5,7 @@ $repo = "sayomiyori/qwen4-35b-a3b-lab"
 $homepage = "https://sayomiyori.github.io/rtx3090-llm-benchmarks/"
 
 $description = @"
-Qwen4-35B-A3B on 1x-3x RTX 3090 (BAR1 P2P 52.1 GB/s, no NVLink): 691 tok/s 1-GPU & 916 tok/s TP3 solo, 1,330 @8 1-GPU & 4,729 tok/s @48 stock (262K), 94.5% HumanEval (41s), 10.4K prefill, 1M seal2 KV across 8 engines (seppia, QEngine, qwen4_fast, Strata, llamAmpere, llama.cpp, Maya, vLLM).
+Qwen4-35B-A3B on 1x-3x RTX 3090 (36 stages, BAR1 P2P 52.1 GB/s, no NVLink): 694 tok/s 1-GPU (seppia #713 320W) & 916 tok/s TP3 solo, 1,330 @8 1-GPU & 4,729 tok/s @48 stock (262K), 94.5% HumanEval (41s), 10.4K prefill, 1M seal2 KV across 8 engines.
 "@
 $description = ($description -replace "\s+", " ").Trim()
 if ($description.Length -gt 350) { throw "description exceeds 350 chars: $($description.Length)" }

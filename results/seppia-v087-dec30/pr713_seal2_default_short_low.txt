@@ -1,0 +1,4 @@
+pr713_seal2_default_low прогон 1: 579.9 tok/s (600 ток. за 1.2с)
+pr713_seal2_default_low прогон 2: 580.6 tok/s (600 ток. за 1.2с)
+pr713_seal2_default_low прогон 3: 580.7 tok/s (600 ток. за 1.2с)
+ИТОГ pr713_seal2_default_low: средний декод 580.4 tok/s (мин 579.9 / макс 580.7)

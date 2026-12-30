@@ -1,0 +1,10 @@
+[pr713_seal2_default_off] 20/164 passed=20 (100.0%) | last=HumanEval/19 865.3 tok/s
+[pr713_seal2_default_off] 40/164 passed=40 (100.0%) | last=HumanEval/39 878.0 tok/s
+[pr713_seal2_default_off] 60/164 passed=60 (100.0%) | last=HumanEval/59 876.2 tok/s
+[pr713_seal2_default_off] 80/164 passed=79 (98.8%) | last=HumanEval/79 1132.0 tok/s
+[pr713_seal2_default_off] 100/164 passed=96 (96.0%) | last=HumanEval/99 1129.5 tok/s
+[pr713_seal2_default_off] 120/164 passed=114 (95.0%) | last=HumanEval/119 1007.9 tok/s
+[pr713_seal2_default_off] 140/164 passed=130 (92.9%) | last=HumanEval/139 915.3 tok/s
+[pr713_seal2_default_off] 160/164 passed=149 (93.1%) | last=HumanEval/159 1371.3 tok/s
+[pr713_seal2_default_off] 164/164 passed=153 (93.3%) | last=HumanEval/163 986.0 tok/s
+HUMANEVAL pr713_seal2_default_off: passed=153/164 (93.3%) | total_tok=32601 | wall=47.1s | mean_decode_tps=1031.8 | agg_wall_tps=691.8 | avg_ttft=70.4ms

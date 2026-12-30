@@ -1,0 +1,2 @@
+pr713_mb4 json_schema [c=1]: valid=8/8 | toks=2126 | wall=7.66s | agg=277.7 tok/s | avg_req=0.96s
+pr713_mb4 json_schema [c=4]: valid=8/8 | toks=2073 | wall=4.07s | agg=509.8 tok/s | avg_req=1.80s

@@ -1,0 +1,1 @@
+v087_seal2_default_off: prompt=184 out=8846 | ttft=0.08с | декод 361.1 tok/s | компилируется=False | классов 10

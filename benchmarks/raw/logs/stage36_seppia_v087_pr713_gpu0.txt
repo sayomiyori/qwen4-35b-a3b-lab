@@ -1,0 +1,185 @@
+# Stage 36: seppia v0.8.7 (cu134), main v0.8.8-dev (8ab05461), and PR #713 (2329333d) on isolated GPU 0 (RTX 3090 24 GiB, sm_86, 320 W cap)
+# Date: 2026-12-30 | Stock 0 MHz | Driver 580.196.07 | CUDA 13.4 (official v0.8.7) & CUDA 13.5.37 (main / PR #713)
+# CPU unit test suite (ctest -L cpu): main 115/115 PASS (20.79 s), PR #713 115/115 PASS (20.25 s)
+
+## 1. --gpu-plan Matrix on Idle GPU 0
+=== 1. --gpu-plan MATRIX ON IDLE GPU 0 ===
+### BINARY: v0.8.7 ###
+--- v0.8.7 kv=seal2 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=524288 embed_host=on dense_fp8_repack=off vision=dynamic rec_max_slots=2
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=0.00 GiB, kv_budget=240.49 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=2.82 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=1780.0 MiB), scratch=1970.8 MiB, floor=512.0 MiB, est_free=2.22 GiB, bw=936 GB/s
+
+--- v0.8.7 kv=seal2 ctx=1048576 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=1048576 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=3480.0 MiB), scratch=3277.7 MiB, floor=512.0 MiB, est_free=0.51 GiB, bw=936 GB/s
+
+--- v0.8.7 kv=seal4 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal4 ctx=524288 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=3
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=3060.0 MiB), scratch=3203.3 MiB, floor=512.0 MiB, est_free=0.54 GiB, bw=936 GB/s
+
+--- v0.8.7 kv=int8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=int8 ctx=262144 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2800.0 MiB), scratch=3244.3 MiB, floor=512.0 MiB, est_free=0.50 GiB, bw=936 GB/s
+
+--- v0.8.7 kv=fp8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=fp8 ctx=262144 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2680.0 MiB), scratch=3244.3 MiB, floor=512.0 MiB, est_free=0.50 GiB, bw=936 GB/s
+
+### BINARY: v0.8.8-main ###
+--- v0.8.8-main kv=seal2 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=524288 embed_host=on dense_fp8_repack=off vision=dynamic rec_max_slots=2
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=0.00 GiB, kv_budget=240.49 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=2.82 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=1780.0 MiB), scratch=1970.8 MiB, floor=512.0 MiB, est_free=2.22 GiB, bw=936 GB/s
+
+--- v0.8.8-main kv=seal2 ctx=1048576 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=1048576 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=3480.0 MiB), scratch=3277.7 MiB, floor=512.0 MiB, est_free=0.51 GiB, bw=936 GB/s
+
+--- v0.8.8-main kv=seal4 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal4 ctx=524288 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=3
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=3060.0 MiB), scratch=3203.3 MiB, floor=512.0 MiB, est_free=0.54 GiB, bw=936 GB/s
+
+--- v0.8.8-main kv=int8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=int8 ctx=262144 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2800.0 MiB), scratch=3244.3 MiB, floor=512.0 MiB, est_free=0.50 GiB, bw=936 GB/s
+
+--- v0.8.8-main kv=fp8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=fp8 ctx=262144 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2680.0 MiB), scratch=3244.3 MiB, floor=512.0 MiB, est_free=0.50 GiB, bw=936 GB/s
+
+### BINARY: pr-713 ###
+--- pr-713 kv=seal2 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=524288 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=2
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=0.00 GiB, kv_budget=240.49 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=1780.0 MiB), scratch=1585.3 MiB, floor=512.0 MiB, est_free=2.16 GiB, bw=936 GB/s
+
+--- pr-713 kv=seal2 ctx=1048576 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=1048576 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=7
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=3480.0 MiB), scratch=3261.0 MiB, floor=512.0 MiB, est_free=0.52 GiB, bw=936 GB/s
+
+--- pr-713 kv=seal4 ctx=524288 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal4 ctx=524288 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=6
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=3060.0 MiB), scratch=3222.9 MiB, floor=512.0 MiB, est_free=0.52 GiB, bw=936 GB/s
+
+--- pr-713 kv=int8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=int8 ctx=262144 embed_host=on dense_fp8_repack=off vision=resident rec_max_slots=7
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=3.26 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2800.0 MiB), scratch=3241.1 MiB, floor=512.0 MiB, est_free=0.50 GiB, bw=936 GB/s
+
+--- pr-713 kv=fp8 ctx=262144 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=fp8 ctx=262144 embed_host=on dense_fp8_repack=off vision=dynamic rec_max_slots=2
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=0.00 GiB, kv_budget=240.49 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=2.60 GiB, experts=16.25 GiB (10240 slots), kv_init=120.0 MiB (res=2680.0 MiB), scratch=1292.5 MiB, floor=512.0 MiB, est_free=2.94 GiB, bw=936 GB/s
+
+
+## 2. --gpu-plan with --max-batch 4 & 5 (PR #713 seal2 512K)
+=== 1. --gpu-plan WITH --max-batch 4 & 5 ===
+--- PR #713 seal2 512K --max-batch 4 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=524288 embed_host=on dense_fp8_repack=off vision=dynamic rec_max_slots=4
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=0.00 GiB, kv_budget=240.49 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=2.60 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=1780.0 MiB), scratch=2179.6 MiB, floor=512.0 MiB, est_free=2.11 GiB, bw=936 GB/s
+
+--- PR #713 seal2 512K --max-batch 5 ---
+GPU Memory Plan: FEASIBLE
+  kv_format=seal2 ctx=524288 embed_host=on dense_fp8_repack=off vision=dynamic rec_max_slots=5
+  residency: resident (40/40), embed_host=on
+  spec: Tree-DFlash2 (int8 | T<=16 user) + Suffix
+  host_ram: expert_pinned=16.25 GiB, kv_budget=224.24 GiB, ple=10.73 GiB (ram)
+  gpu[0]: static=2.82 GiB, experts=16.25 GiB (10240 slots), kv_init=80.0 MiB (res=1780.0 MiB), scratch=3324.0 MiB, floor=512.0 MiB, est_free=0.90 GiB, bw=936 GB/s
+
+
+## 3. [seppia:perf] Cold Long-Context & JSON-Constrained Telemetry
+=== v087_seal2_default/server.log ===
+[seppia:perf] decode_graph=ON(replays=6,partial=graph_cache_sealed) spec_graph=ON(replays=144,partial=graph_cache_sealed) mega_graph=ON(replays=9623) wide_suffix=N/A batch_tree=OFF(graph_cache_sealed) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=42019 generated=300 accept=0.99/rnd prefill=4.749s decode=1.570s ttft=4.749s total=6.319s vram=21.52/23.56GiB
+=== v087_seal2_default/server_104k.log ===
+[seppia:perf] decode_graph=ON(replays=4) spec_graph=ON(replays=151) mega_graph=ON(replays=8) wide_suffix=N/A batch_tree=ON(replays=6) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=104339 generated=300 accept=0.93/rnd prefill=14.148s decode=1.661s ttft=14.148s total=15.809s vram=21.72/23.56GiB
+=== v087_seal2_ckpt0/server_104k.log ===
+[seppia:perf] decode_graph=ON(replays=4) spec_graph=ON(replays=151) mega_graph=ON(replays=8) wide_suffix=N/A batch_tree=ON(replays=6) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=104339 generated=300 accept=0.93/rnd prefill=14.133s decode=1.659s ttft=14.133s total=15.792s vram=21.64/23.56GiB
+=== v087_seal2_1m/server.log ===
+[seppia:perf] decode_graph=ON(replays=8) spec_graph=ON(replays=144) mega_graph=ON(replays=287) wide_suffix=N/A batch_tree=ON(replays=20) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=214341 generated=300 accept=0.97/rnd prefill=33.313s decode=1.598s ttft=33.313s total=34.911s vram=23.09/23.56GiB
+=== v087_int8_262k/server_104k.log ===
+[seppia:perf] decode_graph=ON(replays=5) spec_graph=ON(replays=150) mega_graph=ON(replays=32) wide_suffix=N/A batch_tree=ON(replays=20) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=int8 reuse=none reused=0 prefilled=104339 generated=300 accept=0.93/rnd prefill=10.975s decode=1.596s ttft=10.975s total=12.572s vram=23.31/23.56GiB spill_mode=gpu spill_hit=0.0% cpu_misses=0 promotions=0 m_cross=0
+=== v088_seal2_default/server_104k.log ===
+[seppia:perf] decode_graph=ON(replays=4) spec_graph=ON(replays=151) mega_graph=ON(replays=8) wide_suffix=N/A batch_tree=ON(replays=6) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=104339 generated=300 accept=0.93/rnd prefill=14.243s decode=1.687s ttft=14.243s total=15.930s vram=21.72/23.56GiB
+=== v088_int8_262k/server_104k.log ===
+[seppia:perf] decode_graph=ON(replays=5) spec_graph=ON(replays=150) mega_graph=ON(replays=32) wide_suffix=N/A batch_tree=ON(replays=20) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=int8 reuse=none reused=0 prefilled=104339 generated=300 accept=0.93/rnd prefill=10.994s decode=1.602s ttft=10.994s total=12.596s vram=23.31/23.56GiB spill_mode=gpu spill_hit=0.0% cpu_misses=0 promotions=0 m_cross=0
+=== pr713_seal2_default/server.log ===
+[seppia:perf] decode_graph=OFF(graph_cache_sealed) spec_graph=ON(replays=122,partial=graph_cache_sealed) mega_graph=ON(replays=120) wide_suffix=N/A batch_tree=OFF(graph_cache_sealed) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=42019 generated=300 accept=1.45/rnd prefill=4.744s decode=1.245s ttft=4.744s total=5.989s vram=21.49/23.56GiB
+=== pr713_seal2_default/server_104k.log ===
+[seppia:perf] decode_graph=ON spec_graph=ON(replays=128) mega_graph=ON(replays=124) wide_suffix=N/A batch_tree=ON(replays=6) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=104339 generated=300 accept=1.34/rnd prefill=14.240s decode=1.320s ttft=14.240s total=15.560s vram=21.66/23.56GiB
+=== pr713_seal2_1m/server.log ===
+[seppia:perf] decode_graph=ON spec_graph=ON(replays=89) mega_graph=ON(replays=77) wide_suffix=N/A batch_tree=ON(replays=20) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=61 generated=600 accept=5.74/rnd prefill=0.039s decode=0.867s ttft=0.039s total=0.906s vram=22.67/23.56GiB
+[seppia:perf] decode_graph=ON spec_graph=ON(replays=89) mega_graph=ON(replays=77) wide_suffix=N/A batch_tree=ON(replays=20) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=61 generated=600 accept=5.74/rnd prefill=0.033s decode=0.867s ttft=0.033s total=0.899s vram=22.67/23.56GiB
+[seppia:perf] decode_graph=ON spec_graph=ON(replays=89) mega_graph=ON(replays=77) wide_suffix=N/A batch_tree=ON(replays=20) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=61 generated=600 accept=5.74/rnd prefill=0.033s decode=0.867s ttft=0.033s total=0.900s vram=22.67/23.56GiB
+[seppia:perf] decode_graph=ON spec_graph=ON(replays=137) mega_graph=ON(replays=132) wide_suffix=N/A batch_tree=ON(replays=20) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=214341 generated=300 accept=1.20/rnd prefill=33.628s decode=1.471s ttft=33.628s total=35.099s vram=23.31/23.56GiB spill_mode=gpu spill_hit=0.0% cpu_misses=0 promotions=0 m_cross=0
+=== pr713_int8_262k/server_104k.log ===
+[seppia:perf] decode_graph=ON spec_graph=ON(replays=145) mega_graph=ON(replays=142) wide_suffix=N/A batch_tree=ON(replays=20) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=int8 reuse=none reused=0 prefilled=104339 generated=300 accept=1.06/rnd prefill=11.242s decode=1.382s ttft=11.242s total=12.624s vram=23.31/23.56GiB spill_mode=gpu spill_hit=0.0% cpu_misses=0 promotions=0 m_cross=0
+=== followup/pr713_mb4_server.log ===
+[seppia:perf] decode_graph=ON(replays=10) spec_graph=ON(replays=116) mega_graph=ON(replays=307) wide_suffix=N/A batch_tree=ON(replays=273) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=105 generated=266 accept=1.13/rnd prefill=0.048s decode=1.050s ttft=0.048s total=1.098s vram=21.32/23.56GiB
+[seppia:perf] decode_graph=ON(replays=7) spec_graph=ON(replays=107) mega_graph=ON(replays=307) wide_suffix=N/A batch_tree=ON(replays=273) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=104 generated=270 accept=1.38/rnd prefill=0.046s decode=0.959s ttft=0.046s total=1.005s vram=21.32/23.56GiB
+[seppia:perf] decode_graph=ON(replays=2) spec_graph=ON(replays=96) mega_graph=ON(replays=307) wide_suffix=N/A batch_tree=ON(replays=273) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=104 generated=257 accept=1.74/rnd prefill=0.064s decode=1.219s ttft=0.064s total=1.283s vram=21.32/23.56GiB
+[seppia:perf] decode_graph=ON(replays=13) spec_graph=ON(replays=183) mega_graph=ON(replays=307) wide_suffix=N/A batch_tree=ON(replays=273) l2_hints=ON(cache_hint) l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=105 generated=324 accept=1.11/rnd prefill=0.072s decode=2.542s ttft=0.072s total=2.615s vram=21.32/23.56GiB
+=== followup/v082_server.log ===
+[seppia:perf] decode_graph=ON(replays=10) spec_graph=ON(replays=135) mega_graph=N/A wide_suffix=OFF(constraint) batch_tree=N/A l2_hints=ON l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=105 generated=295 accept=1.05/rnd prefill=0.045s decode=1.169s ttft=0.045s total=1.214s vram=21.88/23.56GiB
+[seppia:perf] decode_graph=ON(replays=7) spec_graph=ON(replays=127) mega_graph=N/A wide_suffix=OFF(constraint) batch_tree=N/A l2_hints=ON l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=104 generated=322 accept=1.42/rnd prefill=0.044s decode=1.058s ttft=0.044s total=1.102s vram=21.88/23.56GiB
+[seppia:perf] decode_graph=ON(replays=7) spec_graph=ON(replays=118) mega_graph=N/A wide_suffix=OFF(constraint) batch_tree=N/A l2_hints=ON l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=104 generated=277 accept=1.40/rnd prefill=0.077s decode=2.227s ttft=0.077s total=2.305s vram=21.93/23.56GiB
+[seppia:perf] decode_graph=ON(replays=14) spec_graph=ON(replays=174) mega_graph=N/A wide_suffix=OFF(constraint) batch_tree=N/A l2_hints=ON l2_persist=OFF(disabled by profile) prefill_gemm_pin=N/A sliding_l2_split=N/A moe_mma=ON kv_format=seal2 reuse=none reused=0 prefilled=105 generated=306 accept=1.06/rnd prefill=0.192s decode=3.216s ttft=0.192s total=3.409s vram=21.95/23.56GiB
