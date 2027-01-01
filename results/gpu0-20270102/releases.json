@@ -45,6 +45,8 @@
       "repo": "alesha-pro/Tundra",
       "release": "v0.3.2",
       "url": "https://github.com/alesha-pro/Tundra/releases/tag/v0.3.2",
+      "published_at": "2027-01-01T20:33:59Z",
+      "source_commit": "0cfedaecff59a650e29eb1a6515f0638c76c1d4d",
       "verified_assets": [
         {
           "filename": "tundra-0.3.2-linux-x86_64-cuda12.8.tar.gz",
@@ -67,6 +69,8 @@
       "repo": "Niko1221/Strata",
       "release": "v0.2.49",
       "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.49",
+      "published_at": "2027-01-01T19:27:33Z",
+      "source_commit": "3a78c82f1db91b6caccec3d5a8b0a4a284372aa0",
       "verified_assets": [
         {
           "filename": "strata-control-0.1.101-linux-x86_64.tar.gz",
@@ -93,6 +97,8 @@
       "repo": "mw00/MayaEngine",
       "release": "v2.0.3",
       "url": "https://github.com/mw00/MayaEngine/releases/tag/v2.0.3",
+      "published_at": "2027-01-01T20:23:36Z",
+      "source_commit": "326a3eab2029a46bf57504e7dc8d19488a28eed9",
       "verified_assets": [
         {
           "filename": "maya-app-2.0.3-linux-x86_64.zip",
