@@ -1,0 +1,163 @@
+{
+  "as_of_utc": "2027-01-02T16:25:00Z",
+  "target": "Linux x86_64, RTX 3090 (sm_86), GPU 0",
+  "releases": [
+    {
+      "repo": "sfumato-ai/seppia",
+      "release": "v0.9.0",
+      "url": "https://github.com/sfumato-ai/seppia/releases/tag/v0.9.0",
+      "verified_assets": [
+        {
+          "filename": "seppia-linux-x86_64-cu134.tar.gz",
+          "sha256": "0969bbf4da810e81352ebdf60e83b09f2d767bad7ea71775c00d7f77fbdd9e25"
+        }
+      ]
+    },
+    {
+      "repo": "ggml-org/llama.cpp",
+      "release": "b13917",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13917",
+      "verified_assets": [
+        {
+          "filename": "cudart-llama-b13917-bin-ubuntu-cuda-13.5-x64.tar.gz",
+          "sha256": "888f67136738211f89089bcac3c2f4a3a9877be2bb779a52d7380729d0ac70b5"
+        },
+        {
+          "filename": "llama-b13917-bin-ubuntu-cuda-13.5-x64.tar.gz",
+          "sha256": "06c71cdb94b2a86d6bc038a5c193f5c56bb999a551cd784894da5e238bc813fe"
+        }
+      ]
+    },
+    {
+      "repo": "dunkman/Basalt-Ampere",
+      "release": "v0.12.0-ampere.4",
+      "url": "https://github.com/dunkman/Basalt-Ampere/releases/tag/v0.12.0-ampere.4",
+      "verified_assets": [
+        {
+          "filename": "basalt-v0.12.0-ampere.4-linux-x64.tar.gz",
+          "sha256": "36a602d1201886ea191a5ebb3ca370b8d704d48eb6bdec9301e5bc5f8105aaee"
+        }
+      ]
+    },
+    {
+      "repo": "alesha-pro/Tundra",
+      "release": "v0.3.2",
+      "url": "https://github.com/alesha-pro/Tundra/releases/tag/v0.3.2",
+      "verified_assets": [
+        {
+          "filename": "tundra-0.3.2-linux-x86_64-cuda12.8.tar.gz",
+          "sha256": "5a41b3b2fc033edadb105bf416b0c83fc984a93ccd07c19966e9e6f8d3f77664"
+        }
+      ]
+    },
+    {
+      "repo": "RustingStudio/RustingStrata",
+      "release": "v1.9.8",
+      "url": "https://github.com/RustingStudio/RustingStrata/releases/tag/v1.9.8",
+      "verified_assets": [
+        {
+          "filename": "rustingstrata-linux-x86_64",
+          "sha256": "f16389e5f0d60539c37e4951dee9acb76553dd73098aa78b1ff18f8364925cec"
+        }
+      ]
+    },
+    {
+      "repo": "Niko1221/Strata",
+      "release": "v0.2.49",
+      "url": "https://github.com/Niko1221/Strata/releases/tag/v0.2.49",
+      "verified_assets": [
+        {
+          "filename": "strata-control-0.1.101-linux-x86_64.tar.gz",
+          "sha256": "ba99dde241a35c15811ad0430889b488367976e42431940007914588264fd9c6"
+        },
+        {
+          "filename": "strata-q4-lite-0.1.101-linux-x86_64-cuda-cuda13.tar.gz",
+          "sha256": "086da87c6b1f093fd87197f8029b4866aaf68451314999700c8e4566b42a8438"
+        }
+      ]
+    },
+    {
+      "repo": "iamwavecut/ninfer-all",
+      "release": "2027-01-02.8",
+      "url": "https://github.com/iamwavecut/ninfer-all/releases/tag/2027-01-02.8",
+      "verified_assets": [
+        {
+          "filename": "ninfer-linux-x64-cuda12.9-sm60-61-70-75-80-86-89-30c8c028e111.tar.zst",
+          "sha256": "a57a9813f5f116cad2a9434f778bce02af69e1e908b6f589043e49d9c277fb63"
+        }
+      ]
+    },
+    {
+      "repo": "mw00/MayaEngine",
+      "release": "v2.0.3",
+      "url": "https://github.com/mw00/MayaEngine/releases/tag/v2.0.3",
+      "verified_assets": [
+        {
+          "filename": "maya-app-2.0.3-linux-x86_64.zip",
+          "sha256": "e8e1923bcc1cfef93c08d855299710ddffe29ccb07ccb20aa67ba10cbc07faf3"
+        },
+        {
+          "filename": "maya-core-2.0.3-linux-x86_64.zip",
+          "sha256": "18211f9d9667712f4cfc0321daa4eec09b2556b23be1e4e55a3380885ba55cfb"
+        },
+        {
+          "filename": "maya-module-ds4-2.0.3-linux-x86_64.zip",
+          "sha256": "b62323c33952066262dd916c3bf78cd3d43c0b1bc3a8e83dfbf4cfe97789cd6d"
+        },
+        {
+          "filename": "maya-module-glm53-2.0.3-linux-x86_64.zip",
+          "sha256": "ab37b119cbfd8bf5ddeb29eb3c9374eae196d666556e0c8c911d35f5061a460f"
+        },
+        {
+          "filename": "maya-module-hy4-2.0.3-linux-x86_64.zip",
+          "sha256": "82990d98eee47563888e51ff072d635b45f7a0e3109baaaa4ab6f68705d178c5"
+        },
+        {
+          "filename": "maya-module-ik2-2.0.3-linux-x86_64.zip",
+          "sha256": "678fadb3813dd8182d37e759c7ea84d94c6cba38abe6cb59da0c51970290c855"
+        },
+        {
+          "filename": "maya-module-nemochonk-2.0.3-linux-x86_64.zip",
+          "sha256": "f4edb329cbc55710e5e2d95a4474ea95133d983777b4fb18f4d9011df0e5a5a2"
+        },
+        {
+          "filename": "maya-module-qwen4moe-2.0.3-linux-x86_64.zip",
+          "sha256": "35161e42ef507388b1f945571a1ff146d53474037ea4221ed4b3cd036fb9019f"
+        },
+        {
+          "filename": "maya-pack-cuda13-2.0.3-linux-x86_64.zip",
+          "sha256": "e1a6d0322b901815717f42d575b46682a87d9b734d65e9f6a6139a3485c32306"
+        }
+      ]
+    },
+    {
+      "repo": "JakeATX/llamAmpere",
+      "release": "v0.9.7",
+      "url": "https://github.com/JakeATX/llamAmpere/releases/tag/v0.9.7",
+      "verified_assets": [
+        {
+          "filename": "llamampere-v0.9.7-linux-x86_64-cuda12-server.tar",
+          "sha256": "486a536161a9ded7cfb2c66027a0b7681774ba47cfa9b28fb5276daf0a0be7bc"
+        }
+      ]
+    },
+    {
+      "repo": "bpx03/QEngine",
+      "release": "v2.7.3",
+      "url": "https://github.com/bpx03/QEngine/releases/tag/v2.7.3",
+      "source_commit": "f5d940ad8a86535e42a49d8abb2c9e17c1a83ccd"
+    },
+    {
+      "repo": "chenwainuo/qwen4_fast",
+      "release": "v0.4.1",
+      "url": "https://github.com/chenwainuo/qwen4_fast/releases/tag/v0.4.1",
+      "existing_checkout": "d0e0fcf"
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "release": "v0.36.0",
+      "url": "https://github.com/vllm-project/vllm/releases/tag/v0.36.0",
+      "package": "vllm==0.36.0"
+    }
+  ]
+}
