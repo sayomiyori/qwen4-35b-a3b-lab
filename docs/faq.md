@@ -98,7 +98,9 @@ Public HumanEval (164 tasks, isolated `python -I` execution via [`bench/humaneva
 
 ### Can Qwen4 run under vLLM on RTX 3090?
 
-Yes, but not on one card. The W4A16 checkpoint leaves 23.08 GiB of weights on a 23.56 GiB device, so `TP1` dies with `CUDA out of memory` before it serves anything. On two cards: **226.5 tok/s** single stream (TP2), **745.2 tok/s** over 8 streams, and **1,697.4 tok/s** aggregate over 24 slots with PP2 at an 8K window — the fastest aggregate on this box before `QEngine` (now surpassed by `QEngine 2.4.0 --replicas 3` at **4,729.0 @48** stock at 262K, and `TP3 P2P` at **2,818.0 @32**), and 2.5–3× slower than `seppia` per stream.
+Yes. [vLLM 0.36.0 on one RTX 3090](../results/gpu0-20270102/README.md#vllm-single-card-check) returned the expected answers for streaming and non-streaming requests with 6 GiB CPU weight offload, disk-backed Engram and a 4,096-token window.
+
+Without CPU weight offload, v0.34.0 ran out of memory at TP1. On two cards that version delivered **226.5 tok/s** for one stream (TP2), **745.2 tok/s** over eight streams and **1,697.4 tok/s** over 24 slots (PP2, 8K).
 
 Three things bite: `--chat-template` is mandatory (the checkpoint ships none, and transformers ≥4.44 refuses to guess), `--max-num-batched-tokens` must stay at 8192 under PP2 (`0 KV cache blocks fit` otherwise), and 1M context does not fit — KV capacity at 262,144 is 487,709 tokens. Details: [`engines.md`](engines.md#vllm), commands: [`setup.md`](setup.md#vllm-w4a16-tp2-and-pp2).
 

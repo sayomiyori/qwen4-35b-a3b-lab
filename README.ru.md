@@ -9,7 +9,7 @@
   <a href="https://github.com/sayomiyori/qwen4-35b-a3b-lab/commits/main"><img src="https://img.shields.io/github/last-commit/sayomiyori/qwen4-35b-a3b-lab?style=flat-square&logo=git&logoColor=F4EEEC&color=8F292F&labelColor=140F11" alt="Last Commit" /></a>
   <a href="docs/single-rtx-3090-benchmarks.md"><img src="https://img.shields.io/badge/1%C3%97%203090-%D0%93%D0%B0%D0%B9%D0%B4-8F292F?style=flat-square&logo=nvidia&logoColor=F4EEEC&labelColor=140F11" alt="Гайд 1× 3090" /></a>
   <a href="docs/multi-card-3x3090.md"><img src="https://img.shields.io/badge/3%C3%97%203090-BAR1%20P2P-8F292F?style=flat-square&labelColor=140F11" alt="3× 3090 и BAR1 P2P" /></a>
-  <a href="docs/stages.md"><img src="https://img.shields.io/badge/%D0%9B%D0%BE%D0%B3-36%20%D1%8D%D1%82%D0%B0%D0%BF%D0%BE%D0%B2-3A262B?style=flat-square&labelColor=140F11" alt="Лог 36 этапов" /></a>
+  <a href="docs/stages.md"><img src="https://img.shields.io/badge/%D0%9B%D0%BE%D0%B3-37%20%D1%8D%D1%82%D0%B0%D0%BF%D0%BE%D0%B2-3A262B?style=flat-square&labelColor=140F11" alt="Лог 37 этапов" /></a>
   <a href="docs/setup.md"><img src="https://img.shields.io/badge/%D0%94%D0%BE%D0%BA-%D0%97%D0%B0%D0%BF%D1%83%D1%81%D0%BA-3A262B?style=flat-square&labelColor=140F11" alt="Запуск" /></a>
   <a href="docs/faq.md"><img src="https://img.shields.io/badge/Docs-FAQ-3A262B?style=flat-square&labelColor=140F11" alt="FAQ" /></a>
   <a href="https://github.com/sayomiyori/rtx3090-llm-benchmarks"><img src="https://img.shields.io/badge/%D0%A5%D0%B0%D0%B1-rtx3090--llm--benchmarks-DC2626?style=flat-square&logo=github&logoColor=F4EEEC&labelColor=140F11" alt="rtx3090-llm-benchmarks" /></a>
@@ -46,11 +46,13 @@
 
 ---
 
-Аппаратно верифицированные замеры (8–30 декабря 2026, 36 этапов) модели **Qwen4-35B-A3B** (35B MoE, ~3B активных параметров на токен, таблица n-gram / PLE на 20B параметров на NVMe и в ОЗУ) на сервере **3× NVIDIA RTX 3090 (72 ГиБ VRAM, `sm_86`, постоянный 3× 32 ГиБ Resizable BAR, BAR1 P2P `26,30–26,40 GB/s` uni / `51,96–52,14 GB/s` bi, без NVLink)** + **AMD EPYC 7543** + **503 ГиБ RAM** на восьми реально запущенных движках (`seppia`, `QEngine`, `qwen4_fast`, `Strata`, `llamAmpere`, `llama.cpp`, `Maya`, `vLLM`) и восьми наборах весов/драфтеров — со всеми флагами запуска, сырыми логами и Python-харнессом без внешних зависимостей.
+Аппаратно верифицированные замеры (8 декабря 2026 — 2 января 2027, 37 этапов) модели **Qwen4-35B-A3B** (35B MoE, ~3B активных параметров на токен, таблица n-gram / PLE на 20B параметров на NVMe и в ОЗУ) на сервере **3× NVIDIA RTX 3090 (72 ГиБ VRAM, `sm_86`, постоянный 3× 32 ГиБ Resizable BAR, BAR1 P2P `26,30–26,40 GB/s` uni / `51,96–52,14 GB/s` bi, без NVLink)** + **AMD EPYC 7543** + **503 ГиБ RAM** на двенадцати движках (`seppia`, `QEngine`, `qwen4_fast`, `Strata`, `Tundra`, `RustingStrata`, `Basalt-Ampere`, `NInfer`, `llamAmpere`, `llama.cpp`, `MayaEngine`, `vLLM`). В репозитории есть настройки запуска, очищенные логи и тесты на стандартной библиотеке Python.
 
 Каждая цифра ниже снята на этом стенде и подтверждена файлами в `results/` и `benchmarks/raw/`. Неподтверждённые или падающие режимы — **контекст 1M на `int8` KV** (падает в `qsa_indexer.cu:1409`; на `seal2` 1M стабилен с иголками 2/2), **регрессия префилла SealKV в `seppia v0.8.5`** ([sfumato-ai/seppia#605](https://github.com/sfumato-ai/seppia/issues/605): исправлена в `v0.8.6-pre` / `v0.8.7`), **просадка `>2K` декода и `slots=2` в `seppia v0.8.7` / `v0.8.8-dev`** (`btree 361–364`, `104K` дек. `178–181`; исправлено в **`PR #713`** до `455,1` B-tree и `227,3` @104K, а `--max-batch 4` возвращает `1 088 @4 / 1 133 @8` и `509,8` на 4-поточном JSON-schema), **1M на `vLLM`** (ёмкость KV 487K), **бенчмарки шире HumanEval 164** (`SWE-bench`/`MMLU` не запускались) и чужие заявления о **1 039 tok/s**, не воспроизведённые даже на их собственном стенде — явно вынесены в ограничения. Стоковые частоты (`0 МГц`) и обратимый разгон **GDDR6X `+1000 МГц` (`10 501 МГц`)** разделены строго.
 
-**Актуальное состояние стенда (30.12.2026 · Этап 36):** Постоянный **3× 32 GiB BAR1** (`geforce-bar1-resize`) и фикс порта ACS (`0000:c0:03.1`) дают `51,96–52,14 GB/s` bi и `1,03–1,06 мкс` P2P (`6/6`). Боевой GPU 0 остаётся на **`seppia v0.8.2` (`ddf065c`, `seal2` 512K)**, а в Этапе 36 строго на `gpu0` (`320 W`) протестированы `v0.8.7` (`cu134`), `main v0.8.8` (`8ab05461`) и **`PR #713`** (`2329333d`, **`693,5 tok/s` соло**, **`298,9` `T=0.6` проза**, **`509,8` на 4-поточном JSON-schema** с `--max-batch 4`). Полный лог: [`docs/stages.md`](docs/stages.md).
+**[Этап 37 · Обновления движков на GPU 0, 2 января 2027](results/gpu0-20270102/README.md)**. Проверил 20 профилей на одной RTX 3090 при 350 Вт. На коротком коде штатная seppia v0.8.2 дала в среднем **684,5 ток/с**, v0.9.0 — **635,2**. У QEngine B первый ответ дал **652,8**, второй повтор с поиском по прошлым ответам — **1 356,7**. В отчёте отдельно приведены все три прогона, суммарная скорость четырёх клиентов и проверка синтаксиса длинного кода. vLLM 0.36.0 с выгрузкой части весов в ОЗУ ответил на два запроса на одной карте.
+
+**Этап 36 · 30 декабря 2026.** Постоянный **3× 32 GiB BAR1** (`geforce-bar1-resize`) и фикс порта ACS (`0000:c0:03.1`) дают `51,96–52,14 GB/s` bi и `1,03–1,06 мкс` P2P (`6/6`). Боевой GPU 0 остаётся на **`seppia v0.8.2` (`ddf065c`, `seal2` 512K)**, а в Этапе 36 строго на `gpu0` (`320 W`) протестированы `v0.8.7` (`cu134`), `main v0.8.8` (`8ab05461`) и **`PR #713`** (`2329333d`, **`693,5 tok/s` соло**, **`298,9` `T=0.6` проза**, **`509,8` на 4-поточном JSON-schema** с `--max-batch 4`). Полный лог: [`docs/stages.md`](docs/stages.md).
 
 ---
 
@@ -235,7 +237,9 @@
 
 <sub>Лончеры: [`docs/setup.md`](docs/setup.md#vllm-w4a16-tp2-and-pp2) · заметки: [`docs/engines.md`](docs/engines.md#vllm) · сырой вывод: [`benchmarks/raw/logs/vllm_bench.out`](benchmarks/raw/logs/vllm_bench.out)</sub>
 
-Чекпойнт `W4A16-FP8PLE` на 42,58 ГиБ оставляет 23,08 ГиБ весов на устройстве с 23,56 ГиБ, поэтому `TP1` падает на старте с `CUDA out of memory`. На двух картах (снято до включения BAR1 P2P, `NCCL_P2P_DISABLE=1`):
+[vLLM 0.36.0 на одной карте](results/gpu0-20270102/README.md#vllm-single-card-check) прошёл проверки обычного и потокового ответа с выгрузкой 6 ГиБ весов в ОЗУ, Engram на диске и окном 4 096 токенов. Ниже приведены скорости для v0.34.0.
+
+В v0.34.0 без выгрузки весов в ОЗУ чекпойнт `W4A16-FP8PLE` на 42,58 ГиБ оставляет 23,08 ГиБ весов на устройстве с 23,56 ГиБ, поэтому `TP1` падает на старте с `CUDA out of memory`. На двух картах (снято до включения BAR1 P2P, `NCCL_P2P_DISABLE=1`):
 
 | Раскладка | ctx / слоты | 1 поток | 4 потока | 8 потоков | 16 потоков | 24 потока |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -421,18 +425,24 @@ flowchart LR
 
 ## Движки и веса
 
-### Движки инференса ([`docs/engines.md`](docs/engines.md)) — 8 проверенных движков
+### Движки инференса ([`docs/engines.md`](docs/engines.md)) — 12 проверенных движков
+
+[В таблице этапа 37](results/gpu0-20270102/README.md) отдельно приведены январские версии и их результаты. Последние четыре строки ниже показывают среднюю скорость на коротком коде в ток/с при 350 Вт.
 
 | Движок | Апстрим | Проверенные версии | Вердикт |
 | :--- | :--- | :--- | :--- |
-| **seppia** | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | `v0.6.3`, `d1d7b4f`, `v0.7.0`, **`v0.8.2` (боевой)**, `v0.8.5`, **`v0.8.6-pre` (`62c734ba`)** | **Лидер 1 GPU соло, префилла и 1M** — `691,2` соло (`d1d7b4f`), `10 407` префилл (`v0.8.2`), `1 330,4 @8 int8` и `155/164 HE за 41,1 с` (`v0.8.5`), `1 255,2 @4 seal2` и фикс `#605` (`v0.8.6-pre`) |
-| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | `2.1.0`, `2.2.0`, **`2.4.0` (`b6e103c`)**, **`2.5.0` (`2cfbac7`)** | **Лидер мультикарты и флота** — `680,7` 1× `B` (`2.5.0`), `1 819,0 @32` 1×, `833,2` TP2, `2 781,4 @16` mixed `2+1`, **`915,9`** TP3, **`4 729,0 @48`** `--replicas 3` сток (`2.4.0`) |
+| **seppia** | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | `v0.6.3`, `d1d7b4f`, `v0.7.0`, **`v0.8.2` (боевой)**, `v0.8.5`, **`v0.8.6-pre` (`62c734ba`)**, `v0.9.0` | **Лидер 1 GPU соло, префилла и 1M** — `691,2` соло (`d1d7b4f`), `10 407` префилл (`v0.8.2`), `1 330,4 @8 int8` и `155/164 HE за 41,1 с` (`v0.8.5`), `1 255,2 @4 seal2` и фикс `#605` (`v0.8.6-pre`) |
+| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | `2.1.0`, `2.2.0`, **`2.4.0` (`b6e103c`)**, **`2.5.0` (`2cfbac7`)**, `2.7.3` | **Лидер мультикарты и флота** — `680,7` 1× `B` (`2.5.0`), `1 819,0 @32` 1×, `833,2` TP2, `2 781,4 @16` mixed `2+1`, **`915,9`** TP3, **`4 729,0 @48`** `--replicas 3` сток (`2.4.0`) |
 | **qwen4_fast** | [`chenwainuo/qwen4_fast`](https://github.com/chenwainuo/qwen4_fast) | **`v0.4.1`** (`hybrid`, `.q4iq`) | **Лидер `club` на 1× и HE `off`** — `633,5` кор., `466,8` B-tree (`True`), **`308,3 / 505,2`** `club` wall, **`155/164` HE за `50,3 с`**, 1 слот |
-| **Strata** (форк и апстрим) | [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) / [`Niko1221/Strata`](https://github.com/Niko1221/Strata) | `ead3842` / `0.2.28` | Uncensored GGUF 512K (`403,1` B-tree) и сплит на 3 карты (`829,5 @8`; `DFlash2` откатывается в `MTP`) |
-| **llamAmpere** | [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | `v0.9.0.5`, **`v0.9.1.2`** (`cuda12`) | Форк `llama.cpp` под Ampere — **`375,5`** кор. (`384,4` пик), **`360,8`** B-tree (`True`), `3 319 / 208,2` @104K (`SJ-KVaRN 4/4`) |
-| **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) | `0.34.0` (`cu130`) | Требует 2 карты (TP1 OOM) — `226,5` соло TP2, `1 697,4 tok/s` на 24 слотах PP2 при окне 8K |
-| **llama.cpp** | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | `b13004` (`MTP n=4`), `b13413` (`DFlash2`) | Базовый ориентир (`213,0` MTP / `203,0` DFlash2), 512K не влезает в 24 ГиБ |
-| **Maya** | [`mw00/project-maya`](https://github.com/mw00/project-maya) | `v1.2.8` (`maya-qwen4moe`) | `155,0 tok/s` (`auto` draft); интересен управляющий вектор `--ablate` |
+| **Strata** (форк и апстрим) | [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) / [`Niko1221/Strata`](https://github.com/Niko1221/Strata) | `ead3842` / `0.2.28`, `v0.2.49` | Uncensored GGUF 512K (`403,1` B-tree) и сплит на 3 карты (`829,5 @8`; `DFlash2` откатывается в `MTP`) |
+| **llamAmpere** | [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | `v0.9.0.5`, **`v0.9.1.2`** (`cuda12`), `v0.9.7` | Форк `llama.cpp` под Ampere — **`375,5`** кор. (`384,4` пик), **`360,8`** B-tree (`True`), `3 319 / 208,2` @104K (`SJ-KVaRN 4/4`) |
+| **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) | `0.34.0` (`cu130`), `0.36.0` | В первом тесте 2 карты (TP1 OOM без выгрузки весов в ОЗУ) — `226,5` соло TP2, `1 697,4 tok/s` на 24 слотах PP2 при окне 8K |
+| **llama.cpp** | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | `b13004` (`MTP n=4`), `b13413` (`DFlash2`), `b13917, b13918` | Базовый ориентир (`213,0` MTP / `203,0` DFlash2), 512K не влезает в 24 ГиБ |
+| **Maya** | [`mw00/MayaEngine`](https://github.com/mw00/MayaEngine) | `v1.2.8` (`maya-qwen4moe`), `v2.0.3, v2.0.5` | `155,0 tok/s` (`auto` draft); интересен управляющий вектор `--ablate` |
+| **Tundra** | [`alesha-pro/Tundra`](https://github.com/alesha-pro/Tundra) | `v0.3.2` | 232,9 авто, 445,5 DFlash2 |
+| **RustingStrata** | [`RustingStudio/RustingStrata`](https://github.com/RustingStudio/RustingStrata) | `v1.9.8` | 140,5 без MTP |
+| **Basalt-Ampere** | [`dunkman/Basalt-Ampere`](https://github.com/dunkman/Basalt-Ampere) | `v0.12.0-ampere.4` | 451,0 с DFlash2 |
+| **NInfer-all** | [`iamwavecut/ninfer-all`](https://github.com/iamwavecut/ninfer-all) | `2027-01-02.8, 2027-01-02.10` | 397,8 и 398,9 с MTP и поиском по контексту |
 
 Разобраны, но не запускались: [`kaiLLM`](https://github.com/the-kaitchup/kaiLLM), [`NInfer-3090`](https://github.com/ashalliants/ninfer-3090), [`HyperQwen`](https://github.com/syv-ai/HyperQwen), [`Mooncake`](https://github.com/kvcache-ai/Mooncake).
 
@@ -501,7 +511,7 @@ CUDA_VISIBLE_DEVICES=0 seppia serve Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf 
 | [`docs/seppia-512k-tuning.md`](docs/seppia-512k-tuning.md) | Что ускорило `seppia` на 512K/1M: сток против Unbound, реальный текст против needle, сборки `cu134`/`cu135` |
 | [`docs/faq.md`](docs/faq.md) | Короткие ответы: 24 ГБ, лучший движок, DFlash2 против MTP, BAR1 P2P без NVLink, 8–64 агентов, выбор кванта |
 | [`docs/stages.md`](docs/stages.md) | Хронологический инженерный лог на 35 этапов со всеми замерами, тупиками и фиксами |
-| [`docs/engines.md`](docs/engines.md) | 8 проверенных движков + 4 разобранных проекта: точные версии, флаги, ограничения |
+| [`docs/engines.md`](docs/engines.md) | 12 проверенных движков, версии, параметры запуска и ограничения |
 | [`docs/weights.md`](docs/weights.md) | Наборы весов, паки `DFlash2`, объём на диске/GPU и особенности форматов |
 | [`docs/repos.md`](docs/repos.md) | Ревизия сторонних репозиториев, заявленные цифры против локальных замеров, проверка 404 |
 | [`docs/methodology.md`](docs/methodology.md) | Железо, промпты, правила подсчёта, поправки при сравнении с чужими бенчмарками и ловушки |

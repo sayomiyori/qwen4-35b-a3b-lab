@@ -2,7 +2,7 @@
 
 [Back to README](../README.md) · [Engines](engines.md) · [Weights](weights.md) · [Repos reviewed](repos.md) · [Methodology](methodology.md) · [Setup](setup.md)
 
-Thirty stages of measuring Qwen4-35B-A3B on 1×, 2×, and 3× RTX 3090 (8–12 December 2026), in the order they happened. Each stage states what was asked, what was measured and what the caveats are. The numbers here and in the follow-up deep-dive pages ([`seppia-512k-tuning.md`](seppia-512k-tuning.md), [`multi-card-3x3090.md`](multi-card-3x3090.md), [`bench/agent_loop.md`](../bench/agent_loop.md)) are the source of every table in the README.
+The table summarizes the original 30 stages. The detailed log continues through [Stage 37](../results/gpu0-20270102/README.md) on 2 January 2027.
 
 | Stage | Topic | Headline |
 |---:|---|---|
@@ -505,7 +505,7 @@ CUDA_VISIBLE_DEVICES=2 python3 terminal/serve/server.py --engine strata \
 
 Докачал чекпойнт `qwen4-w4a16` (42,58 ГиБ, 34 шарда, сверено по `model.safetensors.index.json`, delta 0,00 ГиБ) и прогнал vLLM 0.34.0 (`torch 2.14.0+cu130`, MoE на MARLIN WNA16, PLE 19 ГиБ через `--engram-config.disk_offload true`).
 
-**Одна карта невозможна.** При TP1 веса занимают 23,08 ГиБ из 23,56 на карте, под KV не остаётся памяти: `CUDA out of memory` на старте ([лог](../logs/engines/vllm-tp1-oom.log)). Две карты — минимум, и это первое, что стоит знать перед сравнением с чужими «546 tok/s на одной 3090».
+**В vLLM 0.34.0 без выгрузки весов в ОЗУ одной карты не хватило.** При TP1 веса заняли 23,08 ГиБ из 23,56 ГиБ. Для KV не осталось памяти, и запуск завершился ошибкой `CUDA out of memory` ([лог](../logs/engines/vllm-tp1-oom.log)). На этапе 37 [v0.36.0 с выгрузкой в ОЗУ](../results/gpu0-20270102/README.md#vllm-single-card-check) ответил на два запроса на одной карте.
 
 | Раскладка | ctx / слоты | 1 стрим | 4 стрима | 8 стримов | 24 стрима |
 | :--- | :--- | ---: | ---: | ---: | ---: |
@@ -731,6 +731,16 @@ CUDA_VISIBLE_DEVICES=2 python3 terminal/serve/server.py --engine strata \
    - **`int8 262K`:** `v0.8.7` (`slots=4`) — `609,1` `short_off`, `batch 568,4 / 1 161,7 / 1 197,2`, `104K` **`10,98 с` (`9 507`)** / `188,0`; `main v0.8.8` — `616,9`, `batch 575,9 / 1 232,7 / 1 227,8`, `104K` `10,99 с` (`9 491`) / `187,3`; **`PR #713` (`slots=7`)** — **`642,1`**, `batch` **`619,3 / 1 270,7 / 1 179,8`**, `104K` `11,24 с` (`9 281`) / **`217,1`**.
    - **JSON-schema (8 карточек товара с `strict: true`, `enable_thinking=false`):** боевой `v0.8.2` (`ddf065c`) выдал `8/8` валидных (`272,5 tok/s` на `c=1`, `323,3 tok/s` на `c=4`), тогда как **`PR #713 --max-batch 4`** выдал `8/8` валидных на **`277,7 tok/s` (`c=1`)** и **`509,8 tok/s` (`c=4`, +57,7 % к боевому `v0.8.2`)** при `expert_pinned=0,00 GiB` и `21,32 GiB` VRAM. На `v0.8.7 --max-batch 4` один из запросов упёрся в лимит `max_tokens=350` (`batch_tree=OFF(graph_cache_sealed)`).
    - **Итоги проверок `#639`, `#703`, `#704`/`#717` и статус GPU 0:** `--checkpoint-slots 0` (`#703`) на Linux даёт лишь `+0,3 %` на соло-коде; `#704`/`#717` ограничены Windows WDDM; `#639` (`expert_pinned=16,25 GiB`) сохраняется на `seal4`/`int8`/`1M`, но в `PR #713` закрыт для `fp8 262K` (`0,00 GiB`) и `seal2 512K --max-batch 4` (`0,00 GiB`). Боевой GPU 0 оставлен на `v0.8.2` (`ddf065c`) до решения по переходу на ветку с фиксами `#713`.
+
+## Этап 37 · Обновления на одной RTX 3090, 2 января 2027
+
+[Все 20 профилей и журналы](../results/gpu0-20270102/README.md) · [Сборки и контрольные суммы](../results/gpu0-20270102/releases.json)
+
+На GPU 0 при лимите 350 Вт сравнил короткую генерацию, четыре одновременных запроса и B-дерево. Штатная seppia v0.8.2 с семью слотами дала 684,5 ток/с на коротком коде и 1 075,7 суммарно на четырёх клиентах. Новая v0.9.0 с двумя слотами по умолчанию дала 635,2 и 895,4 соответственно. С `--max-batch 4` время до первого токена у двух последних клиентов сократилось с 0,93 до 0,06 с. Суммарная скорость составила 891,1 ток/с. Штатный сервис оставил на v0.8.2.
+
+QEngine 2.7.3 B сохраняет завершённые ответы для поиска. На одинаковом запросе получил 652,8, 1 238,4 и 1 356,7 ток/с. Для нового запроса ориентиром служит первый прогон. В автоматическом режиме [Strata #13451](https://github.com/Niko1221/Strata/issues/13451) и [Tundra #129](https://github.com/alesha-pro/Tundra/issues/129) показывали MTP, хотя на сборке без слоя MTP работал поиск по суффиксам.
+
+vLLM 0.36.0 с выгрузкой 6 ГиБ весов в ОЗУ и Engram на диске прошёл обычный и потоковый запросы при окне 4 096 токенов. Скорость vLLM в этом режиме не измерял. Для длинного кода проверял синтаксис без исполнения.
 
 ## Границы
 

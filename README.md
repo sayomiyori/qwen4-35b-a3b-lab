@@ -9,7 +9,7 @@
   <a href="https://github.com/sayomiyori/qwen4-35b-a3b-lab/commits/main"><img src="https://img.shields.io/github/last-commit/sayomiyori/qwen4-35b-a3b-lab?style=flat-square&logo=git&logoColor=F4EEEC&color=8F292F&labelColor=140F11" alt="Last Commit" /></a>
   <a href="docs/single-rtx-3090-benchmarks.md"><img src="https://img.shields.io/badge/1%C3%97%203090-Guide-8F292F?style=flat-square&logo=nvidia&logoColor=F4EEEC&labelColor=140F11" alt="1× 3090 Guide" /></a>
   <a href="docs/multi-card-3x3090.md"><img src="https://img.shields.io/badge/3%C3%97%203090-BAR1%20P2P-8F292F?style=flat-square&labelColor=140F11" alt="3× 3090 & BAR1 P2P" /></a>
-  <a href="docs/stages.md"><img src="https://img.shields.io/badge/Log-36%20Stages-3A262B?style=flat-square&labelColor=140F11" alt="36-stage log" /></a>
+  <a href="docs/stages.md"><img src="https://img.shields.io/badge/Log-37%20Stages-3A262B?style=flat-square&labelColor=140F11" alt="37-stage log" /></a>
   <a href="docs/setup.md"><img src="https://img.shields.io/badge/Docs-Setup-3A262B?style=flat-square&labelColor=140F11" alt="Setup" /></a>
   <a href="llms.txt"><img src="https://img.shields.io/badge/Index-llms.txt-3A262B?style=flat-square&labelColor=140F11" alt="llms.txt" /></a>
   <a href="https://github.com/sayomiyori/rtx3090-llm-benchmarks"><img src="https://img.shields.io/badge/Hub-rtx3090--llm--benchmarks-DC2626?style=flat-square&logo=github&logoColor=F4EEEC&labelColor=140F11" alt="rtx3090-llm-benchmarks" /></a>
@@ -44,13 +44,15 @@
 
 ---
 
-Hardware-verified benchmarking (Dec 8–30, 2026, 36 stages) of **Qwen4-35B-A3B** (35B MoE, ~3B active parameters per token, 20B n-gram / PLE table on NVMe + host RAM) on a **3× NVIDIA RTX 3090 (72 GiB VRAM, `sm_86`, permanent 3× 32 GiB Resizable BAR, BAR1 P2P at `26.30–26.40 GB/s` uni / `51.96–52.14 GB/s` bi, no NVLink)** + **AMD EPYC 7543** + **503 GiB RAM** server across eight tested engines (`seppia`, `QEngine`, `qwen4_fast`, `Strata`, `llamAmpere`, `llama.cpp`, `Maya`, `vLLM`) and eight weight/drafter sets, with every launch flag, raw output log, and stdlib Python probe committed.
+Hardware-verified benchmarking (8 Dec 2026 – 2 Jan 2027, 37 stages) of **Qwen4-35B-A3B** (35B MoE, ~3B active parameters per token, 20B n-gram / PLE table on NVMe + host RAM) on a **3× NVIDIA RTX 3090 (72 GiB VRAM, `sm_86`, permanent 3× 32 GiB Resizable BAR, BAR1 P2P at `26.30–26.40 GB/s` uni / `51.96–52.14 GB/s` bi, no NVLink)** + **AMD EPYC 7543** + **503 GiB RAM** server across twelve engines (`seppia`, `QEngine`, `qwen4_fast`, `Strata`, `Tundra`, `RustingStrata`, `Basalt-Ampere`, `NInfer`, `llamAmpere`, `llama.cpp`, `MayaEngine`, `vLLM`). The repository includes launch settings, sanitized logs and standard-library Python probes.
 
 Only own one card? Start with [**Qwen4-35B-A3B on a single RTX 3090**](docs/single-rtx-3090-benchmarks.md) — **693.5 tok/s** solo (`seppia PR #713` on `320 W` GPU 0; **689.3 tok/s** at `1M` and **298.9** `T=0.6` / **325.8** `T=0` prose), **691.2 tok/s** (`seppia d1d7b4f int8`), **680.7 tok/s** (`QEngine 2.5.0 B`), **681.1 / 631.8 tok/s** (`seppia v0.8.5 seal2`, **155/164 = 94.5 % HumanEval in 41.1 s**), **1,330.4 tok/s @8** (`seppia v0.8.5 int8`), **1,270.7 @4** (`PR #713 int8`), **1,255.2 tok/s @4 / 1,206.2 @8** (`seppia v0.8.6-pre seal2`), **1,819.0 tok/s @32** (`QEngine 2.4.0 B`), **10,407 tok/s** 104K cold prefill (`seppia v0.8.2 int8`), and **1M verified on `seal2` KV** (`22.8 GiB`, 2/2 needles).
 
 Every figure below was measured on this server and backed by committed logs in `results/` and `benchmarks/raw/`. Unverified or failing regimes — **1M context on `int8` KV** (crashes in `qsa_indexer.cu:1409`; `seal2` holds 1M cleanly), **`seppia v0.8.5` SealKV prefill regression** ([sfumato-ai/seppia#605](https://github.com/sfumato-ai/seppia/issues/605): 9.1–9.4× slower at 104K; **fixed in `v0.8.6-pre` / `v0.8.7`**), **`seppia v0.8.7` / `v0.8.8-dev` `>2K` decode & `seal2` `slots=2` regression** (`btree 361–364`, `104K` dec `178–181`; **fixed in `PR #713`** at `455.1` B-tree & `227.3` @104K, and `--max-batch 4` restores `1,088 @4 / 1,133 @8` + `509.8` 4-stream JSON-schema), **1M on `vLLM`** (KV capacity is 487K tokens), **suites beyond 164-task HumanEval** (`SWE-bench`/`MMLU` not run), and third-party **1,039 tok/s** claims that did not reproduce on their own harness — are marked explicitly as limits. Stock-clock baselines (`0 MHz`) and reversible **GDDR6X `+1000 MHz` (`10,501 MHz`)** OC runs are kept strictly separate.
 
-**Latest rig state (2026-12-30 · Stage 36):** Permanent **3× 32 GiB BAR1** (`geforce-bar1-resize`) + ACS root-port fix (`0000:c0:03.1`) deliver `51.96–52.14 GB/s` bi / `1.03–1.06 us` P2P (`6/6`). Live GPU 0 remains on **`seppia v0.8.2` (`ddf065c`, `seal2` 512K)** while Stage 36 benchmarked `v0.8.7` (`cu134`), `main v0.8.8` (`8ab05461`), and `PR #713` (`2329333d`, **`693.5 tok/s` solo**, **`298.9` `T=0.6` prose**, **`509.8` 4-stream JSON-schema** with `--max-batch 4`) exclusively on `320 W` GPU 0. Full chronology: [`docs/stages.md`](docs/stages.md).
+**[Stage 37 · GPU 0 refresh, 2 January 2027](results/gpu0-20270102/README.md)** covers 20 profiles on one RTX 3090 at 350 W. On short code, the live seppia v0.8.2 averaged **684.5 tok/s** and v0.9.0 averaged **635.2**. QEngine B reached **652.8** on the first prompt and **1,356.7** on its second repeat with lookup. The report separates repeats, four-client throughput and long-code syntax. vLLM 0.36.0 served two test requests on one card with CPU offload.
+
+**Stage 36 · 30 December 2026.** Permanent **3× 32 GiB BAR1** (`geforce-bar1-resize`) + ACS root-port fix (`0000:c0:03.1`) deliver `51.96–52.14 GB/s` bi / `1.03–1.06 us` P2P (`6/6`). Live GPU 0 remains on **`seppia v0.8.2` (`ddf065c`, `seal2` 512K)** while Stage 36 benchmarked `v0.8.7` (`cu134`), `main v0.8.8` (`8ab05461`), and `PR #713` (`2329333d`, **`693.5 tok/s` solo**, **`298.9` `T=0.6` prose**, **`509.8` 4-stream JSON-schema** with `--max-batch 4`) exclusively on `320 W` GPU 0. Full chronology: [`docs/stages.md`](docs/stages.md).
 
 ---
 
@@ -218,7 +220,9 @@ On real technical prose, decode drops only **6 %** from 132K to 484K (**246 to 2
 
 <sub>Launchers: [`docs/setup.md`](docs/setup.md#vllm-w4a16-tp2-and-pp2) · notes: [`docs/engines.md`](docs/engines.md#vllm) · raw output: [`benchmarks/raw/logs/vllm_bench.out`](benchmarks/raw/logs/vllm_bench.out)</sub>
 
-The 42.58 GiB `W4A16-FP8PLE` checkpoint leaves 23.08 GiB of weights on a 23.56 GiB device, so `TP1` fails at load with `CUDA out of memory`. On two cards (measured prior to the BAR1 P2P DKMS setup, `NCCL_P2P_DISABLE=1`):
+[vLLM 0.36.0 on one card](results/gpu0-20270102/README.md#vllm-single-card-check) passed non-streaming and streaming checks with 6 GiB CPU weight offload, disk-backed Engram and a 4,096-token limit. The rates below are from v0.34.0.
+
+Without CPU weight offload on v0.34.0, the 42.58 GiB `W4A16-FP8PLE` checkpoint leaves 23.08 GiB of weights on a 23.56 GiB device, so `TP1` fails at load with `CUDA out of memory`. On two cards (measured prior to the BAR1 P2P DKMS setup, `NCCL_P2P_DISABLE=1`):
 
 | Layout | ctx / slots | 1 stream | 4 streams | 8 streams | 16 streams | 24 streams |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -404,18 +408,24 @@ Rig snapshots captured on the host: [`logs/rig/rig-snapshot-2026-12-12-p2p.txt`]
 
 ## Engines and weights
 
-### Inference engines ([`docs/engines.md`](docs/engines.md)) — 8 tested engines
+### Inference engines ([`docs/engines.md`](docs/engines.md)) — 12 tested engines
+
+The [Stage 37 table](results/gpu0-20270102/README.md) lists the January builds and rates separately. The last four rows below show mean short-code tok/s at 350 W.
 
 | Engine | Upstream | Versions tested | Verdict |
 | :--- | :--- | :--- | :--- |
-| **seppia** | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | `v0.6.3`, `d1d7b4f`, `v0.7.0`, **`v0.8.2` (live)**, `v0.8.5`, **`v0.8.6-pre` (`62c734ba`)** | **1-GPU solo, prefill &amp; 1M leader** — `691.2` solo (`d1d7b4f`), `10,407` prefill (`v0.8.2`), `1,330.4 @8 int8` &amp; `155/164 HE in 41.1 s` (`v0.8.5`), `1,255.2 @4 seal2` &amp; `#605` fix (`v0.8.6-pre`) |
-| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | `2.1.0`, `2.2.0`, **`2.4.0` (`b6e103c`)**, **`2.5.0` (`2cfbac7`)** | **Multi-GPU &amp; fleet leader** — `680.7` 1× `B` (`2.5.0`), `1,819.0 @32` 1×, `833.2` TP2, `2,781.4 @16` mixed `2+1`, **`915.9`** TP3, **`4,729.0 @48`** `--replicas 3` stock (`2.4.0`) |
+| **seppia** | [`sfumato-ai/seppia`](https://github.com/sfumato-ai/seppia) | `v0.6.3`, `d1d7b4f`, `v0.7.0`, **`v0.8.2` (live)**, `v0.8.5`, **`v0.8.6-pre` (`62c734ba`)**, `v0.9.0` | **1-GPU solo, prefill &amp; 1M leader** — `691.2` solo (`d1d7b4f`), `10,407` prefill (`v0.8.2`), `1,330.4 @8 int8` &amp; `155/164 HE in 41.1 s` (`v0.8.5`), `1,255.2 @4 seal2` &amp; `#605` fix (`v0.8.6-pre`) |
+| **QEngine** | [`bpx03/QEngine`](https://github.com/bpx03/QEngine) | `2.1.0`, `2.2.0`, **`2.4.0` (`b6e103c`)**, **`2.5.0` (`2cfbac7`)**, `2.7.3` | **Multi-GPU &amp; fleet leader** — `680.7` 1× `B` (`2.5.0`), `1,819.0 @32` 1×, `833.2` TP2, `2,781.4 @16` mixed `2+1`, **`915.9`** TP3, **`4,729.0 @48`** `--replicas 3` stock (`2.4.0`) |
 | **qwen4_fast** | [`chenwainuo/qwen4_fast`](https://github.com/chenwainuo/qwen4_fast) | **`v0.4.1`** (`hybrid`, `.q4iq`) | **1-GPU `club` &amp; HE `off` runner-up** — `633.5` short, `466.8` B-tree (`True`), **`308.3 / 505.2`** `club` wall, **`155/164` HE in `50.3 s`**, 1-slot only |
-| **Strata** (fork &amp; upstream) | [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) / [`Niko1221/Strata`](https://github.com/Niko1221/Strata) | `ead3842` / `0.2.28` | Uncensored GGUF 512K (`403.1` B-tree) &amp; 3-card layer split (`829.5 @8`; `DFlash2` drops to `MTP` under split) |
-| **llamAmpere** | [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | `v0.9.0.5`, **`v0.9.1.2`** (`cuda12`) | Ampere-tuned `llama.cpp` fork — **`375.5`** short (`384.4` peak), **`360.8`** B-tree (`True`), `3,319 / 208.2` @104K (`SJ-KVaRN 4/4`) |
-| **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) | `0.34.0` (`cu130`) | 2 cards required (TP1 OOM) — `226.5` solo TP2, `1,697.4 tok/s` over 24 slots PP2 @8K ctx |
-| **llama.cpp** | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | `b13004` (`MTP n=4`), `b13413` (`DFlash2`) | Reference baseline (`213.0` MTP / `203.0` DFlash2), no 512K on 24 GiB |
-| **Maya** | [`mw00/project-maya`](https://github.com/mw00/project-maya) | `v1.2.8` (`maya-qwen4moe`) | `155.0 tok/s` (`auto` draft); `--ablate` refusal-direction vector is useful |
+| **Strata** (fork &amp; upstream) | [`alesha-pro/Strata`](https://github.com/alesha-pro/Strata) / [`Niko1221/Strata`](https://github.com/Niko1221/Strata) | `ead3842` / `0.2.28`, `v0.2.49` | Uncensored GGUF 512K (`403.1` B-tree) &amp; 3-card layer split (`829.5 @8`; `DFlash2` drops to `MTP` under split) |
+| **llamAmpere** | [`JakeATX/llamAmpere`](https://github.com/JakeATX/llamAmpere) | `v0.9.0.5`, **`v0.9.1.2`** (`cuda12`), `v0.9.7` | Ampere-tuned `llama.cpp` fork — **`375.5`** short (`384.4` peak), **`360.8`** B-tree (`True`), `3,319 / 208.2` @104K (`SJ-KVaRN 4/4`) |
+| **vLLM W4A16** | [`vllm-project/vllm`](https://github.com/vllm-project/vllm) | `0.34.0` (`cu130`), `0.36.0` | 2 cards in the original run (TP1 OOM without CPU weight offload) — `226.5` solo TP2, `1,697.4 tok/s` over 24 slots PP2 @8K ctx |
+| **llama.cpp** | [`ggml-org/llama.cpp`](https://github.com/ggml-org/llama.cpp) | `b13004` (`MTP n=4`), `b13413` (`DFlash2`), `b13917, b13918` | Reference baseline (`213.0` MTP / `203.0` DFlash2), no 512K on 24 GiB |
+| **Maya** | [`mw00/MayaEngine`](https://github.com/mw00/MayaEngine) | `v1.2.8` (`maya-qwen4moe`), `v2.0.3, v2.0.5` | `155.0 tok/s` (`auto` draft); `--ablate` refusal-direction vector is useful |
+| **Tundra** | [`alesha-pro/Tundra`](https://github.com/alesha-pro/Tundra) | `v0.3.2` | 232.9 auto, 445.5 DFlash2 |
+| **RustingStrata** | [`RustingStudio/RustingStrata`](https://github.com/RustingStudio/RustingStrata) | `v1.9.8` | 140.5 with MTP off |
+| **Basalt-Ampere** | [`dunkman/Basalt-Ampere`](https://github.com/dunkman/Basalt-Ampere) | `v0.12.0-ampere.4` | 451.0 with DFlash2 |
+| **NInfer-all** | [`iamwavecut/ninfer-all`](https://github.com/iamwavecut/ninfer-all) | `2027-01-02.8, 2027-01-02.10` | 397.8 and 398.9 with MTP and lookup |
 
 Reviewed, not run: [`kaiLLM`](https://github.com/the-kaitchup/kaiLLM), [`NInfer-3090`](https://github.com/ashalliants/ninfer-3090), [`HyperQwen`](https://github.com/syv-ai/HyperQwen), [`Mooncake`](https://github.com/kvcache-ai/Mooncake).
 
@@ -484,7 +494,7 @@ Four non-obvious traps that cost real debugging time:
 | [`docs/seppia-512k-tuning.md`](docs/seppia-512k-tuning.md) | What moved `seppia` at 512K/1M: stock vs Unbound A/B, real-text vs needle depth, `cu134`/`cu135` builds |
 | [`docs/faq.md`](docs/faq.md) | Short answers: 24 GB fit, fastest engine, DFlash2 vs MTP, BAR1 P2P without NVLink, 8–64 agents, quant choice |
 | [`docs/stages.md`](docs/stages.md) | Chronological 35-stage engineering log with every run, dead end, fix, and caveat |
-| [`docs/engines.md`](docs/engines.md) | 8 tested engines + 4 reviewed projects: exact versions, flags, and limits |
+| [`docs/engines.md`](docs/engines.md) | 12 tested engines, release versions, flags and limits |
 | [`docs/weights.md`](docs/weights.md) | Weight sets, `DFlash2` packs, disk/VRAM footprints, and format quirks |
 | [`docs/repos.md`](docs/repos.md) | Audit of third-party repos, published claims vs local measurements, 404 check |
 | [`docs/methodology.md`](docs/methodology.md) | Hardware, prompts, counting rules, cross-project corrections, measurement traps |

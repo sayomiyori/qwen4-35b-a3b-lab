@@ -1,6 +1,8 @@
 # Engines
 
-Every engine I actually ran on this box, in the order it earned its place. Links point at the exact upstream I used or the closest matching release.
+[Stage 37 on 2 January 2027](../results/gpu0-20270102/README.md) compares 20 profiles on GPU 0 and checks vLLM 0.36.0 with CPU offload. The report includes all twelve projects, individual measurements and links to the builds.
+
+## Results through December 2026
 
 | Engine | Upstream | Version used | Verified | License | Role here |
 |---|---|---|---|---|---|
@@ -138,7 +140,7 @@ Its `--ablate` refusal-direction vector (a control vector, no weight edit) is th
 
 **Link:** https://github.com/vllm-project/vllm · **recipes:** [lulakien/qwen4-35b-a3b-2x3090](https://github.com/lulakien/qwen4-35b-a3b-2x3090), [tonyd2wild/Qwen4-35B-A3B-RTX3090](https://github.com/tonyd2wild/Qwen4-35B-A3B-RTX3090)
 
-Measured on 2026-12-09 with the 42.58 GiB W4A16 checkpoint, vLLM 0.34.0, torch 2.14.0+cu130, Marlin WNA16 MoE kernels, PLE (19 GiB) offloaded to disk. Two cards are mandatory, and the two parallel layouts trade single-stream speed for aggregate throughput in opposite directions:
+Measured on 2026-12-09 with the 42.58 GiB W4A16 checkpoint, vLLM 0.34.0, torch 2.14.0+cu130, Marlin WNA16 MoE kernels, PLE (19 GiB) offloaded to disk. The two layouts below used two cards. The [single-card check with CPU offload](../results/gpu0-20270102/README.md#vllm-single-card-check) used v0.36.0.
 
 | Layout | ctx / slots | 1 stream | 4 streams | 8 streams | 24 streams |
 | :--- | :--- | ---: | ---: | ---: | ---: |
@@ -149,7 +151,7 @@ Measured on 2026-12-09 with the 42.58 GiB W4A16 checkpoint, vLLM 0.34.0, torch 2
 What this means in practice:
 
 - **vLLM is 2.5–3× slower than `seppia` per stream** (`226.5` vs `614–691`) and relies on 24 slots at an 8K window for its `1,697 tok/s` aggregate, whereas `QEngine 2.4.0 --replicas 3` reaches `4,729.0 tok/s @48` at full 262K context, and modern single-card `seppia v0.8.5` already reaches `1,330.4 tok/s @8` on 1 GPU (`int8` 262K).
-- **TP1 cannot run here**: 23.08 GiB of weights on a 23.56 GiB card leaves no room for KV ([log](../logs/engines/vllm-tp1-oom.log)).
+- **TP1 failed on v0.34.0 without CPU weight offload.** 23.08 GiB of weights on a 23.56 GiB card leaves no room for KV ([log](../logs/engines/vllm-tp1-oom.log)).
 - **1M does not fit**: KV capacity at 262,144 is 487,709 tokens, four times short. The published 1M recipe from the upstream table cannot be reproduced on 24 GiB cards without FP8 KV and a shorter window than advertised.
 - **`--chat-template` is mandatory**: the checkpoint ships no template, and transformers ≥4.44 refuses to guess (`400: default chat template is no longer allowed`). A copy with `{% generation %}` stripped lives in [`scripts/`](../scripts) notes and in `docs/setup.md`.
 - **MTP is accepted well**: 2.64 tokens per step, 81.8 % average acceptance.

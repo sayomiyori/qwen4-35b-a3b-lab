@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B Lab (1×, 2×, and 3× RTX 3090)
 
-Hardware-verified 36-stage benchmark log (Dec 8–30, 2026) and reproducible setup guide for running Qwen4-35B-A3B on 1×, 2×, or 3× NVIDIA RTX 3090 (24 GiB each, `sm_86`, permanent 3× 32 GiB Resizable BAR, PCIe 4.0 ×16 BAR1 P2P at `26.30–26.40 GB/s` uni / `51.96–52.14 GB/s` bi / `1.03–1.06 us`, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM. Eight engines were measured on this box (`seppia`, `QEngine`, `qwen4_fast`, `Strata` fork & upstream, `llamAmpere`, `llama.cpp`, `Maya`, `vLLM` W4A16 in TP2 and PP2); eight weight/drafter sets (including `QEngine A-KF INT8`, `Checkpoint B INT4-DenseINT4`, `SC117 UD-IQ4_XS`, and `UD-IQ4_XS` `.q4iq`), public OpenAI HumanEval (164 tasks), live Vision (`mmproj-BF16.gguf`), reversible GDDR6X +1000 MHz OC, sanitized raw run artifacts, and a stdlib Python probe + 9-task agent harness live in the repo.
+Hardware-verified 37-stage benchmark log (8 Dec 2026 – 2 Jan 2027) and reproducible setup guide for running Qwen4-35B-A3B on 1×, 2×, or 3× NVIDIA RTX 3090 (24 GiB each, `sm_86`, permanent 3× 32 GiB Resizable BAR, PCIe 4.0 ×16 BAR1 P2P at `26.30–26.40 GB/s` uni / `51.96–52.14 GB/s` bi / `1.03–1.06 us`, no NVLink), AMD EPYC 7543, and 503 GiB usable RAM. Twelve engines were tested (`seppia`, `QEngine`, `qwen4_fast`, `Strata`, `Tundra`, `RustingStrata`, `Basalt-Ampere`, `NInfer`, `llamAmpere`, `llama.cpp`, `MayaEngine`, `vLLM`). Earlier stages include 164-task HumanEval, vision, multi-GPU and overclocking tests.
 
 Repository: https://github.com/sayomiyori/qwen4-35b-a3b-lab
 Benchmark Hub: https://github.com/sayomiyori/rtx3090-llm-benchmarks
@@ -8,7 +8,7 @@ Parent Rig Archive: https://github.com/sayomiyori/3x3090-ai-lab
 Author & Maintainer: sayomiyori (https://github.com/sayomiyori)
 License: MIT
 
-## Headline Verified Numbers (Dec 8–30, 2026 · 36 Stages · 130 JSON Records)
+## Headline Verified Numbers (8 Dec 2026 – 2 Jan 2027 · 37 Stages · 150 JSON Records)
 
 - **Single stream, 1× RTX 3090 (short code & edit)**: **693.5 tok/s** (`seppia PR #713` `2329333d`, `seal2` 512K on `320 W` GPU 0; **689.3 tok/s** at `seal2` 1M; **298.9** `T=0.6` / **325.8** `T=0` `club` prose — new 1× prose record), **691.2 tok/s** (`692.1` peak, `716.2` w/ +1000 MHz mem OC, `seppia d1d7b4f` `int8` 262K), **680.7 tok/s** (`697.1` peak, `QEngine 2.5.0 B`), **681.1 low / 631.8 off** (`seppia v0.8.5 seal2` 512K), **680.0 tok/s** (`seppia d1d7b4f seal2` 512K; `702.1` OC), **674.3 tok/s** (`QEngine 2.4.0 B`), **807.2 tok/s** (`seppia --drafter hybrid --suffix-corpus` code-edit probe vs `790.8` dflash2 baseline), **652.8 tok/s** (`SC117 UD-IQ4_XS` uncensored), **633.5 tok/s** (`qwen4_fast v0.4.1`, `308.3 / 505.2` `club` wall), **614.3 off / 646.6 low** (`seppia v0.8.6-pre` `62c734ba` `seal2` 512K), **610.2 / 604.5** (`seppia main v0.8.8` / `v0.8.7 cu134` on `320 W` GPU 0), **375.5 tok/s** (`llamAmpere v0.9.1.2`).
 - **Single stream, 1× RTX 3090 (long B-tree, 9–11.4K tokens out, compiles)**: **541.2 tok/s** (`seppia` stock `UD-IQ4_XS` `int8` 262K), **507.6 tok/s** (`seppia` `Unbound IQ4_XS` `int8`), **500.4 tok/s** (`seppia --drafter hybrid` `seal2` 512K), **481.7 tok/s** (`seppia d1d7b4f seal2` 512K), **470.7 tok/s** (`QEngine 2.2 A-KF`), **466.8 tok/s** (`qwen4_fast v0.4.1`), **428.4 tok/s** (`seppia v0.8.6-pre seal2`), **407.9 / 405.5 tok/s** (`seppia v0.8.5 int8 / seal2`), **403.1 tok/s** (`Strata` fork `IQ3_XXS`), **360.8 tok/s** (`llamAmpere v0.9.1.2`), **208.0 tok/s** (`llama.cpp b13004` `MTP n=4`). Note: 1× `QEngine B` B-tree (`2.2.0` `576.7`, `2.5.0` `613.0`) printed `compiles=False`, while `TP2` (`689.5` `v2.2`, `562.4` `v2.5`) and `TP3` (`586.6` `v2.2`, `726.2` `v2.4`) compiled cleanly (`compiles=True`).
@@ -45,14 +45,15 @@ License: MIT
 - [Three RTX 3090s: Layer Split vs Tensor Parallel vs Replicas & BAR1 P2P](docs/multi-card-3x3090.md)
 - [seppia 512K & 1M Tuning](docs/seppia-512k-tuning.md)
 - [FAQ](docs/faq.md)
-- [36-Stage Benchmark Log](docs/stages.md)
+- [GPU 0 refresh on 2 Jan 2027](results/gpu0-20270102/README.md) compares 20 profiles and includes the vLLM TP1 offload recipe.
+- [37-Stage Benchmark Log](docs/stages.md)
 - [Inference Engines & Flags](docs/engines.md)
 - [Weight Sets & Drafters](docs/weights.md)
 - [Third-Party Repositories Reviewed](docs/repos.md)
 - [Hardware & Measurement Methodology](docs/methodology.md)
 - [Exact Launch Commands & Profiles](docs/setup.md)
 - [Agent Loop Benchmark (9 tasks)](bench/agent_loop.md)
-- [Machine-readable results (JSON, 130 records)](benchmarks/results.json)
+- [Machine-readable results (JSON, 150 records)](benchmarks/results.json)
 - [Raw run artifacts](benchmarks/raw/README.md)
 - [Probe harness (stdlib Python)](bench/README.md)
 - [Launcher scripts](scripts)

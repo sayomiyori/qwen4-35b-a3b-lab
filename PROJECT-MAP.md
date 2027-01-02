@@ -1,6 +1,6 @@
 # PROJECT-MAP.md
 
-Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 36-stage benchmark chronology, verified live `GPU 0` / host snapshot (`hardpro-llm-remote`), and full repository tree.
+Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 37-stage benchmark chronology, verified live `GPU 0` / host snapshot (`hardpro-llm-remote`), and full repository tree.
 
 ---
 
@@ -8,7 +8,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 36-sta
 
 | Repository / Host | Owns | Relationship |
 |---|---|---|
-| [`sayomiyori/qwen4-35b-a3b-lab`](https://github.com/sayomiyori/qwen4-35b-a3b-lab) | **Canonical `Qwen4-35B-A3B` benchmark log** (36 stages, 130 JSON records), `benchmarks/results.json`, stdlib Python probes (`bench/`), launchers (`scripts/`), and sanitized raw logs (`results/`, `benchmarks/raw/`) | **Single truth** for Qwen4-35B-A3B hardware numbers on 1×/2×/3× RTX 3090 |
+| [`sayomiyori/qwen4-35b-a3b-lab`](https://github.com/sayomiyori/qwen4-35b-a3b-lab) | **Canonical `Qwen4-35B-A3B` benchmark log** (37 stages, 150 JSON records), `benchmarks/results.json`, stdlib Python probes (`bench/`), launchers (`scripts/`), and sanitized raw logs (`results/`, `benchmarks/raw/`) | **Single truth** for Qwen4-35B-A3B hardware numbers on 1×/2×/3× RTX 3090 |
 | [`sayomiyori/rtx3090-llm-benchmarks`](https://github.com/sayomiyori/rtx3090-llm-benchmarks) | Cross-model hub & interactive dashboard comparing Qwen4-35B-A3B, Muse Glimmer 1.5 30B, GLM-5.3-Flash, DeepSeek-V4.1-Flash-1214, and Hy4.1-Flash | Flagship 5-model comparison hub |
 | [`sayomiyori/3x3090-moe-flash-lab`](https://github.com/sayomiyori/3x3090-moe-flash-lab) | GLM-5.3-Flash (321B) and DeepSeek-V4.1-Flash-1214 (748B) benchmarks on 2×–3× RTX 3090 | Sibling large-MoE lab |
 | `hardpro-llm-remote` (`hard-pro-llm`) | Live runtime state: running binaries, systemd units, weights on disk, `nvidia-smi` / `topo -p2p` / `/v1/stats` | Live verification source for GPU 0 / 1 / 2 |
@@ -18,7 +18,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 36-sta
 
 ---
 
-## 2. Complete 36-Stage History Map (Dec 8–30, 2026)
+## 2. Complete 37-Stage History Map (8 Dec 2026 – 2 Jan 2027)
 
 | Stages | Focus | Headline Result | Primary Doc & Artifacts |
 |---:|---|---|---|
@@ -41,6 +41,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 36-sta
 | **34** | `seppia v0.8.5` (`cu134`) & SealKV matrix (`seal2`/`seal3`/`seal4`/`seal42` vs `v0.8.2`) on GPU 1 | Short decode **`631.8 / 681.1`** (`seal2`), `int8` **`1,330.4 @8`** (+176 %), `seal2` HE **`155/164` (`41.1 s`, `800.4` wall)**; **9.1–9.4× SealKV prefill regression** across all 4 formats (`102.6–103.8 s` vs `10.9–11.4 s` @104K; `int8` unaffected at `10.65 s`); reported in [sfumato-ai/seppia#605](https://github.com/sfumato-ai/seppia/issues/605) | [`docs/stages.md`](docs/stages.md), [`benchmarks/raw/logs/stage34_seppia_v085_sealkv.txt`](benchmarks/raw/logs/stage34_seppia_v085_sealkv.txt), [`results/seppia-v085-dec25/`](results/seppia-v085-dec25/) |
 | **35** | `seppia v0.8.6-pre` (`main` `62c734ba`, CUDA 13.5 `sm_86`, `129/129` CPU tests PASS) pre-release verification on GPU 1 | **`#605` SealKV prefill verified fixed (7.0–7.7× faster vs `v0.8.5`)**: `42K` `4.449 s` (`9,445 tok/s`), `104K` `13.613 / 14.865 / 14.679 / 14.522 s`, `seal2 1M` @214K `34.051 s` (`6,295 tok/s`); `seal2` batch **`1,255.2 @4 / 1,206.2 @8`**, `btree` `428.4` (`True`), `agent_p4` `8/9` (`30.9 s`, `412.3 tok/s`); `#638` fp8 bisect (`8.566–10.955 s` @84K) shows no 10× collapse on `sm_86`; `#639` `--gpu-plan` threshold isolated (`kv_res >= 2,680 MiB` triggers `expert_pinned=16.25 GiB` despite `40/40 resident`) | [`docs/stages.md`](docs/stages.md), [`benchmarks/raw/logs/stage35_seppia_v086_pre.txt`](benchmarks/raw/logs/stage35_seppia_v086_pre.txt), [`results/seppia-v086-dec26/`](results/seppia-v086-dec26/) |
 | **36** | `seppia v0.8.7` (`cu134`), `main v0.8.8` (`8ab05461`), and `PR #713` (`2329333d`, `sm_86` perf pack) exclusively on GPU 0 (`320 W`) | **`PR #713` sets new 1× RTX 3090 solo & prose records at `320 W`**: **`693.5 tok/s`** (`seal2 512K`), **`689.3 tok/s`** (`seal2 1M`), **`298.9` `T=0.6` / `325.8` `T=0`** `club` prose, `455.1` B-tree, `227.3` @104K decode, **`509.8 tok/s`** 4-stream XGrammar JSON-schema with `--max-batch 4` (+57.7 % vs `v0.8.2` `323.3`); `v0.8.7` hits `155/164` HE (`94.5 %`), `9/9` agent (`41.2 s`), `1,197 @8 int8`, `6,434` @214K `1M` (confirming `#703`/`#704`/`#717` do not reproduce on Linux) | [`docs/stages.md`](docs/stages.md), [`benchmarks/raw/logs/stage36_seppia_v087_pr713_gpu0.txt`](benchmarks/raw/logs/stage36_seppia_v087_pr713_gpu0.txt), [`results/seppia-v087-dec30/`](results/seppia-v087-dec30/) |
+| **37** | 12 engines on GPU 0 at 350 W | 20 profiles, seppia v0.8.2 vs v0.9.0 at 684.5 vs 635.2 tok/s, vLLM 0.36.0 TP1 smoke check with CPU offload | [Report, verification and logs](results/gpu0-20270102/README.md) |
 
 ---
 
@@ -61,7 +62,7 @@ Unified map for `sayomiyori/qwen4-35b-a3b-lab` — repository boundaries, 36-sta
 ```
 qwen4-35b-a3b-lab/
 ├── README.md / README.ru.md      curated summary, integrated tables, SVG dashboard, caveats
-├── PROJECT-MAP.md                this file (boundaries, 36-stage map, live GPU 0 snapshot, tree)
+├── PROJECT-MAP.md                this file (boundaries, 37-stage map, live GPU 0 snapshot, tree)
 ├── llms.txt                      compact plain-text index for LLM/agent retrieval
 ├── LICENSE                       MIT
 ├── assets/
@@ -71,8 +72,8 @@ qwen4-35b-a3b-lab/
 │   ├── single-rtx-3090-benchmarks.md
 │   ├── multi-card-3x3090.md
 │   ├── seppia-512k-tuning.md
-│   ├── stages.md                 full chronological log (Stages 1–36)
-│   ├── engines.md                8 tested engines + exact versions, flags, limits
+│   ├── stages.md                 full chronological log (Stages 1–37)
+│   ├── engines.md                12 tested engines + exact versions, flags, limits
 │   ├── weights.md                weight sets, DFlash2 packs, SC117 vs Unbound v1.1 vs Stock
 │   ├── repos.md                  audit of third-party repos
 │   ├── methodology.md            hardware, prompts, counting rules, measurement traps
@@ -82,7 +83,7 @@ qwen4-35b-a3b-lab/
 │                                 long_gen, needle, realdepth_probe, concurrency, batch, panel, refusal,
 │                                 vision_probe, agent_loop)
 ├── benchmarks/
-│   ├── results.json              machine-readable curated records (130) + dashboard config
+│   ├── results.json              machine-readable curated records (150) + dashboard config
 │   └── raw/                      panel JSONs, c1json runs, raw engine logs, runs.csv, third_party/
 ├── results/                      sanitized raw logs for Dec 20–30 stages (engine-refresh-dec20,
 │                                 new-engines-dec21, seppia-v085-dec25, seppia-v086-dec26, seppia-v087-dec30)

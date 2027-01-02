@@ -126,7 +126,7 @@ The engine binary `build/maya-qwen4moe` speaks a stdin/stdout protocol; `maya.py
 
 ## vLLM W4A16, TP2 and PP2
 
-vLLM is the only engine here that needs two cards: the 42.58 GiB W4A16 checkpoint leaves 23.08 GiB of weights on a 23.56 GiB card at TP1, so single-card vLLM dies with `CUDA out of memory` before it serves anything ([log](../logs/engines/vllm-tp1-oom.log)).
+For a single card use the [v0.36.0 TP1 smoke test recipe](../results/gpu0-20270102/README.md#vllm-single-card-check) with CPU weight offload. The two-card procedure below is for v0.34.0. Without CPU weight offload the 42.58 GiB checkpoint occupied 23.08 GiB of a 23.56 GiB card at TP1 and left too little room for KV ([log](../logs/engines/vllm-tp1-oom.log)).
 
 ```bash
 export CUDA_VISIBLE_DEVICES=1,2
