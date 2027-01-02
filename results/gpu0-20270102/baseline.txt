@@ -1,0 +1,12 @@
+seppia v0.8.2 (ddf065c) | UD-IQ4_XS | hybrid, int8 DFlash2 + suffix | seal2 | ctx 524288
+GPU 0, RTX 3090, 350 W power limit (baseline)
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+baseline прогон 1: 681.1 tok/s (600 ток. за 0.9с)
+baseline прогон 2: 686.6 tok/s (600 ток. за 0.9с)
+baseline прогон 3: 685.6 tok/s (600 ток. за 0.9с)
+ИТОГ baseline: средний декод 684.5 tok/s (мин 681.1 / макс 686.6)
+модель: qwen4-35b-a3b
+baseline [4]: 1600 ток. за 1.49с | агрегат 1075.7 tok/s | по стриму [269.0, 279.9, 296.3, 290.9] | ttft [0.03, 0.07, 0.07, 0.07] | ошибок 0
+baseline: prompt=184 out=9516 | ttft=0.19с | декод 476.9 tok/s | компилируется=False | классов 10
+Python compile: invalid syntax, line 511
+Both parts compile after splitting at a standalone --- line: ok

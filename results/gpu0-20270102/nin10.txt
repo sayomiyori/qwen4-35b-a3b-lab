@@ -1,0 +1,13 @@
+NInfer-all 2027-01-02.10 | UD-IQ4_XS converted to .ninfer | MTP + context lookup | int8 | ctx 65536
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 22565 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+nin10 прогон 1: 388.3 tok/s (600 ток. за 1.6с)
+nin10 прогон 2: 404.1 tok/s (600 ток. за 1.5с)
+nin10 прогон 3: 404.3 tok/s (600 ток. за 1.5с)
+ИТОГ nin10: средний декод 398.9 tok/s (мин 388.3 / макс 404.3)
+модель: qwen4-35b-a3b
+nin10 [4]: 1600 ток. за 3.96с | агрегат 404.2 tok/s | по стриму [404.9, 202.1, 134.8, 101.1] | ttft [0.01, 1.0, 1.99, 2.98] | ошибок 0
+nin10: prompt=184 out=10285 | ttft=0.09с | декод 349.0 tok/s | компилируется=False | классов 10
+Python compile: invalid syntax, line 518
+Both parts compile after splitting at a standalone --- line: ok

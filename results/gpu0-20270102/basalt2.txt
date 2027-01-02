@@ -1,0 +1,12 @@
+Basalt-Ampere v0.12.0-ampere.4 | UD-IQ4_XS converted to .basalt | DFlash2 pack | int8 | ctx 32768
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 19759 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+basalt2 прогон 1: 395.7 tok/s (600 ток. за 1.7с)
+basalt2 прогон 2: 479.3 tok/s (600 ток. за 1.3с)
+basalt2 прогон 3: 477.9 tok/s (600 ток. за 1.3с)
+ИТОГ basalt2: средний декод 451.0 tok/s (мин 395.7 / макс 479.3)
+модель: qwen4-35b-a3b
+basalt2 [4]: 1600 ток. за 3.45с | агрегат 463.1 tok/s | по стриму [455.4, 115.8, 228.8, 153.8] | ttft [0.02, 2.61, 0.89, 1.76] | ошибок 0
+basalt2: prompt=184 out=9479 | ttft=0.16с | декод 373.2 tok/s | компилируется=True | классов 10
+Python compile: ok

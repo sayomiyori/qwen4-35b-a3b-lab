@@ -1,0 +1,12 @@
+seppia v0.9.0 cu134 | UD-IQ4_XS | hybrid, int8 DFlash2 + suffix | seal2 | ctx 524288
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 22661 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+seppia_batch4 прогон 1: 594.9 tok/s (600 ток. за 1.1с)
+seppia_batch4 прогон 2: 594.6 tok/s (600 ток. за 1.0с)
+seppia_batch4 прогон 3: 595.4 tok/s (600 ток. за 1.0с)
+ИТОГ seppia_batch4: средний декод 595.0 tok/s (мин 594.6 / макс 595.4)
+модель: qwen4-35b-a3b
+seppia_batch4 [4]: 1600 ток. за 1.8с | агрегат 891.1 tok/s | по стриму [222.9, 223.1, 223.0, 224.0] | ttft [0.06, 0.06, 0.06, 0.06] | ошибок 0
+seppia_batch4: prompt=184 out=9405 | ttft=0.08с | декод 451.2 tok/s | компилируется=True | классов 10
+Python compile: ok

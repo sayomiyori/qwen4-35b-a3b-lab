@@ -1,0 +1,12 @@
+llama.cpp b13917 | UD-IQ4_XS | DFlash2 BF16, n=7 | default | ctx 65536
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 21611 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+llama прогон 1: 243.9 tok/s (600 ток. за 2.7с)
+llama прогон 2: 253.1 tok/s (600 ток. за 2.5с)
+llama прогон 3: 254.5 tok/s (600 ток. за 2.4с)
+ИТОГ llama: средний декод 250.5 tok/s (мин 243.9 / макс 254.5)
+модель: qwen4-35b-a3b
+llama [4]: 1600 ток. за 6.77с | агрегат 236.3 tok/s | по стриму [117.6, 233.4, 59.1, 78.7] | ttft [1.78, 0.06, 5.15, 3.46] | ошибок 0
+llama: prompt=184 out=10793 | ttft=0.2с | декод 180.1 tok/s | компилируется=True | классов 10
+Python compile: ok

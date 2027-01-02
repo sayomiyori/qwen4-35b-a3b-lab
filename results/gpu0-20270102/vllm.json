@@ -1,0 +1,20 @@
+{
+  "engine": "vLLM",
+  "version": "0.36.0",
+  "date": "2027-01-02",
+  "gpu": "0, NVIDIA GeForce RTX 3090, 22453 MiB, 350.00 W",
+  "model": "W4A16-FP8PLE",
+  "context_window": 4096,
+  "cpu_offload_gb": 6,
+  "engram_disk_offload": true,
+  "nonstream": {
+    "output": "42",
+    "completion_tokens": 3,
+    "finish_reason": "stop"
+  },
+  "stream": {
+    "output": "1,2,3,4,5",
+    "completion_tokens": 10,
+    "done_events": 1
+  }
+}

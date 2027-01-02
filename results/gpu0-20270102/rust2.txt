@@ -1,0 +1,13 @@
+RustingStrata v1.9.8 | UD-IQ4_XS | MTP off | f16 | ctx 32768
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 20549 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 2 | finish = stop
+rust2 прогон 1: 127.7 tok/s (600 ток. за 4.8с)
+rust2 прогон 2: 146.6 tok/s (600 ток. за 4.1с)
+rust2 прогон 3: 147.1 tok/s (600 ток. за 4.1с)
+ИТОГ rust2: средний декод 140.5 tok/s (мин 127.7 / макс 147.1)
+модель: Qwen4-35B-A3B-UD-IQ4_XS
+rust2 [4]: 1600 ток. за 11.02с | агрегат 145.1 tok/s | по стриму [145.0, 72.6, 48.4, 36.3] | ttft [0.03, 2.79, 5.54, 8.29] | ошибок 0
+rust2: prompt=184 out=10128 | ttft=0.15с | декод 132.7 tok/s | компилируется=False | классов 10
+Python compile: invalid syntax, line 559
+Both parts compile after splitting at a standalone --- line: ok

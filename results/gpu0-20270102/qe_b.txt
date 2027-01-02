@@ -1,0 +1,13 @@
+QEngine 2.7.3 | B INT4-DenseINT4 | DFlash2 + lookup | FP8 (default) | ctx 262144
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 23509 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+qe_b прогон 1: 652.8 tok/s (600 ток. за 1.0с)
+qe_b прогон 2: 1238.4 tok/s (600 ток. за 0.5с)
+qe_b прогон 3: 1356.7 tok/s (600 ток. за 0.5с)
+ИТОГ qe_b: средний декод 1082.6 tok/s (мин 652.8 / макс 1356.7)
+модель: qwen4-35b-a3b-qengine-int4
+qe_b [4]: 1600 ток. за 1.27с | агрегат 1257.4 tok/s | по стриму [381.4, 375.5, 314.7, 448.0] | ttft [0.07, 0.16, 0.11, 0.2] | ошибок 0
+qe_b: prompt=184 out=8909 | ttft=0.08с | декод 620.4 tok/s | компилируется=False | классов 10
+Python compile: invalid syntax, line 465
+Both parts compile after splitting at a standalone --- line: ok

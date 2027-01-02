@@ -1,0 +1,12 @@
+QEngine 2.7.3 | A-KF KF4-DenseINT8 | DFlash2 + lookup | FP8 (default) | ctx 262144
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 23533 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+qe_a прогон 1: 560.0 tok/s (600 ток. за 1.2с)
+qe_a прогон 2: 586.0 tok/s (600 ток. за 1.1с)
+qe_a прогон 3: 982.6 tok/s (600 ток. за 0.7с)
+ИТОГ qe_a: средний декод 709.5 tok/s (мин 560.0 / макс 982.6)
+модель: qwen4-35b-a3b-qengine
+qe_a [4]: 1600 ток. за 1.71с | агрегат 934.3 tok/s | по стриму [233.7, 238.3, 314.0, 237.0] | ttft [0.07, 0.11, 0.2, 0.16] | ошибок 0
+qe_a: prompt=184 out=10716 | ttft=0.07с | декод 497.5 tok/s | компилируется=True | классов 10
+Python compile: ok

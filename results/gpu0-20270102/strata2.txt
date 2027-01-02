@@ -1,0 +1,13 @@
+Strata v0.2.49 / 0.1.101 | GSQ-RCO IQ3_XXS trunk40 | lookup | int8 | ctx 65536
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 15717 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+strata2 прогон 1: 210.8 tok/s (600 ток. за 3.0с)
+strata2 прогон 2: 210.7 tok/s (600 ток. за 2.9с)
+strata2 прогон 3: 210.5 tok/s (600 ток. за 2.9с)
+ИТОГ strata2: средний декод 210.6 tok/s (мин 210.5 / макс 210.8)
+модель: qwen4-35b-gsq-iq3xxs
+strata2 [4]: 1600 ток. за 8.0с | агрегат 200.0 tok/s | по стриму [199.9, 100.0, 66.7, 50.0] | ttft [0.02, 2.02, 4.02, 6.02] | ошибок 0
+strata2: prompt=184 out=9955 | ttft=0.14с | декод 239.3 tok/s | компилируется=False | классов 10
+Python compile: invalid syntax, line 534
+Both parts compile after splitting at a standalone --- line: ok

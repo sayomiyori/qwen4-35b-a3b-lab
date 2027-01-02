@@ -1,0 +1,13 @@
+Strata v0.2.49 / 0.1.101 | GSQ-RCO IQ3_XXS trunk40 | DFlash2 Q4_0 | int8 | ctx 65536
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 16351 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+strata_df прогон 1: 325.0 tok/s (600 ток. за 2.0с)
+strata_df прогон 2: 324.7 tok/s (600 ток. за 1.9с)
+strata_df прогон 3: 323.9 tok/s (600 ток. за 1.9с)
+ИТОГ strata_df: средний декод 324.5 tok/s (мин 323.9 / макс 325.0)
+модель: qwen4-35b-gsq-iq3xxs
+strata_df [4]: 1600 ток. за 5.17с | агрегат 309.6 tok/s | по стриму [289.1, 101.3, 153.3, 77.4] | ttft [0.02, 2.63, 1.4, 3.96] | ошибок 0
+strata_df: prompt=184 out=9955 | ttft=0.14с | декод 386.7 tok/s | компилируется=False | классов 10
+Python compile: invalid syntax, line 534
+Both parts compile after splitting at a standalone --- line: ok

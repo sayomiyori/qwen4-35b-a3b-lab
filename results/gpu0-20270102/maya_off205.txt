@@ -1,0 +1,12 @@
+MayaEngine v2.0.5 | UD-IQ4_XS | default | default | ctx 32768
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 21549 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+maya_off205 прогон 1: 192.8 tok/s (600 ток. за 3.4с)
+maya_off205 прогон 2: 197.5 tok/s (600 ток. за 3.1с)
+maya_off205 прогон 3: 197.4 tok/s (600 ток. за 3.1с)
+ИТОГ maya_off205: средний декод 195.9 tok/s (мин 192.8 / макс 197.5)
+модель: qwen4moe
+maya_off205 [4]: 1600 ток. за 8.36с | агрегат 191.4 tok/s | по стриму [188.6, 63.7, 95.3, 47.9] | ttft [0.06, 4.21, 2.13, 6.28] | ошибок 0
+maya_off205: prompt=178 out=9778 | ttft=0.18с | декод 195.3 tok/s | компилируется=True | классов 10
+Python compile: ok

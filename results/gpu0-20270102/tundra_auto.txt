@@ -1,0 +1,12 @@
+Tundra v0.3.2 | GSQ-RCO IQ3_XXS trunk40 | lookup | int8 | ctx 65536
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 15943 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+tundra_auto прогон 1: 228.1 tok/s (600 ток. за 2.8с)
+tundra_auto прогон 2: 235.4 tok/s (600 ток. за 2.6с)
+tundra_auto прогон 3: 235.1 tok/s (600 ток. за 2.6с)
+ИТОГ tundra_auto: средний декод 232.9 tok/s (мин 228.1 / макс 235.4)
+модель: qwen4-35b-gsq-iq3xxs
+tundra_auto [4]: 1600 ток. за 7.35с | агрегат 217.7 tok/s | по стриму [217.6, 54.4, 108.9, 72.6] | ttft [0.02, 5.53, 1.86, 3.69] | ошибок 0
+tundra_auto: prompt=184 out=9509 | ttft=0.15с | декод 238.6 tok/s | компилируется=True | классов 10
+Python compile: ok

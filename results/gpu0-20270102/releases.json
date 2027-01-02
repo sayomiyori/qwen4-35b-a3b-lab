@@ -169,5 +169,44 @@
       "url": "https://github.com/vllm-project/vllm/releases/tag/v0.36.0",
       "package": "vllm==0.36.0"
     }
+  ],
+  "follow_up_as_of_utc": "2027-01-02T17:18:45Z",
+  "follow_up_releases": [
+    {
+      "repo": "ggml-org/llama.cpp",
+      "release": "b13918",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13918",
+      "published_at": "2027-01-02T16:52:32Z",
+      "prerelease": true,
+      "verified_assets": [
+        {
+          "filename": "cudart-llama-b13918-bin-ubuntu-cuda-13.5-x64.tar.gz",
+          "sha256": "f3eaaaf30ebf8632c6dfb3e2f24e8e56f9d6595177a017dce8d076bf3ba7672b"
+        },
+        {
+          "filename": "llama-b13918-bin-ubuntu-cuda-13.5-x64.tar.gz",
+          "sha256": "a19533fa0393c0540a8a2b4dbc4357484cfb4deaca6ff25813fe7dfcd354c8bf"
+        }
+      ]
+    },
+    {
+      "repo": "iamwavecut/ninfer-all",
+      "release": "2027-01-02.10",
+      "url": "https://github.com/iamwavecut/ninfer-all/releases/tag/2027-01-02.10",
+      "published_at": "2027-01-02T16:56:38Z",
+      "verified_assets": [
+        {
+          "filename": "ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-1c4f92b48425.tar.zst",
+          "sha256": "15cad3b525ae5f975738954b532b0d98aecd120a62993231286704563e6be01b"
+        }
+      ]
+    },
+    {
+      "repo": "mw00/MayaEngine",
+      "release": "v2.0.5",
+      "url": "https://github.com/mw00/MayaEngine/releases/tag/v2.0.5",
+      "published_at": "2027-01-02T17:12:16Z",
+      "source_commit": "ea548c835a1fa9343de6d24fff2027397e2228a8"
+    }
   ]
 }

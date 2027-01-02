@@ -1,0 +1,12 @@
+llamAmpere v0.9.7 | UD-IQ4_XS | BF16 DFlash2, n=7 | SJ-KVaRN 4/4 | ctx 131072
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 22187 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+amp97_repeat прогон 1: 372.8 tok/s (600 ток. за 2.2с)
+amp97_repeat прогон 2: 393.4 tok/s (600 ток. за 1.7с)
+amp97_repeat прогон 3: 393.0 tok/s (600 ток. за 1.6с)
+ИТОГ amp97_repeat: средний декод 386.4 tok/s (мин 372.8 / макс 393.4)
+модель: qwen4-35b-a3b
+amp97_repeat [4]: 1600 ток. за 4.59с | агрегат 348.8 tok/s | по стриму [174.4, 347.9, 87.2, 116.4] | ttft [1.21, 0.06, 3.5, 2.35] | ошибок 0
+amp97_repeat: prompt=184 out=9641 | ttft=0.41с | декод 354.4 tok/s | компилируется=True | классов 10
+Python compile: ok

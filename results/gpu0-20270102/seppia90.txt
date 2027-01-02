@@ -1,0 +1,13 @@
+seppia v0.9.0 cu134 | UD-IQ4_XS | hybrid, int8 DFlash2 + suffix | seal2 | ctx 524288
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 21423 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+seppia90 прогон 1: 636.0 tok/s (600 ток. за 1.0с)
+seppia90 прогон 2: 634.8 tok/s (600 ток. за 1.0с)
+seppia90 прогон 3: 634.9 tok/s (600 ток. за 1.0с)
+ИТОГ seppia90: средний декод 635.2 tok/s (мин 634.8 / макс 636.0)
+модель: qwen4-35b-a3b
+seppia90 [4]: 1600 ток. за 1.79с | агрегат 895.4 tok/s | по стриму [448.7, 449.0, 224.1, 224.2] | ttft [0.04, 0.04, 0.93, 0.93] | ошибок 0
+seppia90: prompt=184 out=9676 | ttft=0.08с | декод 479.2 tok/s | компилируется=False | классов 10
+Python compile: invalid syntax, line 494
+Both parts compile after splitting at a standalone --- line: ok

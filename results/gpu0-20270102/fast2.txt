@@ -1,0 +1,12 @@
+qwen4_fast v0.4.1 | UD-IQ4_XS .q4iq | hybrid | int8 | ctx 65536
+index, name, memory.used [MiB], power.limit [W]
+0, NVIDIA GeForce RTX 3090, 21411 MiB, 350.00 W
+17 + 25 | exact 42 = true | tokens = 3 | finish = stop
+fast2 прогон 1: 632.0 tok/s (600 ток. за 1.0с)
+fast2 прогон 2: 633.6 tok/s (600 ток. за 1.0с)
+fast2 прогон 3: 634.7 tok/s (600 ток. за 1.0с)
+ИТОГ fast2: средний декод 633.4 tok/s (мин 632.0 / макс 634.7)
+модель: qwen4-35b-a3b
+fast2 [4]: 1600 ток. за 2.82с | агрегат 568.2 tok/s | по стриму [568.0, 284.1, 142.1, 189.5] | ttft [0.03, 0.73, 2.14, 1.44] | ошибок 0
+fast2: prompt=184 out=10405 | ttft=0.12с | декод 467.1 tok/s | компилируется=True | классов 10
+Python compile: ok

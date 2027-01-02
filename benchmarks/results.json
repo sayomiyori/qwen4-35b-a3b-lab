@@ -2,7 +2,7 @@
   "_meta": {
     "repo": "https://github.com/sayomiyori/qwen4-35b-a3b-lab",
     "author": "sayomiyori",
-    "measured": "2026-12-08 / 2026-12-26",
+    "measured": "2026-12-08 / 2027-01-02",
     "description": "Machine-readable copy of the measured numbers in README.md and docs/. Every record names the engine, weights, drafter, KV type, context window and workload, because none of those can be inferred from a tok/s figure.",
     "units": {
       "decode_tps": "generated tokens per second, TTFT excluded",
@@ -2959,6 +2959,615 @@
       "runs": 2,
       "verified": true,
       "source": "docs/stages.md#этап-36, results/seppia-v087-dec30/pr713_int8_262k_batch_off.txt"
+    },
+    {
+      "id": "stage37-baseline-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS",
+      "engine": "seppia",
+      "engine_version": "v0.8.2 (ddf065c)",
+      "drafter": "hybrid, int8 DFlash2 + suffix",
+      "kv": "seal2",
+      "context_window": 524288,
+      "decode_tps": 684.5,
+      "short_runs_tps": [
+        681.1,
+        686.6,
+        685.6
+      ],
+      "batch4_aggregate_tps": 1075.7,
+      "btree": {
+        "decode_tps": 476.9,
+        "tokens": 9516,
+        "compiles": false,
+        "classes": 10,
+        "both_parts_compile": true
+      },
+      "notes": "Live service before the refresh, 7 slots. The power limit was 350 W.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/baseline.txt"
+    },
+    {
+      "id": "stage37-seppia90-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS",
+      "engine": "seppia",
+      "engine_version": "v0.9.0 cu134",
+      "drafter": "hybrid, int8 DFlash2 + suffix",
+      "kv": "seal2",
+      "context_window": 524288,
+      "decode_tps": 635.2,
+      "short_runs_tps": [
+        636.0,
+        634.8,
+        634.9
+      ],
+      "batch4_aggregate_tps": 895.4,
+      "btree": {
+        "decode_tps": 479.2,
+        "tokens": 9676,
+        "compiles": false,
+        "classes": 10,
+        "both_parts_compile": true
+      },
+      "notes": "Default sizing selected 2 slots.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/seppia90.txt"
+    },
+    {
+      "id": "stage37-seppia-batch4-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS",
+      "engine": "seppia",
+      "engine_version": "v0.9.0 cu134",
+      "drafter": "hybrid, int8 DFlash2 + suffix",
+      "kv": "seal2",
+      "context_window": 524288,
+      "decode_tps": 595.0,
+      "short_runs_tps": [
+        594.9,
+        594.6,
+        595.4
+      ],
+      "batch4_aggregate_tps": 891.1,
+      "btree": {
+        "decode_tps": 451.2,
+        "tokens": 9405,
+        "compiles": true,
+        "classes": 10
+      },
+      "notes": "Explicit --max-batch 4, with 4 clients.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/seppia_batch4.txt"
+    },
+    {
+      "id": "stage37-seppia90-int8-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS",
+      "engine": "seppia",
+      "engine_version": "v0.9.0 cu134",
+      "drafter": "hybrid, int8 DFlash2 + suffix",
+      "kv": "int8",
+      "context_window": 262144,
+      "decode_tps": 624.0,
+      "short_runs_tps": [
+        624.1,
+        624.1,
+        623.9
+      ],
+      "batch4_aggregate_tps": 799.3,
+      "btree": {
+        "decode_tps": 494.9,
+        "tokens": 9867,
+        "compiles": false,
+        "classes": 10,
+        "both_parts_compile": true
+      },
+      "notes": "Default sizing selected 3 slots.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/seppia90_int8.txt"
+    },
+    {
+      "id": "stage37-qe-b-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "B INT4-DenseINT4",
+      "engine": "QEngine",
+      "engine_version": "2.7.3",
+      "drafter": "DFlash2 + lookup",
+      "kv": "FP8 (default)",
+      "context_window": 262144,
+      "decode_tps": 1082.6,
+      "short_runs_tps": [
+        652.8,
+        1238.4,
+        1356.7
+      ],
+      "batch4_aggregate_tps": 1257.4,
+      "btree": {
+        "decode_tps": 620.4,
+        "tokens": 8909,
+        "compiles": false,
+        "classes": 10,
+        "both_parts_compile": true
+      },
+      "notes": "First short prompt 652.8 tok/s. Lookup reuses previous replies. The mean includes two warm repeats.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/qe_b.txt"
+    },
+    {
+      "id": "stage37-qe-a-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "A-KF KF4-DenseINT8",
+      "engine": "QEngine",
+      "engine_version": "2.7.3",
+      "drafter": "DFlash2 + lookup",
+      "kv": "FP8 (default)",
+      "context_window": 262144,
+      "decode_tps": 709.5,
+      "short_runs_tps": [
+        560.0,
+        586.0,
+        982.6
+      ],
+      "batch4_aggregate_tps": 934.3,
+      "btree": {
+        "decode_tps": 497.5,
+        "tokens": 10716,
+        "compiles": true,
+        "classes": 10
+      },
+      "notes": "Lookup reuses previous replies. The mean includes two warm repeats.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/qe_a.txt"
+    },
+    {
+      "id": "stage37-fast2-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS .q4iq",
+      "engine": "qwen4_fast",
+      "engine_version": "v0.4.1",
+      "drafter": "hybrid",
+      "kv": "int8",
+      "context_window": 65536,
+      "decode_tps": 633.4,
+      "short_runs_tps": [
+        632.0,
+        633.6,
+        634.7
+      ],
+      "batch4_aggregate_tps": 568.2,
+      "btree": {
+        "decode_tps": 467.1,
+        "tokens": 10405,
+        "compiles": true,
+        "classes": 10
+      },
+      "notes": "Existing v0.4.1 checkout, retested with the CUDA 12 runtime.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/fast2.txt"
+    },
+    {
+      "id": "stage37-llama-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS",
+      "engine": "llama.cpp",
+      "engine_version": "b13917",
+      "drafter": "DFlash2 BF16, n=7",
+      "kv": "default",
+      "context_window": 65536,
+      "decode_tps": 250.5,
+      "short_runs_tps": [
+        243.9,
+        253.1,
+        254.5
+      ],
+      "batch4_aggregate_tps": 236.3,
+      "btree": {
+        "decode_tps": 180.1,
+        "tokens": 10793,
+        "compiles": true,
+        "classes": 10
+      },
+      "notes": "Single slot, BF16 DFlash2, 7 draft tokens.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/llama.txt"
+    },
+    {
+      "id": "stage37-llama18-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS",
+      "engine": "llama.cpp",
+      "engine_version": "b13918",
+      "drafter": "DFlash2 BF16, n=7",
+      "kv": "default",
+      "context_window": 65536,
+      "decode_tps": 249.6,
+      "short_runs_tps": [
+        241.3,
+        252.4,
+        255.0
+      ],
+      "batch4_aggregate_tps": 236.8,
+      "btree": {
+        "decode_tps": 178.6,
+        "tokens": 10793,
+        "compiles": true,
+        "classes": 10
+      },
+      "notes": "Single slot, BF16 DFlash2, 7 draft tokens. Follow-up build.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/llama18.txt"
+    },
+    {
+      "id": "stage37-amp97-repeat-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS",
+      "engine": "llamAmpere",
+      "engine_version": "v0.9.7",
+      "drafter": "BF16 DFlash2, n=7",
+      "kv": "SJ-KVaRN 4/4",
+      "context_window": 131072,
+      "decode_tps": 386.4,
+      "short_runs_tps": [
+        372.8,
+        393.4,
+        393.0
+      ],
+      "batch4_aggregate_tps": 348.8,
+      "btree": {
+        "decode_tps": 354.4,
+        "tokens": 9641,
+        "compiles": true,
+        "classes": 10
+      },
+      "notes": "Single slot. Clean repeat after a harness error.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/amp97_repeat.txt"
+    },
+    {
+      "id": "stage37-strata2-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "GSQ-RCO IQ3_XXS trunk40",
+      "engine": "Strata",
+      "engine_version": "v0.2.49 / 0.1.101",
+      "drafter": "lookup",
+      "kv": "int8",
+      "context_window": 65536,
+      "decode_tps": 210.6,
+      "short_runs_tps": [
+        210.8,
+        210.7,
+        210.5
+      ],
+      "batch4_aggregate_tps": 200.0,
+      "btree": {
+        "decode_tps": 239.3,
+        "tokens": 9955,
+        "compiles": false,
+        "classes": 10,
+        "both_parts_compile": true
+      },
+      "notes": "Automatic drafting selected lookup on the custom trunk without an MTP sidecar.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/strata2.txt"
+    },
+    {
+      "id": "stage37-strata-df-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "GSQ-RCO IQ3_XXS trunk40",
+      "engine": "Strata",
+      "engine_version": "v0.2.49 / 0.1.101",
+      "drafter": "DFlash2 Q4_0",
+      "kv": "int8",
+      "context_window": 65536,
+      "decode_tps": 324.5,
+      "short_runs_tps": [
+        325.0,
+        324.7,
+        323.9
+      ],
+      "batch4_aggregate_tps": 309.6,
+      "btree": {
+        "decode_tps": 386.7,
+        "tokens": 9955,
+        "compiles": false,
+        "classes": 10,
+        "both_parts_compile": true
+      },
+      "notes": "Explicit block-input DFlash2, Q4_0, spec 8.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/strata_df.txt"
+    },
+    {
+      "id": "stage37-tundra-auto-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "GSQ-RCO IQ3_XXS trunk40",
+      "engine": "Tundra",
+      "engine_version": "v0.3.2",
+      "drafter": "lookup",
+      "kv": "int8",
+      "context_window": 65536,
+      "decode_tps": 232.9,
+      "short_runs_tps": [
+        228.1,
+        235.4,
+        235.1
+      ],
+      "batch4_aggregate_tps": 217.7,
+      "btree": {
+        "decode_tps": 238.6,
+        "tokens": 9509,
+        "compiles": true,
+        "classes": 10
+      },
+      "notes": "Automatic drafting selected lookup on the custom trunk without an MTP sidecar.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/tundra_auto.txt"
+    },
+    {
+      "id": "stage37-tundra2-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "GSQ-RCO IQ3_XXS trunk40",
+      "engine": "Tundra",
+      "engine_version": "v0.3.2",
+      "drafter": "DFlash2 Q4_0",
+      "kv": "int8",
+      "context_window": 65536,
+      "decode_tps": 445.5,
+      "short_runs_tps": [
+        445.6,
+        444.8,
+        446.2
+      ],
+      "batch4_aggregate_tps": 406.5,
+      "btree": {
+        "decode_tps": 382.3,
+        "tokens": 9509,
+        "compiles": true,
+        "classes": 10
+      },
+      "notes": "Explicit block-input DFlash2, Q4_0, spec 8.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/tundra2.txt"
+    },
+    {
+      "id": "stage37-basalt2-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS converted to .basalt",
+      "engine": "Basalt-Ampere",
+      "engine_version": "v0.12.0-ampere.4",
+      "drafter": "DFlash2 pack",
+      "kv": "int8",
+      "context_window": 32768,
+      "decode_tps": 451.0,
+      "short_runs_tps": [
+        395.7,
+        479.3,
+        477.9
+      ],
+      "batch4_aggregate_tps": 463.1,
+      "btree": {
+        "decode_tps": 373.2,
+        "tokens": 9479,
+        "compiles": true,
+        "classes": 10
+      },
+      "notes": "Converted weights, DFlash2 and some experts on the host.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/basalt2.txt"
+    },
+    {
+      "id": "stage37-nin1-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS converted to .ninfer",
+      "engine": "NInfer-all",
+      "engine_version": "2027-01-02.8",
+      "drafter": "MTP + context lookup",
+      "kv": "int8",
+      "context_window": 65536,
+      "decode_tps": 397.8,
+      "short_runs_tps": [
+        384.1,
+        404.9,
+        404.5
+      ],
+      "batch4_aggregate_tps": 404.5,
+      "btree": {
+        "decode_tps": 348.3,
+        "tokens": 10285,
+        "compiles": false,
+        "classes": 10,
+        "both_parts_compile": true
+      },
+      "notes": "Converted text and MTP weights with separate IQ4_NL n-gram table.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/nin1.txt"
+    },
+    {
+      "id": "stage37-nin10-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS converted to .ninfer",
+      "engine": "NInfer-all",
+      "engine_version": "2027-01-02.10",
+      "drafter": "MTP + context lookup",
+      "kv": "int8",
+      "context_window": 65536,
+      "decode_tps": 398.9,
+      "short_runs_tps": [
+        388.3,
+        404.1,
+        404.3
+      ],
+      "batch4_aggregate_tps": 404.2,
+      "btree": {
+        "decode_tps": 349.0,
+        "tokens": 10285,
+        "compiles": false,
+        "classes": 10,
+        "both_parts_compile": true
+      },
+      "notes": "Same converted text, MTP and IQ4_NL n-gram table as the earlier .8 build.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/nin10.txt"
+    },
+    {
+      "id": "stage37-rust2-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS",
+      "engine": "RustingStrata",
+      "engine_version": "v1.9.8",
+      "drafter": "MTP off",
+      "kv": "f16",
+      "context_window": 32768,
+      "decode_tps": 140.5,
+      "short_runs_tps": [
+        127.7,
+        146.6,
+        147.1
+      ],
+      "batch4_aggregate_tps": 145.1,
+      "btree": {
+        "decode_tps": 132.7,
+        "tokens": 10128,
+        "compiles": false,
+        "classes": 10,
+        "both_parts_compile": true
+      },
+      "notes": "CUDA backend on one card, MTP off.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/rust2.txt"
+    },
+    {
+      "id": "stage37-maya-off2-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS",
+      "engine": "MayaEngine",
+      "engine_version": "v2.0.3",
+      "drafter": "default",
+      "kv": "default",
+      "context_window": 32768,
+      "decode_tps": 225.3,
+      "short_runs_tps": [
+        224.5,
+        226.1,
+        225.3
+      ],
+      "batch4_aggregate_tps": 222.1,
+      "btree": {
+        "decode_tps": 201.6,
+        "tokens": 10545,
+        "compiles": true,
+        "classes": 10
+      },
+      "notes": "Packaged build. Set enable_thinking=false at the top level and in chat_template_kwargs.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/maya_off2.txt"
+    },
+    {
+      "id": "stage37-maya-off205-gpu0",
+      "date": "2027-01-02",
+      "gpu_count": 1,
+      "workload": "short_code",
+      "prompt": "bench/short_code.py, identical prompt repeated three times with thinking requested off",
+      "weights": "UD-IQ4_XS",
+      "engine": "MayaEngine",
+      "engine_version": "v2.0.5",
+      "drafter": "default",
+      "kv": "default",
+      "context_window": 32768,
+      "decode_tps": 195.9,
+      "short_runs_tps": [
+        192.8,
+        197.5,
+        197.4
+      ],
+      "batch4_aggregate_tps": 191.4,
+      "btree": {
+        "decode_tps": 195.3,
+        "tokens": 9778,
+        "compiles": true,
+        "classes": 10
+      },
+      "notes": "Built from source for sm_86. Both top-level and nested enable_thinking=false.",
+      "runs": 3,
+      "verified": true,
+      "source": "results/gpu0-20270102/maya_off205.txt"
     }
   ],
   "claims_reviewed_not_reproduced": [
